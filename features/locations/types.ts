@@ -1,0 +1,53 @@
+/**
+ * File: features/locations/types.ts
+ * Purpose: TypeScript types for the Locations module (Building for now; Level and Unit come next).
+ */
+import type { Status } from "@/types/common";
+
+// Building categories shown as a colored badge in the table
+export type BuildingType = "Residential" | "Commercial" | "Mixed" | "Highrise" | "Compound";
+
+// One building inside a company
+export type Building = {
+    id: string;            // system ID, e.g. "BLD-001"
+    code: string;          // short code, used as unit prefix, e.g. "JEERA"
+    name: string;          // display name, e.g. "Jeera Compound"
+    type: BuildingType;
+    address: string;
+    levels: number;        // number of levels/floors
+    units: number;         // total units
+    occupiedUnits: number; // used to calculate occupancy %
+    status: Status;
+    tags: string[];
+};
+
+// Unit categories shown as a colored badge
+export type UnitType = "Apartment" | "Office" | "Retail" | "Parcel" | "Common Area";
+
+// One level / floor inside a building
+export type Level = {
+    id: string;             // e.g. "LVL-PRL-01"
+    buildingId: string;
+    buildingName: string;   // copied for display/filtering in tables
+    name: string;           // e.g. "Ground Floor", "Level 3"
+    order: number;          // 0 = ground floor
+    units: number;          // units on this level
+    occupiedUnits: number;
+    unitTypes: UnitType[];  // types present on this level
+};
+
+// One unit (or common area) inside a level
+export type Unit = {
+    id: string;             // e.g. "PRL-0101"
+    name: string;
+    category: "unit" | "area"; // "area" = common area (lobby, gym…) → "Other Areas" tab
+    type: UnitType;
+    buildingId: string;
+    buildingName: string;
+    levelId: string;
+    levelName: string;
+    areaSqm: number;
+    occupancy: "occupied" | "vacant";
+    leasable: boolean;
+    status: Status;
+};

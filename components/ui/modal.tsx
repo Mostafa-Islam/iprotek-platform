@@ -1,0 +1,70 @@
+"use client";
+/**
+ * File: components/ui/modal.tsx
+ * Purpose: Large centered modal (popup) built on the native <dialog> element.
+ * Handles: dark backdrop, Esc to close, click outside to close, focus inside the modal.
+ */
+import { useEffect, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type ModalProps = {
+    open: boolean;
+    onClose: () => void;
+    icon?: LucideIcon;
+    title: string;
+    description?: string;
+    className?: string;       // e.g. max width
+    children: React.ReactNode;
+};
+
+export default function Modal({ open, onClose, icon: Icon, title, description, className, children }: ModalProps) {
+    const ref = useRef<HTMLDialogElement>(null);
+
+    // Open / close the native dialog when "open" changes
+    useEffect(() => {
+        const dialog = ref.current;
+        if (!dialog) return;
+        if (open && !dialog.open) dialog.showModal();
+        if (!open && dialog.open) dialog.close();
+    }, [open]);
+
+    return (
+        <dialog
+            ref={ref}
+            // Esc key closes the dialog → tell the parent
+            onClose={onClose}
+            // Click on the dark backdrop (outside the box) closes it
+            onClick={(e) => e.target === ref.current && onClose()}
+            className={cn(
+                "m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-card bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 backdrop:backdrop-blur-sm",
+                className
+            )}
+        >
+            {/* Render content only while open (fresh form each time) */}
+            {open && (
+                <div className="flex max-h-[90vh] flex-col">
+                    {/* ---------- Header ---------- */}
+                    <div className="flex items-start gap-3 border-b border-border bg-primary-50/60 px-6 py-4">
+                        {Icon && (
+                            <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-600 text-white">
+                                <Icon className="size-5" />
+                            </span>
+                        )}
+                        <div>
+                            <h2 className="text-h3 font-semibold text-primary-700">{title}</h2>
+                            {description && <p className="text-small text-ink-2">{description}</p>}
+                        </div>
+                        <button type="button" onClick={onClose} aria-label="Close" className="ms-auto rounded-control p-1.5 text-ink-2 hover:bg-primary-100">
+                            <X className="size-5" />
+                        </button>
+                    </div>
+
+                    {/* ---------- Body (the form) ---------- */}
+                    <div className="min-h-0 flex-1">{children}</div>
+                </div>
+            )}
+        </dialog>
+    );
+}

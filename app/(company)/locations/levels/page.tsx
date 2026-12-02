@@ -1,0 +1,31 @@
+/**
+ * File: app/(company)/locations/levels/page.tsx
+ * URL: /locations/levels
+ * Purpose: Levels list page — page header with the Add Level button + levels table.
+ */
+import PageHeader from "@/components/ui/page-header";
+import AddLevelButton from "@/features/locations/components/add-level-button";
+import LevelsTable from "@/features/locations/components/levels-table";
+import { getBuildingOptions, getBuildings, getLevels, getUnits } from "@/features/locations/data";
+
+export default async function LevelsPage() {
+    // Load everything the page and the Add Level form need, at the same time
+    const [levels, buildingOptions, buildings, units] = await Promise.all([
+        getLevels(),
+        getBuildingOptions(),
+        getBuildings(), // Add Level: building list
+        getUnits(),     // Add Level: to copy a level's layout
+    ]);
+
+    return (
+        <>
+            <PageHeader
+                title="Levels"
+                description="Manage building levels, floors and areas within each building"
+                actions={<AddLevelButton buildings={buildings} levels={levels} units={units} />}
+            />
+
+            <LevelsTable data={levels} buildingOptions={buildingOptions} />
+        </>
+    );
+}
