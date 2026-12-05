@@ -1,11 +1,11 @@
 "use client";
 /**
  * File: features/locations/components/buildings-table.tsx
- * Purpose: Buildings list table — defines the columns (ID, building, type, levels,
+ * Purpose: Buildings list table — defines the columns (code, building, type, levels,
  * units, occupancy, status, actions) and renders them with the shared DataTable.
  */
 import Link from "next/link";
-import { Building2, Eye, MoreHorizontal } from "lucide-react";
+import { Building2, Eye } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
@@ -13,6 +13,7 @@ import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
 import { BUILDING_TYPE_OPTIONS, BUILDING_TYPE_TONE } from "../tones";
 import type { Building } from "../types";
+import BuildingRowActions from "./building-row-actions";
 
 // Dropdown options for the status filter
 const STATUS_OPTIONS = [
@@ -28,15 +29,15 @@ const columns = col.columns([
   // Checkbox
   selectColumn<Building>(),
 
-  // ID
-  col.accessor("id", {
-    header: ({ column }) => <ColumnHeader column={column} title="ID" />,
+  // Code (the id is a database UUID, so we show the readable code)
+  col.accessor("code", {
+    header: ({ column }) => <ColumnHeader column={column} title="Code" />,
     cell: ({ getValue }) => <span className="font-mono text-small text-ink-2">{getValue()}</span>,
     filterFn: "includesString",
     meta: { filter: "text", className: "w-32" },
   }),
 
-  // Building name + code (filters/sorts by name)
+  // Building name + address (filters/sorts by name)
   col.accessor("name", {
     header: ({ column }) => <ColumnHeader column={column} title="Building" />,
     cell: ({ row }) => (
@@ -46,7 +47,7 @@ const columns = col.columns([
         </span>
         <div>
           <p className="font-semibold text-ink">{row.original.name}</p>
-          <p className="text-caption text-ink-3">{row.original.code}</p>
+          <p className="text-caption text-ink-3">{row.original.address}</p>
         </div>
       </div>
     ),
@@ -114,7 +115,7 @@ const columns = col.columns([
     meta: { filter: "select", options: STATUS_OPTIONS, className: "w-32" },
   }),
 
-  // Actions: view details + more menu (menu added later)
+  // Actions: view details (eye) + ⋯ menu (delete; edit later)
   col.display({
     id: "actions",
     header: () => <span>Actions</span>,
@@ -127,9 +128,7 @@ const columns = col.columns([
         >
           <Eye className="size-4" />
         </Link>
-        <button type="button" aria-label="More actions" className="grid size-8 place-items-center rounded-control text-ink-2 hover:bg-primary-50">
-          <MoreHorizontal className="size-4" />
-        </button>
+        <BuildingRowActions building={row.original} />
       </div>
     ),
     meta: { className: "w-24" },

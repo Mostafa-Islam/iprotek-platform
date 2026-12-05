@@ -40,7 +40,7 @@ export default function LevelsTable({ data, buildingOptions }: LevelsTableProps)
                             </span>
                             <div>
                                 <p className="font-semibold text-ink">{row.original.name}</p>
-                                <p className="font-mono text-caption text-ink-3">{row.original.id}</p>
+                                <p className="font-mono text-caption text-ink-3">{row.original.code ?? row.original.id}</p>
                             </div>
                         </div>
                     ),

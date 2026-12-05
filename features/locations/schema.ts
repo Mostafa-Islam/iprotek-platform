@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { findDuplicates, generateUnitNumbers, orderFor } from "./layout";
 // Allowed unit types (same values as the UnitType type)
-export const UNIT_TYPES = ["Apartment", "Office", "Retail", "Parcel", "Common Area"] as const;
+export const UNIT_TYPES = ["Apartment", "Office", "Retail", "Parcel", "Parking", "Common Area"] as const;
 
 // ---------- Add Unit (bulk) ----------
 export const unitFormSchema = z.object({

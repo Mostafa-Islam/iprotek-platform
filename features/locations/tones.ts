@@ -11,6 +11,7 @@ export const UNIT_TYPE_TONE: Record<UnitType, BadgeTone> = {
   Office: "indigo",
   Retail: "purple",
   Parcel: "warning",
+  Parking: "neutral",
   "Common Area": "teal",
 };
 

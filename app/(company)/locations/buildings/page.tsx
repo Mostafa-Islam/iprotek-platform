@@ -3,15 +3,15 @@
  * URL: /locations/buildings
  * Purpose: Buildings list page — page header with actions + buildings table.
  */
+import { Suspense } from "react";
 import { LayoutGrid, List, MoreVertical } from "lucide-react";
 import PageHeader from "@/components/ui/page-header";
+import Can from "@/features/auth/components/can";
+import AddBuildingButton from "@/features/locations/components/add-building-button";
 import BuildingsTable from "@/features/locations/components/buildings-table";
 import { getBuildings } from "@/features/locations/data";
-import AddBuildingButton from "@/features/locations/components/add-building-button";
-export default async function BuildingsPage() {
-    // Load data on the server (mock now, API later)
-    const buildings = await getBuildings();
 
+export default function BuildingsPage() {
     return (
         <>
             <PageHeader
@@ -29,8 +29,12 @@ export default async function BuildingsPage() {
                             </button>
                         </div>
 
-                        {/* Add building — opens the 4-step Add Building modal */}
-                        <AddBuildingButton />
+                        {/* Add building — only for roles with buildings.create */}
+                        <Suspense fallback={null}>
+                            <Can permission="buildings.create">
+                                <AddBuildingButton />
+                            </Can>
+                        </Suspense>
 
                         {/* More menu: import / export (later) */}
                         <button type="button" aria-label="More" className="grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-primary-50">
@@ -40,7 +44,16 @@ export default async function BuildingsPage() {
                 }
             />
 
-            <BuildingsTable data={buildings} />
+            {/* The header shows at once; the table streams in when the API answers */}
+            <Suspense fallback={<p className="text-ink-3">Loading buildings…</p>}>
+                <BuildingsList />
+            </Suspense>
         </>
     );
+}
+
+// Loads buildings from the API (must be inside <Suspense> with Cache Components)
+async function BuildingsList() {
+    const buildings = await getBuildings();
+    return <BuildingsTable data={buildings} />;
 }

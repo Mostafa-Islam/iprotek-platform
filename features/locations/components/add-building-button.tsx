@@ -39,7 +39,7 @@ export default function AddBuildingButton() {
                     onCreated={(values) => {
                         setOpen(false);
                         const units = values.levels.reduce((sum, l) => sum + l.parcel + l.utility + l.parking, 0);
-                        setMessage(`${values.info.name} created with ${values.levels.length} levels and ${units} units (demo)`);
+                        setMessage(`${values.info.name} created with ${values.levels.length} levels and ${units} units `);
                     }}
                 />
             </Modal>

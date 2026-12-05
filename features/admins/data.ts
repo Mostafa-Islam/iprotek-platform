@@ -1,21 +1,49 @@
 /**
  * File: features/admins/data.ts
- * Purpose: Data access for admins (mock data now, NestJS API later).
+ * Purpose: Data access for admins — reads from the NestJS API
+ *          and turns API rows into the Admin type the UI uses.
  */
-import { ADMINS } from "./mock";
-import type { Admin } from "./types";
+import { apiGet } from "@/lib/api";
+import type { Admin, AdminStatus, IdType } from "./types";
+
+// What GET /admins returns for one admin
+type ApiAdmin = {
+    id: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    phone: string | null;
+    idType: string | null;
+    idNumber: string | null;
+    roleId: string | null;
+    tags: string[];
+    status: "ACTIVE" | "INACTIVE" | "PENDING";
+    updatedAt: string;
+    lastLoginAt: string | null;
+    buildings: { id: string }[];
+};
+
+// API row → front-end Admin
+function toAdmin(a: ApiAdmin): Admin {
+    return {
+        id: a.id,
+        name: a.name,
+        email: a.email,
+        jobTitle: a.jobTitle ?? "",
+        phone: a.phone ?? "",
+        idType: (a.idType as IdType | null) ?? undefined,
+        idNumber: a.idNumber ?? undefined,
+        roleId: a.roleId ?? "",
+        buildingIds: a.buildings.map((b) => b.id),
+        tags: a.tags,
+        status: a.status.toLowerCase() as AdminStatus,
+        statusDate: a.updatedAt,
+        lastLogin: a.lastLoginAt ?? undefined,
+    };
+}
 
 // All admins of the company
 export async function getAdmins(): Promise<Admin[]> {
-    return ADMINS;
-}
-
-// One admin by ID
-export async function getAdminById(id: string): Promise<Admin | undefined> {
-    return ADMINS.find((a) => a.id === id);
-}
-
-// How many admins use each role: { "ROLE-001": 3, "ROLE-004": 2, … } (for the roles list)
-export async function getAdminCountByRole(): Promise<Record<string, number>> {
-    return ADMINS.reduce<Record<string, number>>((acc, a) => ({ ...acc, [a.roleId]: (acc[a.roleId] ?? 0) + 1 }), {});
+    const rows = (await apiGet<ApiAdmin[]>("/admins")) ?? [];
+    return rows.map(toAdmin);
 }

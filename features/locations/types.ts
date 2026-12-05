@@ -22,11 +22,12 @@ export type Building = {
 };
 
 // Unit categories shown as a colored badge
-export type UnitType = "Apartment" | "Office" | "Retail" | "Parcel" | "Common Area";
+export type UnitType = "Apartment" | "Office" | "Retail" | "Parcel" | "Common Area" | "Parking";
 
 // One level / floor inside a building
 export type Level = {
     id: string;             // e.g. "LVL-PRL-01"
+    code?: string;          // B1, G, 03, R (from the API)
     buildingId: string;
     buildingName: string;   // copied for display/filtering in tables
     name: string;           // e.g. "Ground Floor", "Level 3"
@@ -39,6 +40,7 @@ export type Level = {
 // One unit (or common area) inside a level
 export type Unit = {
     id: string;             // e.g. "PRL-0101"
+    code?: string;          // unit number, e.g. "U-0301" (from the API)
     name: string;
     category: "unit" | "area"; // "area" = common area (lobby, gym…) → "Other Areas" tab
     type: UnitType;

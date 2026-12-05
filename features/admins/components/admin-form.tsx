@@ -16,12 +16,12 @@ import type { Building } from "@/features/locations/types";
 import { SCOPE_INFO, type Role } from "@/features/roles/types";
 import { PHONE_CODES, adminFormSchema, type AdminFormValues } from "../schema";
 import { ID_TYPES } from "../types";
-
+import { createAdmin } from "../actions";
 type AdminFormProps = {
     roles: Role[];
     buildings: Building[];
     onCancel: () => void;
-    onCreated: (values: AdminFormValues) => void;
+    onCreated: (values: AdminFormValues, activationUrl: string) => void;
 };
 
 // Small section title used inside the form
@@ -42,6 +42,7 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
         register,
         control,
         handleSubmit,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<AdminFormValues>({
         resolver: zodResolver(adminFormSchema),
@@ -66,11 +67,14 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
     const role = roles.find((r) => r.id === roleId);
     const needsBuildings = role?.scope === "assigned";
 
-    // Fake save until the API exists
+    // Save through the Server Action; API error → shown in the footer
     const onSubmit = async (values: AdminFormValues) => {
-        await new Promise((r) => setTimeout(r, 600));
-        console.log("New admin:", values);
-        onCreated(values);
+        const result = await createAdmin(values);
+        if (!result.ok) {
+            setError("root", { message: result.error });
+            return;
+        }
+        onCreated(values, result.data.activationUrl);
     };
 
     return (
@@ -201,7 +205,9 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
             </div>
 
             {/* ---------- Footer ---------- */}
-            <div className="flex justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
+            <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
+                {/* Save error from the API (e.g. email already used) */}
+                {errors.root && <p role="alert" className="me-auto text-small font-medium text-danger">{errors.root.message}</p>}
                 <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
                     Cancel
                 </button>

@@ -2,10 +2,10 @@
 /**
  * File: features/admins/components/admins-table.tsx
  * Purpose: Admins list — avatar + name + job title, role, building access,
- * masked contact info, tags, status, last login, actions (shared DataTable).
+ * masked contact info, tags, status, last login, ⋯ actions (shared DataTable).
  */
 import { useMemo } from "react";
-import { MoreHorizontal, UserCog } from "lucide-react";
+import { UserCog } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
@@ -15,6 +15,7 @@ import { avatarColor, formatDate, formatDateTime, initials, maskEmail, maskPhone
 import { cn } from "@/lib/utils";
 import type { DataScope } from "@/features/roles/types";
 import type { Admin } from "../types";
+import AdminRowActions from "./admin-row-actions";
 
 // A table row = the admin + names prepared by the page
 export type AdminRow = Admin & { roleName: string; roleScope: DataScope; buildingNames: string[] };
@@ -28,6 +29,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; roleOptions: { label: string; value: string }[] }) {
+    // Columns depend on roleOptions (role filter), so they are memoized inside the component
     const columns = useMemo(
         () =>
             col.columns([
@@ -81,13 +83,13 @@ export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; r
                     enableSorting: false,
                 }),
 
-                // Contact info (masked for privacy)
+                // Contact info (masked for privacy; "-" when there is no phone)
                 col.display({
                     id: "contact",
                     header: () => <span>Contact Info</span>,
                     cell: ({ row }) => (
                         <div className="text-small">
-                            <p>{maskPhone(row.original.phone)}</p>
+                            <p>{row.original.phone ? maskPhone(row.original.phone) : "-"}</p>
                             <p className="text-caption text-ink-3">{maskEmail(row.original.email)}</p>
                         </div>
                     ),
@@ -134,15 +136,11 @@ export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; r
                     meta: { className: "w-40" },
                 }),
 
-                // Actions (menu later)
+                // ⋯ menu: resend link / activate / deactivate / delete
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
-                    cell: () => (
-                        <button type="button" aria-label="More actions" className="grid size-8 place-items-center rounded-control text-ink-2 hover:bg-primary-50">
-                            <MoreHorizontal className="size-4" />
-                        </button>
-                    ),
+                    cell: ({ row }) => <AdminRowActions admin={row.original} />,
                     meta: { className: "w-20" },
                 }),
             ]),

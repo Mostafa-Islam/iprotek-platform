@@ -1,14 +1,15 @@
 "use client";
 /**
  * File: features/admins/components/add-admin-button.tsx
- * Purpose: Page actions for Admins — "Bulk Import" (coming soon) and "Add Admin"
- * (opens the Add Admin modal and shows a success message).
+ * Purpose: Page actions for Admins — "Bulk Import" (coming soon) and "Add Admin".
+ *          After creating an admin, shows the activation link to copy and send to them.
  */
-import { useEffect, useState } from "react";
-import { CheckCircle2, Plus, Upload, UserCog } from "lucide-react";
+import { useState } from "react";
+import { Plus, Upload, UserCog } from "lucide-react";
 import Modal from "@/components/ui/modal";
 import type { Building } from "@/features/locations/types";
 import type { Role } from "@/features/roles/types";
+import ActivationLinkModal, { type ActivationLink } from "./activation-link-modal";
 import AdminForm from "./admin-form";
 
 type AddAdminButtonProps = {
@@ -18,14 +19,7 @@ type AddAdminButtonProps = {
 
 export default function AddAdminButton({ roles, buildings }: AddAdminButtonProps) {
     const [open, setOpen] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
-
-    // Hide the success message after 4 seconds
-    useEffect(() => {
-        if (!message) return;
-        const timer = setTimeout(() => setMessage(null), 4000);
-        return () => clearTimeout(timer);
-    }, [message]);
+    const [link, setLink] = useState<ActivationLink | null>(null);
 
     return (
         <>
@@ -44,24 +38,21 @@ export default function AddAdminButton({ roles, buildings }: AddAdminButtonProps
                 Add Admin
             </button>
 
+            {/* Step 1: the Add Admin form */}
             <Modal open={open} onClose={() => setOpen(false)} className="max-w-3xl" icon={UserCog} title="Add Admin" description="Create a new admin for your property management team">
                 <AdminForm
                     roles={roles}
                     buildings={buildings}
                     onCancel={() => setOpen(false)}
-                    onCreated={(values) => {
+                    onCreated={(values, url) => {
                         setOpen(false);
-                        setMessage(values.sendActivation ? `${values.name} added — activation email sent (demo)` : `${values.name} added (demo)`);
+                        setLink({ name: values.name, email: values.email, url });
                     }}
                 />
             </Modal>
 
-            {message && (
-                <div role="status" className="fixed end-6 bottom-6 z-50 flex items-center gap-2 rounded-control border border-success-line bg-success-soft px-4 py-3 text-small font-medium text-success-ink shadow-pop">
-                    <CheckCircle2 className="size-4" />
-                    {message}
-                </div>
-            )}
+            {/* Step 2: the activation link (shown once) */}
+            <ActivationLinkModal link={link} onClose={() => setLink(null)} />
         </>
     );
 }

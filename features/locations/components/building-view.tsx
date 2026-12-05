@@ -39,6 +39,7 @@ const TYPE_BOX: Record<UnitType, string> = {
     Office: "bg-indigo hover:bg-indigo/80",
     Retail: "bg-purple hover:bg-purple/80",
     Parcel: "bg-warning hover:bg-warning-ink",
+    Parking: "bg-ink-3 hover:bg-ink-2",
     "Common Area": "bg-teal hover:bg-teal/80",
 };
 const TYPE_LEGEND: StackLegend[] = (Object.keys(TYPE_BOX) as UnitType[]).map((t) => ({ label: t, className: TYPE_BOX[t] }));
@@ -93,7 +94,8 @@ export default function BuildingView({ levels, units }: BuildingViewProps) {
 
             return {
                 key: level.id,
-                code: level.order === 0 ? "G" : String(level.order).padStart(2, "0"),
+                // API levels have a code (B1, G, 03, R); mock levels build it from the order
+                code: level.code ?? (level.order === 0 ? "G" : String(level.order).padStart(2, "0")),
                 name: level.name,
                 // Floor occupancy % at the end of the row
                 side: <span className={cn("text-caption font-semibold tabular-nums", pct >= 85 ? "text-success-ink" : "text-warning-ink")}>{pct}%</span>,

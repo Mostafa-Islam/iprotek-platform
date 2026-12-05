@@ -16,6 +16,8 @@ import BuildingInfoStep from "./building-info-step";
 import BuildingLocationStep from "./building-location-step";
 import BuildingLayoutStep from "./building-layout-step";
 import BuildingNumberingStep from "./building-numbering-step";
+import { createBuilding } from "../actions";
+import { toCreateBuildingPayload } from "../payload";
 // Steps shown in the left menu (same order as BUILDING_STEPS in schema.ts)
 const STEPS = [
     { label: "Building Information", icon: Building2 },
@@ -72,10 +74,16 @@ export default function BuildingForm({ onCancel, onCreated }: BuildingFormProps)
         else if (target === step + 1) goNext();
     };
 
-    // "Create" — all steps are valid here (fake save until the API exists)
+    // "Create" — all steps are valid here; save through the Server Action
     const onSubmit = async (values: BuildingFormValues) => {
-        await new Promise((r) => setTimeout(r, 600));
-        console.log("New building:", values);
+        const result = await createBuilding(toCreateBuildingPayload(values));
+
+        // API error (e.g. code already used) → show it above the buttons
+        if (!result.ok) {
+            form.setError("root", { message: result.error });
+            return;
+        }
+
         onCreated(values);
     };
 

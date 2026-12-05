@@ -51,7 +51,7 @@ async function BuildingDetail({ params }: { params: Promise<{ id: string }> }) {
       <DetailHeader
         backHref="/locations/buildings"
         title={building.name}
-        subtitle={`${building.id} • ${building.code}`}
+        subtitle={`${building.code} • ${building.address}`}
         badges={
           building.status === "active" ? (
             <Badge tone="success" dot>Active</Badge>

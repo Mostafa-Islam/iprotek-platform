@@ -59,7 +59,7 @@ export default function UnitsTable({ data, buildingOptions }: UnitsTableProps) {
                     cell: ({ row }) => (
                         <div>
                             <p className="font-semibold text-ink">{row.original.name}</p>
-                            {row.original.category === "area" && <p className="font-mono text-caption text-ink-3">{row.original.id}</p>}
+                            {row.original.category === "area" && <p className="font-mono text-caption text-ink-3">{row.original.code ?? row.original.id}</p>}
                         </div>
                     ),
                     filterFn: "includesString",

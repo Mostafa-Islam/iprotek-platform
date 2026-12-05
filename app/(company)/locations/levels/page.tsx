@@ -3,12 +3,23 @@
  * URL: /locations/levels
  * Purpose: Levels list page — page header with the Add Level button + levels table.
  */
+import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
 import AddLevelButton from "@/features/locations/components/add-level-button";
 import LevelsTable from "@/features/locations/components/levels-table";
 import { getBuildingOptions, getBuildings, getLevels, getUnits } from "@/features/locations/data";
 
-export default async function LevelsPage() {
+// Page shell: data is loaded inside <Suspense> (required by Next.js Cache Components)
+export default function LevelsPage() {
+    return (
+        <Suspense fallback={<p className="text-ink-3">Loading levels…</p>}>
+            <LevelsContent />
+        </Suspense>
+    );
+}
+
+// Loads data from the API, then renders the header + table
+async function LevelsContent() {
     // Load everything the page and the Add Level form need, at the same time
     const [levels, buildingOptions, buildings, units] = await Promise.all([
         getLevels(),

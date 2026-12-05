@@ -1,4 +1,8 @@
-// Company portal sidebar menu defined as data — edit here to add/remove/reorder menu items.
+/**
+ * File: config/navigation.ts
+ * Purpose: Company portal sidebar menu defined as data — edit here to add/remove/reorder items.
+ *          Every "permission" must exist in config/modules.ts (ALL_PERMISSIONS).
+ */
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench,
     CalendarClock, Package, DoorOpen, Footprints, Home, FileBarChart, History, Settings,
@@ -16,15 +20,15 @@ export const COMPANY_NAV: NavSection[] = [
         title: "Core",
         items: [
             {
-                // Has children → expandable sub-menu
-                label: "Locations", href: "/locations", icon: Building2, module: "locations", permission: "locations.view",
+                // Parent has no permission of its own: it shows if at least one child is allowed
+                label: "Locations", href: "/locations", icon: Building2, module: "locations",
                 children: [
-                    { label: "Buildings", href: "/locations/buildings" },
-                    { label: "Levels", href: "/locations/levels" },
-                    { label: "Units", href: "/locations/units" },
+                    { label: "Buildings", href: "/locations/buildings", permission: "buildings.view" },
+                    { label: "Levels", href: "/locations/levels", permission: "levels.view" },
+                    { label: "Units", href: "/locations/units", permission: "units.view" },
                 ],
             },
-            { label: "Users", href: "/users", icon: Users, module: "users", permission: "users.view" },
+            { label: "Users", href: "/users", icon: Users, module: "users", permission: "residents.view" },
             { label: "Roles & Permissions", href: "/roles", icon: ShieldCheck, module: "users", permission: "roles.view" },
             { label: "Admins", href: "/admins", icon: UserCog, module: "users", permission: "admins.view" },
         ],
@@ -56,7 +60,7 @@ export const COMPANY_NAV: NavSection[] = [
         title: "System",
         items: [
             { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", permission: "reports.view" },
-            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit.view" },
+            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" },
             { label: "Settings", href: "/settings", icon: Settings }, // no module/permission → always visible
         ],
     },

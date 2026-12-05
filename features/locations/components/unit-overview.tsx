@@ -35,7 +35,7 @@ export default function UnitOverview({ unit: u }: { unit: Unit }) {
       <SectionCard icon={Info} title="Unit Information" description="General details and unit type data">
         <h3 className="mb-4 text-small font-semibold uppercase tracking-wide text-ink-3">General Information</h3>
         <InfoGrid>
-          <InfoItem label="Unit ID" value={<span className="font-mono">{u.id}</span>} />
+          <InfoItem label="Unit No." value={<span className="font-mono">{u.code ?? u.id}</span>} />
           <InfoItem label="Unit Name" value={u.name} />
           <InfoItem
             label="Building"

@@ -37,7 +37,7 @@ export default function AddRoleButton({ enabledModules }: { enabledModules: Modu
                     onCancel={() => setOpen(false)}
                     onCreated={(values) => {
                         setOpen(false);
-                        setMessage(`Role "${values.name}" created with ${values.permissions.length} permissions (demo)`);
+                        setMessage(`Role "${values.name}" created with ${values.permissions.length} permissions`);
                     }}
                 />
             </Modal>

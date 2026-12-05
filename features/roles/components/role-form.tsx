@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { ROLE_STEP1_FIELDS, roleFormSchema, type RoleFormValues } from "../schema";
 import { SCOPE_INFO, type DataScope } from "../types";
 import PermissionMatrix from "./permission-matrix";
+import { createRole } from "../actions";
 
 const STEPS = [
     { label: "Role Details", icon: UserRound },
@@ -36,6 +37,7 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
         control,
         handleSubmit,
         trigger,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<RoleFormValues>({
         resolver: zodResolver(roleFormSchema),
@@ -50,10 +52,13 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
         if (await trigger(ROLE_STEP1_FIELDS)) setStep(1);
     };
 
-    // Fake save until the API exists
+    // Save through the Server Action; API error → shown in the footer
     const onSubmit = async (values: RoleFormValues) => {
-        await new Promise((r) => setTimeout(r, 600));
-        console.log("New role:", values);
+        const result = await createRole(values);
+        if (!result.ok) {
+            setError("root", { message: result.error });
+            return;
+        }
         onCreated(values);
     };
 
@@ -150,6 +155,8 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
                     <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
                         Cancel
                     </button>
+                    {/* Save error from the API (e.g. name already used) */}
+                    {errors.root && <p role="alert" className="flex-1 text-small font-medium text-danger">{errors.root.message}</p>}
                     <div className="flex gap-2">
                         {step === 1 && (
                             <button key="prev" type="button" onClick={() => setStep(0)} className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">

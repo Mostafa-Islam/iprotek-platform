@@ -2,17 +2,19 @@
 /**
  * File: features/roles/components/roles-table.tsx
  * Purpose: Roles list — role + description, data scope, assigned admins,
- * permissions count, status and last updated, rendered with the shared DataTable.
+ * permissions count, status, last updated and ⋯ actions (shared DataTable).
  */
-import { Lock, MoreHorizontal, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
 import { columnHelper } from "@/components/ui/data-table/features";
 import { ALL_PERMISSIONS } from "@/config/modules";
-import { SCOPE_INFO, type Role } from "../types";
 import { formatDate } from "@/lib/format";
-// A table row = the role + numbers prepared by the page
+import { SCOPE_INFO, type Role } from "../types";
+import RoleRowActions from "./role-row-actions";
+
+// A table row = the role + how many admins use it (from the API)
 export type RoleRow = Role & { adminCount: number };
 
 const col = columnHelper<RoleRow>();
@@ -22,8 +24,9 @@ const STATUS_OPTIONS = [
     { label: "Disabled", value: "disabled" },
 ];
 
+// Column definitions — outside the component so they are created once
 const columns = col.columns([
-    // Role name + description
+    // Role name + description (lock icon for system roles)
     col.accessor("name", {
         header: ({ column }) => <ColumnHeader column={column} title="Role" />,
         cell: ({ row }) => (
@@ -90,15 +93,11 @@ const columns = col.columns([
         meta: { className: "w-36" },
     }),
 
-    // Actions (menu later)
+    // ⋯ menu: enable / disable / delete (none for locked system roles)
     col.display({
         id: "actions",
         header: () => <span>Actions</span>,
-        cell: () => (
-            <button type="button" aria-label="More actions" className="grid size-8 place-items-center rounded-control text-ink-2 hover:bg-primary-50">
-                <MoreHorizontal className="size-4" />
-            </button>
-        ),
+        cell: ({ row }) => <RoleRowActions role={row.original} />,
         meta: { className: "w-20" },
     }),
 ]);

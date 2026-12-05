@@ -1,25 +1,23 @@
 /**
  * File: features/roles/data.ts
- * Purpose: Data access for roles. Pages call these functions only
- * (mock data now, NestJS API later).
+ * Purpose: Data access for roles — reads from the NestJS API.
  */
 import { ALL_PERMISSIONS } from "@/config/modules";
-import { ROLES } from "./mock";
+import { apiGet } from "@/lib/api";
 import type { Role } from "./types";
 
-// All roles of the company
-export async function getRoles(): Promise<Role[]> {
-    return ROLES;
-}
+// What GET /roles returns: a Role + how many admins use it
+export type RoleRow = Role & { adminCount: number };
 
-// One role by ID
-export async function getRoleById(id: string): Promise<Role | undefined> {
-    return ROLES.find((r) => r.id === id);
+// All roles of the company (with admin counts)
+export async function getRoles(): Promise<RoleRow[]> {
+    return (await apiGet<RoleRow[]>("/roles")) ?? [];
 }
 
 // Role names as dropdown options (for forms and filters)
 export async function getRoleOptions(): Promise<{ label: string; value: string }[]> {
-    return ROLES.filter((r) => r.enabled).map((r) => ({ label: r.name, value: r.id }));
+    const roles = await getRoles();
+    return roles.filter((r) => r.enabled).map((r) => ({ label: r.name, value: r.id }));
 }
 
 // "*" → every permission string; otherwise the role's own list
