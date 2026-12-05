@@ -51,7 +51,7 @@ async function AdminsContent() {
                 }
             />
 
-            <AdminsTable data={rows} roleOptions={roleOptions} />
+            <AdminsTable data={rows} roleOptions={roleOptions} roles={roles} buildings={buildings} />
         </>
     );
 }

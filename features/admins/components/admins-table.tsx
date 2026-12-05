@@ -13,7 +13,8 @@ import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
 import { avatarColor, formatDate, formatDateTime, initials, maskEmail, maskPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DataScope } from "@/features/roles/types";
+import type { Building } from "@/features/locations/types";
+import type { DataScope, Role } from "@/features/roles/types";
 import type { Admin } from "../types";
 import AdminRowActions from "./admin-row-actions";
 
@@ -28,8 +29,15 @@ const STATUS_OPTIONS = [
     { label: "Inactive", value: "inactive" },
 ];
 
-export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; roleOptions: { label: string; value: string }[] }) {
-    // Columns depend on roleOptions (role filter), so they are memoized inside the component
+type AdminsTableProps = {
+    data: AdminRow[];
+    roleOptions: { label: string; value: string }[];
+    roles: Role[];          // passed to the Edit form in the ⋯ menu
+    buildings: Building[];  // passed to the Edit form in the ⋯ menu
+};
+
+export default function AdminsTable({ data, roleOptions, roles, buildings }: AdminsTableProps) {
+    // Columns depend on props (role filter + Edit form data), so they are memoized inside the component
     const columns = useMemo(
         () =>
             col.columns([
@@ -136,15 +144,15 @@ export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; r
                     meta: { className: "w-40" },
                 }),
 
-                // ⋯ menu: resend link / activate / deactivate / delete
+                // ⋯ menu: edit / resend link / activate / deactivate / delete
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
-                    cell: ({ row }) => <AdminRowActions admin={row.original} />,
+                    cell: ({ row }) => <AdminRowActions admin={row.original} roles={roles} buildings={buildings} />,
                     meta: { className: "w-20" },
                 }),
             ]),
-        [roleOptions]
+        [roleOptions, roles, buildings]
     );
 
     return (
@@ -160,4 +168,4 @@ export default function AdminsTable({ data, roleOptions }: { data: AdminRow[]; r
             }
         />
     );
-}
+} 

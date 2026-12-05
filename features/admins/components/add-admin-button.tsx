@@ -44,9 +44,9 @@ export default function AddAdminButton({ roles, buildings }: AddAdminButtonProps
                     roles={roles}
                     buildings={buildings}
                     onCancel={() => setOpen(false)}
-                    onCreated={(values, url) => {
+                    onSaved={(values, url) => {
                         setOpen(false);
-                        setLink({ name: values.name, email: values.email, url });
+                        if (url) setLink({ name: values.name, email: values.email, url });
                     }}
                 />
             </Modal>

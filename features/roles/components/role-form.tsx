@@ -1,7 +1,7 @@
 "use client";
 /**
  * File: features/roles/components/role-form.tsx
- * Purpose: "Add Role" form in 2 steps:
+ * Purpose: Add / Edit Role form in 2 steps (pass "role" to edit an existing one):
  *   1) Role Details — name, description, status, data scope
  *   2) Permissions — the permission matrix
  */
@@ -13,10 +13,10 @@ import Field, { inputClass } from "@/components/ui/form/field";
 import Switch from "@/components/ui/form/switch";
 import type { ModuleKey } from "@/config/modules";
 import { cn } from "@/lib/utils";
+import { createRole, updateRole } from "../actions";
 import { ROLE_STEP1_FIELDS, roleFormSchema, type RoleFormValues } from "../schema";
-import { SCOPE_INFO, type DataScope } from "../types";
+import { SCOPE_INFO, type DataScope, type Role } from "../types";
 import PermissionMatrix from "./permission-matrix";
-import { createRole } from "../actions";
 
 const STEPS = [
     { label: "Role Details", icon: UserRound },
@@ -25,11 +25,12 @@ const STEPS = [
 
 type RoleFormProps = {
     enabledModules: ModuleKey[];
+    role?: Role;            // given → Edit mode (form starts with its values)
     onCancel: () => void;
-    onCreated: (values: RoleFormValues) => void;
+    onSaved: (values: RoleFormValues) => void;
 };
 
-export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFormProps) {
+export default function RoleForm({ enabledModules, role, onCancel, onSaved }: RoleFormProps) {
     const [step, setStep] = useState(0);
 
     const {
@@ -42,24 +43,25 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
     } = useForm<RoleFormValues>({
         resolver: zodResolver(roleFormSchema),
         mode: "onChange",
-        defaultValues: { name: "", description: "", enabled: true, scope: "assigned", permissions: [] },
+        // Edit → the role's current values; Add → empty
+        defaultValues: role
+            ? { name: role.name, description: role.description, enabled: role.enabled, scope: role.scope, permissions: role.permissions }
+            : { name: "", description: "", enabled: true, scope: "assigned", permissions: [] },
     });
 
     // Live values for counters and the selected scope card
     const [name, description, scope] = useWatch({ control, name: ["name", "description", "scope"] });
 
+    // Validate step 1 before showing the permissions
     const goNext = async () => {
         if (await trigger(ROLE_STEP1_FIELDS)) setStep(1);
     };
 
-    // Save through the Server Action; API error → shown in the footer
+    // Save through the Server Action (update or create); API error → shown in the footer
     const onSubmit = async (values: RoleFormValues) => {
-        const result = await createRole(values);
-        if (!result.ok) {
-            setError("root", { message: result.error });
-            return;
-        }
-        onCreated(values);
+        const result = role ? await updateRole(role.id, values) : await createRole(values);
+        if (!result.ok) return setError("root", { message: result.error });
+        onSaved(values);
     };
 
     return (
@@ -155,8 +157,10 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
                     <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
                         Cancel
                     </button>
+
                     {/* Save error from the API (e.g. name already used) */}
                     {errors.root && <p role="alert" className="flex-1 text-small font-medium text-danger">{errors.root.message}</p>}
+
                     <div className="flex gap-2">
                         {step === 1 && (
                             <button key="prev" type="button" onClick={() => setStep(0)} className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
@@ -177,7 +181,7 @@ export default function RoleForm({ enabledModules, onCancel, onCreated }: RoleFo
                                 className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60"
                             >
                                 {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                                Create Role
+                                {role ? "Save Changes" : "Create Role"}
                             </button>
                         )}
                     </div>

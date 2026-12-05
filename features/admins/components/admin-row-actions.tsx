@@ -1,20 +1,29 @@
 "use client";
 /**
  * File: features/admins/components/admin-row-actions.tsx
- * Purpose: "⋯" menu for one admin row: resend activation link, activate / deactivate, delete.
+ * Purpose: "⋯" menu for one admin row: edit, resend activation link, activate / deactivate, delete.
  *          The API checks permissions and rules (e.g. you can't delete yourself).
  */
 import { useState, useTransition } from "react";
-import { Link2, Trash2, UserCheck, UserX } from "lucide-react";
+import { Link2, Pencil, Trash2, UserCheck, UserCog, UserX } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import Modal from "@/components/ui/modal";
 import RowMenu from "@/components/ui/row-menu";
+import type { Building } from "@/features/locations/types";
+import type { Role } from "@/features/roles/types";
 import { deleteAdmin, resendActivation, setAdminStatus } from "../actions";
 import type { Admin } from "../types";
 import ActivationLinkModal, { type ActivationLink } from "./activation-link-modal";
+import AdminForm from "./admin-form";
 
-type AdminRowActionsProps = { admin: Pick<Admin, "id" | "name" | "email" | "status"> };
+type AdminRowActionsProps = {
+    admin: Admin;
+    roles: Role[];          // for the Edit form (role dropdown)
+    buildings: Building[];  // for the Edit form (building access)
+};
 
-export default function AdminRowActions({ admin }: AdminRowActionsProps) {
+export default function AdminRowActions({ admin, roles, buildings }: AdminRowActionsProps) {
+    const [editing, setEditing] = useState(false);
     // Which confirm popup is open (deactivate / delete), null = none
     const [confirm, setConfirm] = useState<"deactivate" | "delete" | null>(null);
     const [link, setLink] = useState<ActivationLink | null>(null);
@@ -47,6 +56,7 @@ export default function AdminRowActions({ admin }: AdminRowActionsProps) {
         <>
             <RowMenu
                 items={[
+                    { label: "Edit", icon: Pencil, onSelect: () => setEditing(true) },
                     { label: "Resend activation link", icon: Link2, onSelect: resend, hidden: admin.status !== "pending" },
                     { label: "Activate", icon: UserCheck, onSelect: () => run(() => setAdminStatus(admin.id, "ACTIVE")), hidden: admin.status !== "inactive" },
                     { label: "Deactivate", icon: UserX, onSelect: () => ask("deactivate"), hidden: admin.status !== "active" },
@@ -85,6 +95,11 @@ export default function AdminRowActions({ admin }: AdminRowActionsProps) {
             />
 
             <ActivationLinkModal link={link} title="New activation link" onClose={() => setLink(null)} />
+
+            {/* Edit: the same form as Add, filled with this admin's values */}
+            <Modal open={editing} onClose={() => setEditing(false)} className="max-w-3xl" icon={UserCog} title="Edit Admin" description={admin.email}>
+                <AdminForm roles={roles} buildings={buildings} admin={admin} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
+            </Modal>
         </>
     );
 }

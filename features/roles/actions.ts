@@ -1,10 +1,10 @@
 "use server";
 /**
  * File: features/roles/actions.ts
- * Purpose: Server Actions for roles — send the Add Role form to the API.
+ * Purpose: Server Actions for roles — create, edit and the ⋯ menu actions.
  */
 import { revalidatePath } from "next/cache";
-import { apiPost, type ApiResult, apiSend } from "@/lib/api";
+import { apiPost, apiSend, type ApiResult } from "@/lib/api";
 import type { RoleFormValues } from "./schema";
 
 // Creates a role, then refreshes the Roles and Admins pages
@@ -18,6 +18,17 @@ export async function createRole(values: RoleFormValues): Promise<ApiResult<{ id
 
     return result;
 }
+
+// Saves the Edit Role form (name, description, status, scope, permissions)
+export async function updateRole(id: string, values: RoleFormValues): Promise<ApiResult<unknown>> {
+    const result = await apiSend("PATCH", `/roles/${id}`, values);
+    if (result.ok) {
+        revalidatePath("/roles");
+        revalidatePath("/admins"); // role names / scopes shown in the admins list
+    }
+    return result;
+}
+
 // ---------- Row actions (⋯ menu) ----------
 
 // Enable / disable a role (disabled = its admins lose all permissions)

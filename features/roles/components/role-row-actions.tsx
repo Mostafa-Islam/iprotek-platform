@@ -1,26 +1,31 @@
 "use client";
 /**
  * File: features/roles/components/role-row-actions.tsx
- * Purpose: "⋯" menu for one role row: enable / disable, delete.
+ * Purpose: "⋯" menu for one role row: edit, enable / disable, delete.
  *          System (locked) roles have no menu.
  */
 import { useState, useTransition } from "react";
-import { ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
+import { Pencil, ShieldCheck, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import Modal from "@/components/ui/modal";
 import RowMenu from "@/components/ui/row-menu";
+import { mockSession } from "@/lib/mock-session";
 import { deleteRole, setRoleEnabled } from "../actions";
 import type { Role } from "../types";
+import RoleForm from "./role-form";
 
-type RoleRowActionsProps = { role: Pick<Role, "id" | "name" | "enabled" | "locked"> & { adminCount: number } };
+type RoleRowActionsProps = { role: Role & { adminCount: number } };
 
 export default function RoleRowActions({ role }: RoleRowActionsProps) {
+    const [editing, setEditing] = useState(false);
     const [confirm, setConfirm] = useState<"disable" | "delete" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    // Locked = system role (Full Access) → can't be changed
+    // Locked = system role (Full Access) → can't be changed (hooks above still run every time)
     if (role.locked) return null;
 
+    // Open a confirm popup with no old error
     const ask = (kind: "disable" | "delete") => {
         setError(null);
         setConfirm(kind);
@@ -38,6 +43,7 @@ export default function RoleRowActions({ role }: RoleRowActionsProps) {
         <>
             <RowMenu
                 items={[
+                    { label: "Edit", icon: Pencil, onSelect: () => setEditing(true) },
                     { label: "Enable", icon: ToggleRight, onSelect: () => run(() => setRoleEnabled(role.id, true)), hidden: role.enabled },
                     { label: "Disable", icon: ToggleLeft, onSelect: () => ask("disable"), hidden: !role.enabled },
                     { label: "Delete", icon: Trash2, onSelect: () => ask("delete"), danger: true },
@@ -65,6 +71,12 @@ export default function RoleRowActions({ role }: RoleRowActionsProps) {
                 onConfirm={() => run(() => deleteRole(role.id))}
                 onClose={() => setConfirm(null)}
             />
+
+            {/* Edit: the same 2-step form as Add, filled with this role's values.
+          Modules still come from the mock plan until the Super Admin portal exists. */}
+            <Modal open={editing} onClose={() => setEditing(false)} className="max-w-6xl" icon={ShieldCheck} title="Edit Role" description={role.name}>
+                <RoleForm enabledModules={mockSession.company.modules} role={role} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
+            </Modal>
         </>
     );
 }

@@ -1,9 +1,9 @@
 "use client";
 /**
  * File: features/admins/components/admin-form.tsx
- * Purpose: "Add Admin" form — personal info (Qatar ID types, +974 phone), one role,
+ * Purpose: Add / Edit Admin form — personal info (Qatar ID types, +974 phone), one role,
  * location access (buildings, only needed when the role's scope is "Assigned"),
- * tags and "send activation now".
+ * tags and "send activation now" (add only). Pass "admin" to edit an existing one.
  */
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,15 +14,52 @@ import TagInput from "@/components/ui/form/tag-input";
 import { cn } from "@/lib/utils";
 import type { Building } from "@/features/locations/types";
 import { SCOPE_INFO, type Role } from "@/features/roles/types";
+import { createAdmin, updateAdmin } from "../actions";
 import { PHONE_CODES, adminFormSchema, type AdminFormValues } from "../schema";
-import { ID_TYPES } from "../types";
-import { createAdmin } from "../actions";
+import { ID_TYPES, type Admin } from "../types";
+
 type AdminFormProps = {
     roles: Role[];
     buildings: Building[];
+    admin?: Admin;          // given → Edit mode (form starts with its values)
     onCancel: () => void;
-    onCreated: (values: AdminFormValues, activationUrl: string) => void;
+    // activationUrl only after creating (edit doesn't make a new link)
+    onSaved: (values: AdminFormValues, activationUrl?: string) => void;
 };
+
+// Empty form for "Add Admin"
+const EMPTY_VALUES: AdminFormValues = {
+    name: "",
+    jobTitle: "",
+    idType: "",
+    idNumber: "",
+    email: "",
+    phoneCode: "+974",
+    phone: "",
+    roleId: "",
+    buildingIds: [],
+    tags: [],
+    sendActivation: true,
+};
+
+// Existing admin → form values ("+974 55123456" is split back into code + digits)
+function toFormValues(admin: Admin): AdminFormValues {
+    const [code, ...rest] = admin.phone.split(" ");
+    const knownCode = (PHONE_CODES as readonly string[]).includes(code);
+    return {
+        name: admin.name,
+        jobTitle: admin.jobTitle,
+        idType: admin.idType ?? "",
+        idNumber: admin.idNumber ?? "",
+        email: admin.email,
+        phoneCode: knownCode ? (code as AdminFormValues["phoneCode"]) : "+974",
+        phone: (knownCode ? rest.join("") : admin.phone).replace(/\D/g, ""), // digits only
+        roleId: admin.roleId,
+        buildingIds: admin.buildingIds,
+        tags: admin.tags,
+        sendActivation: false,
+    };
+}
 
 // Small section title used inside the form
 function Section({ icon: Icon, title, children }: { icon: typeof UserRound; title: string; children: React.ReactNode }) {
@@ -37,7 +74,7 @@ function Section({ icon: Icon, title, children }: { icon: typeof UserRound; titl
     );
 }
 
-export default function AdminForm({ roles, buildings, onCancel, onCreated }: AdminFormProps) {
+export default function AdminForm({ roles, buildings, admin, onCancel, onSaved }: AdminFormProps) {
     const {
         register,
         control,
@@ -47,19 +84,8 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
     } = useForm<AdminFormValues>({
         resolver: zodResolver(adminFormSchema),
         mode: "onTouched",
-        defaultValues: {
-            name: "",
-            jobTitle: "",
-            idType: "",
-            idNumber: "",
-            email: "",
-            phoneCode: "+974",
-            phone: "",
-            roleId: "",
-            buildingIds: [],
-            tags: [],
-            sendActivation: true,
-        },
+        // Edit → the admin's current values; Add → empty
+        defaultValues: admin ? toFormValues(admin) : EMPTY_VALUES,
     });
 
     // The chosen role decides whether building access is needed
@@ -67,14 +93,17 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
     const role = roles.find((r) => r.id === roleId);
     const needsBuildings = role?.scope === "assigned";
 
-    // Save through the Server Action; API error → shown in the footer
+    // Save through the Server Action (update or create); API error → shown in the footer
     const onSubmit = async (values: AdminFormValues) => {
-        const result = await createAdmin(values);
-        if (!result.ok) {
-            setError("root", { message: result.error });
-            return;
+        if (admin) {
+            const result = await updateAdmin(admin.id, values);
+            if (!result.ok) return setError("root", { message: result.error });
+            return onSaved(values);
         }
-        onCreated(values, result.data.activationUrl);
+
+        const result = await createAdmin(values);
+        if (!result.ok) return setError("root", { message: result.error });
+        onSaved(values, result.data.activationUrl);
     };
 
     return (
@@ -191,29 +220,32 @@ export default function AdminForm({ roles, buildings, onCancel, onCreated }: Adm
                     </Field>
                 </Section>
 
-                {/* ---------- Activation ---------- */}
-                <div className="flex items-center gap-3 rounded-card border border-primary-100 bg-primary-50/60 p-4">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-600 text-white">
-                        <Mail className="size-4" />
-                    </span>
-                    <div className="flex-1">
-                        <p className="font-semibold">Send Activation Now?</p>
-                        <p className="text-caption text-ink-2">The admin gets an email to set a password and activate the account</p>
+                {/* ---------- Activation (only when adding) ---------- */}
+                {!admin && (
+                    <div className="flex items-center gap-3 rounded-card border border-primary-100 bg-primary-50/60 p-4">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-600 text-white">
+                            <Mail className="size-4" />
+                        </span>
+                        <div className="flex-1">
+                            <p className="font-semibold">Send Activation Now?</p>
+                            <p className="text-caption text-ink-2">The admin gets an email to set a password and activate the account</p>
+                        </div>
+                        <Controller control={control} name="sendActivation" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="" />} />
                     </div>
-                    <Controller control={control} name="sendActivation" render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="" />} />
-                </div>
+                )}
             </div>
 
             {/* ---------- Footer ---------- */}
             <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
                 {/* Save error from the API (e.g. email already used) */}
                 {errors.root && <p role="alert" className="me-auto text-small font-medium text-danger">{errors.root.message}</p>}
+
                 <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
                     Cancel
                 </button>
                 <button type="submit" disabled={isSubmitting} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                     {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                    Create Admin
+                    {admin ? "Save Changes" : "Create Admin"}
                 </button>
             </div>
         </form>
