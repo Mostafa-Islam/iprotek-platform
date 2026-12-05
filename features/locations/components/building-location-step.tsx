@@ -3,23 +3,28 @@
  * File: features/locations/components/building-location-step.tsx
  * Purpose: Step 2 of "Add Building" — Qatar National Address (Zone / Street / Building No.),
  * city, address line and optional GPS, with a live preview of the blue address plate.
+ * Also used by "Edit Building" (edit prop): shows a hint under Street No. and hides the
+ * address line (the API doesn't save it yet).
  */
 import { useFormContext, useWatch } from "react-hook-form";
 import { LocateFixed } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
-import { QATAR_CITIES, type BuildingFormInput } from "../schema";
+import { QATAR_CITIES, type BuildingStepsInput } from "../schema";
 
 // Empty input → undefined (for optional numbers like GPS)
 const optionalNumber = (v: string) => (v === "" ? undefined : Number(v));
 
-export default function BuildingLocationStep() {
+type BuildingLocationStepProps = { edit?: boolean }; // true = Edit Building form
+
+export default function BuildingLocationStep({ edit = false }: BuildingLocationStepProps) {
+    // Get the form from the parent <FormProvider> (Add or Edit form)
     const {
         register,
         control,
         setValue,
         formState: { errors },
-    } = useFormContext<BuildingFormInput>();
+    } = useFormContext<BuildingStepsInput>();
     const e = errors.location;
 
     // Live values for the plate preview
@@ -64,7 +69,14 @@ export default function BuildingLocationStep() {
                 <Field label="Zone No." htmlFor="zone" required error={e?.zone?.message}>
                     <input id="zone" type="number" {...register("location.zone", { valueAsNumber: true })} aria-invalid={!!e?.zone} placeholder="66" className={cn(inputClass, "h-10")} />
                 </Field>
-                <Field label="Street No." htmlFor="street" required error={e?.street?.message}>
+                {/* On Edit, old buildings may have a street name instead of a number → the field starts empty */}
+                <Field
+                    label="Street No."
+                    htmlFor="street"
+                    required
+                    error={e?.street?.message}
+                    hint={edit ? "Enter the street number from the Qatar National Address plate" : undefined}
+                >
                     <input id="street" type="number" {...register("location.street", { valueAsNumber: true })} aria-invalid={!!e?.street} placeholder="840" className={cn(inputClass, "h-10")} />
                 </Field>
                 <Field label="Building No." htmlFor="buildingNo" required error={e?.buildingNo?.message}>
@@ -86,10 +98,12 @@ export default function BuildingLocationStep() {
                 </select>
             </Field>
 
-            {/* ---------- Address line ---------- */}
-            <Field label="Address Details" htmlFor="address" hint="Area name, landmark…" error={e?.address?.message}>
-                <input id="address" {...register("location.address")} placeholder="e.g. Porto Arabia, The Pearl" className={cn(inputClass, "h-10")} />
-            </Field>
+            {/* ---------- Address line (Add only: the API doesn't save it yet) ---------- */}
+            {!edit && (
+                <Field label="Address Details" htmlFor="address" hint="Area name, landmark…" error={e?.address?.message}>
+                    <input id="address" {...register("location.address")} placeholder="e.g. Porto Arabia, The Pearl" className={cn(inputClass, "h-10")} />
+                </Field>
+            )}
 
             {/* ---------- GPS (optional) ---------- */}
             <div className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">

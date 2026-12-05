@@ -16,10 +16,13 @@ type ApiBuildingBase = {
   name: string;
   type: string;
   status: "ACTIVE" | "INACTIVE";
+  nameAr: string | null;
   city: string | null;
   zone: string | null;
   street: string | null;
   buildingNo: string | null;
+  latitude: string | null;  // Prisma Decimal → comes as a string in JSON
+  longitude: string | null;
 };
 
 // GET /buildings → one row
@@ -59,6 +62,15 @@ function toBuilding(b: ApiBuildingBase, counts: { levels: number; units: number;
     occupiedUnits: counts.occupied,
     status: b.status === "ACTIVE" ? "active" : "inactive",
     tags: [],
+
+    // Raw fields for the Edit Building form (null → undefined)
+    nameAr: b.nameAr ?? undefined,
+    city: b.city ?? undefined,
+    zone: b.zone ?? undefined,
+    street: b.street ?? undefined,
+    buildingNo: b.buildingNo ?? undefined,
+    latitude: b.latitude == null ? undefined : Number(b.latitude),
+    longitude: b.longitude == null ? undefined : Number(b.longitude),
   };
 }
 

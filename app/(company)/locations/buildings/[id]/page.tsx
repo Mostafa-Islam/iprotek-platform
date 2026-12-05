@@ -13,8 +13,10 @@ import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
 import StatCard from "@/components/ui/stat-card";
 import Tabs from "@/components/ui/tabs";
+import Can from "@/features/auth/components/can";
 import BuildingProfile from "@/features/locations/components/building-profile";
 import BuildingView from "@/features/locations/components/building-view";
+import EditBuildingButton from "@/features/locations/components/edit-building-button";
 import LevelsTable from "@/features/locations/components/levels-table";
 import UnitsTable from "@/features/locations/components/units-table";
 import { getBuildingById, getBuildingOptions, getLevels, getUnits } from "@/features/locations/data";
@@ -58,6 +60,13 @@ async function BuildingDetail({ params }: { params: Promise<{ id: string }> }) {
           ) : (
             <Badge tone="neutral" dot>Inactive</Badge>
           )
+        }
+        // Replaces the header's placeholder Edit button; hidden without "buildings.edit"
+        // (already inside the page's <Suspense>, so Can can read the user here)
+        actions={
+          <Can permission="buildings.edit">
+            <EditBuildingButton building={building} />
+          </Can>
         }
       />
 

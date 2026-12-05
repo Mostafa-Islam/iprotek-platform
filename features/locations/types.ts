@@ -19,6 +19,16 @@ export type Building = {
     occupiedUnits: number; // used to calculate occupancy %
     status: Status;
     tags: string[];
+
+    // Raw fields from the API, used to fill the Edit Building form.
+    // Optional because the mock data (mock.ts) doesn't have them.
+    nameAr?: string;
+    city?: string;
+    zone?: string;         // Qatar National Address: zone no.
+    street?: string;       // street no. (old seed data has street names)
+    buildingNo?: string;
+    latitude?: number;
+    longitude?: number;
 };
 
 // Unit categories shown as a colored badge

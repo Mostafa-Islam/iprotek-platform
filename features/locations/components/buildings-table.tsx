@@ -115,7 +115,7 @@ const columns = col.columns([
     meta: { filter: "select", options: STATUS_OPTIONS, className: "w-32" },
   }),
 
-  // Actions: view details (eye) + ⋯ menu (delete; edit later)
+  // Actions: view details (eye) + ⋯ menu (edit, delete)
   col.display({
     id: "actions",
     header: () => <span>Actions</span>,

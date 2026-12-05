@@ -1,6 +1,6 @@
 /**
  * File: features/locations/schema.ts
-  * Purpose: Zod validation rules for the Locations forms (Add Unit, Add Building, Add Level).
+  * Purpose: Zod validation rules for the Locations forms (Add Unit, Add / Edit Building, Add Level).
  * The same rules can be reused in the NestJS back end later.
  */
 import { z } from "zod";
@@ -56,34 +56,37 @@ const numberingRule = z.object({
     includeLevel: z.boolean(),
 });
 
-export const buildingFormSchema = z.object({
-    // Step 1 — Building information
-    info: z.object({
-        name: z.string().trim().min(2, "Enter the building name"),
-        nameAr: z.string().trim().optional(),
-        code: z
-            .string()
-            .trim()
-            .min(2, "2–6 characters")
-            .max(6, "2–6 characters")
-            .regex(/^[A-Z0-9]+$/, "Capital letters and numbers only (e.g. PRL)"),
-        type: z.enum(BUILDING_TYPES, { error: "Select a building type" }),
-        description: z.string().max(250, "Maximum 250 characters"),
-        tags: z.array(z.string()),
-        images: z.array(z.instanceof(File)).max(5, "Maximum 5 images"),
-        attachments: z.array(z.instanceof(File)).max(5, "Maximum 5 files"),
-    }),
+// Step 1 — Building information (shared by Add and Edit Building)
+const buildingInfoSchema = z.object({
+    name: z.string().trim().min(2, "Enter the building name"),
+    nameAr: z.string().trim().optional(),
+    code: z
+        .string()
+        .trim()
+        .min(2, "2–6 characters")
+        .max(6, "2–6 characters")
+        .regex(/^[A-Z0-9]+$/, "Capital letters and numbers only (e.g. PRL)"),
+    type: z.enum(BUILDING_TYPES, { error: "Select a building type" }),
+    description: z.string().max(250, "Maximum 250 characters"),
+    tags: z.array(z.string()),
+    images: z.array(z.instanceof(File)).max(5, "Maximum 5 images"),
+    attachments: z.array(z.instanceof(File)).max(5, "Maximum 5 files"),
+});
 
-    // Step 2 — Location (Qatar National Address: Zone / Street / Building No.)
-    location: z.object({
-        zone: z.number({ error: "Enter the zone number" }).int().min(1, "1–99").max(99, "1–99"),
-        street: z.number({ error: "Enter the street number" }).int().min(1, "Invalid street number"),
-        buildingNo: z.number({ error: "Enter the building number" }).int().min(1, "Invalid building number"),
-        city: z.enum(QATAR_CITIES, { error: "Select a city" }),
-        address: z.string().max(200, "Maximum 200 characters"),
-        lat: z.number().min(-90).max(90).optional(),
-        lng: z.number().min(-180).max(180).optional(),
-    }),
+// Step 2 — Location (Qatar National Address: Zone / Street / Building No.), shared by Add and Edit
+const buildingLocationSchema = z.object({
+    zone: z.number({ error: "Enter the zone number" }).int().min(1, "1–99").max(99, "1–99"),
+    street: z.number({ error: "Enter the street number" }).int().min(1, "Invalid street number"),
+    buildingNo: z.number({ error: "Enter the building number" }).int().min(1, "Invalid building number"),
+    city: z.enum(QATAR_CITIES, { error: "Select a city" }),
+    address: z.string().max(200, "Maximum 200 characters"),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
+});
+
+export const buildingFormSchema = z.object({
+    info: buildingInfoSchema,
+    location: buildingLocationSchema,
 
     // Step 3 — Layout (one row per level)
     levels: z
@@ -126,6 +129,27 @@ export type BuildingFormValues = z.output<typeof buildingFormSchema>;
 
 // Which part of the form each step validates when pressing "Next"
 export const BUILDING_STEPS = ["info", "location", "levels", "numbering"] as const;
+
+// ---------- Edit Building (2 steps) ----------
+
+// Same Info + Location steps as "Add Building", plus the status.
+// The code stays in "info" (shown read-only) but is not sent to the API,
+// so it is not validated (seeded codes like "BLD-001" don't follow the Add rule).
+export const buildingEditSchema = z.object({
+    info: buildingInfoSchema.extend({ code: z.string() }),
+    location: buildingLocationSchema,
+    status: z.enum(["active", "inactive"]),
+});
+
+export type BuildingEditInput = z.input<typeof buildingEditSchema>;
+export type BuildingEditValues = z.output<typeof buildingEditSchema>;
+
+// Which part of the form each Edit step validates when pressing "Next"
+export const BUILDING_EDIT_STEPS = ["info", "location"] as const;
+
+// The part both forms share: the Info and Location step components use this type,
+// so they work inside the Add form and the Edit form
+export type BuildingStepsInput = Pick<BuildingFormInput, "info" | "location">;
 // ---------- Add Level (2 steps) ----------
 
 export const LEVEL_KINDS = ["basement", "ground", "floor", "roof"] as const;
