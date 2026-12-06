@@ -10,7 +10,8 @@ import { Copy, LayoutGrid, SquareDashed } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
-import { CATEGORY_LABEL, UNIT_CATEGORIES, generateUnitNumbers, kindFromOrder, levelCode, orderFor, type LevelDraft } from "../layout";
+import { CATEGORY_LABEL, LEVEL_NUMBERING, UNIT_CATEGORIES, generateUnitNumbers, kindOfLevel, levelCode, orderFor, type LevelDraft } from "../layout";
+import { countsOf } from "../payload";
 import type { LevelFormInput } from "../schema";
 import type { Building, Level, Unit } from "../types";
 import BuildingStack, { type StackRow } from "./building-stack";
@@ -21,22 +22,6 @@ const SETUPS: { value: "empty" | "custom" | "copy"; title: string; text: string;
     { value: "custom", title: "Custom Units", text: "Enter how many units of each type", icon: LayoutGrid },
     { value: "copy", title: "Copy Layout", text: "Same units as another level", icon: Copy },
 ];
-
-// Same numbering as new buildings: floor code + 2 digits, one shared sequence
-const NUMBERING = {
-    unified: true,
-    rules: {
-        parcel: { prefix: "", digits: 2 as const, resetEachLevel: true, includeLevel: true },
-        utility: { prefix: "U", digits: 2 as const, resetEachLevel: true, includeLevel: true },
-        parking: { prefix: "P", digits: 2 as const, resetEachLevel: true, includeLevel: true },
-    },
-};
-
-// Counts of an existing level from its units ("unit" → parcel, "area" → utility)
-export function countsOf(levelId: string, units: Unit[]) {
-    const here = units.filter((u) => u.levelId === levelId);
-    return { parcel: here.filter((u) => u.category === "unit").length, utility: here.filter((u) => u.category === "area").length, parking: 0 };
-}
 
 type LevelSetupStepProps = {
     buildings: Building[];
@@ -65,13 +50,14 @@ export default function LevelSetupStep({ buildings, levels, units }: LevelSetupS
 
     const order = orderFor(values.kind, Number(values.number) || 0, buildingLevels.map((l) => l.order));
     const newLevel: LevelDraft = { kind: values.kind, order, name: values.name || "", ...counts };
-    const newUnits = generateUnitNumbers(building?.code ?? "CODE", [newLevel], NUMBERING);
+    // Same numbering as new buildings (LEVEL_NUMBERING); the API gets exactly these numbers
+    const newUnits = generateUnitNumbers(building?.code ?? "CODE", [newLevel], LEVEL_NUMBERING);
 
     // ---------- Adapter: existing levels (gray) + the new level (green) → BuildingStack rows ----------
     const rows: StackRow[] = [
         ...buildingLevels.map((l) => ({
             key: l.id,
-            code: levelCode({ kind: kindFromOrder(l.order), order: l.order }),
+            code: l.code ?? levelCode({ kind: kindOfLevel(l), order: l.order }),
             basement: l.order < 0,
             cells: units
                 .filter((u) => u.levelId === l.id)
@@ -139,7 +125,7 @@ export default function LevelSetupStep({ buildings, levels, units }: LevelSetupS
                                     const c = countsOf(l.id, units);
                                     return (
                                         <option key={l.id} value={l.id}>
-                                            {l.name} — {c.parcel} units{c.utility ? ` + ${c.utility} areas` : ""}
+                                            {l.name} — {c.parcel} units{c.parking ? ` + ${c.parking} parking` : ""}{c.utility ? ` + ${c.utility} areas` : ""}
                                         </option>
                                     );
                                 })}

@@ -1,6 +1,6 @@
 /**
  * File: features/locations/schema.ts
-  * Purpose: Zod validation rules for the Locations forms (Add Unit, Add / Edit Building, Add Level).
+  * Purpose: Zod validation rules for the Locations forms (Add / Edit Unit, Add / Edit Building, Add / Edit Level).
  * The same rules can be reused in the NestJS back end later.
  */
 import { z } from "zod";
@@ -204,3 +204,22 @@ export type LevelFormValues = z.output<ReturnType<typeof makeLevelFormSchema>>;
 
 // Fields checked when pressing "Next" on step 1
 export const LEVEL_STEP1_FIELDS = ["buildingId", "kind", "number", "name", "description"] as const;
+// ---------- Edit Level (name only) ----------
+
+export const levelEditSchema = z.object({
+    name: z.string().trim().min(1, "Enter a name").max(60, "Maximum 60 characters"),
+});
+
+export type LevelEditInput = z.input<typeof levelEditSchema>;
+export type LevelEditValues = z.output<typeof levelEditSchema>;
+
+// ---------- Edit Unit ----------
+
+export const unitEditSchema = z.object({
+    number: z.string().trim().min(1, "Enter the unit number").max(30, "Maximum 30 characters"),
+    type: z.enum(UNIT_TYPES, { error: "Select a unit type" }),
+    areaSqm: z.number({ error: "Enter a number" }).positive("Must be more than 0").optional(), // empty = no area
+});
+
+export type UnitEditInput = z.input<typeof unitEditSchema>;
+export type UnitEditValues = z.output<typeof unitEditSchema>;

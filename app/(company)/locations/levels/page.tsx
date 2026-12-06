@@ -5,6 +5,7 @@
  */
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
+import Can from "@/features/auth/components/can";
 import AddLevelButton from "@/features/locations/components/add-level-button";
 import LevelsTable from "@/features/locations/components/levels-table";
 import { getBuildingOptions, getBuildings, getLevels, getUnits } from "@/features/locations/data";
@@ -33,7 +34,12 @@ async function LevelsContent() {
             <PageHeader
                 title="Levels"
                 description="Manage building levels, floors and areas within each building"
-                actions={<AddLevelButton buildings={buildings} levels={levels} units={units} />}
+                actions={
+                    // Hidden without "levels.create" (the API checks it too)
+                    <Can permission="levels.create">
+                        <AddLevelButton buildings={buildings} levels={levels} units={units} />
+                    </Can>
+                }
             />
 
             <LevelsTable data={levels} buildingOptions={buildingOptions} />

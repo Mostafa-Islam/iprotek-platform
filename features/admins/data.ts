@@ -4,7 +4,8 @@
  *          and turns API rows into the Admin type the UI uses.
  */
 import { apiGet } from "@/lib/api";
-import type { Admin, AdminStatus, IdType } from "./types";
+import type { IdType } from "@/config/qatar";
+import type { Admin, AdminStatus } from "./types";
 
 // What GET /admins returns for one admin
 type ApiAdmin = {

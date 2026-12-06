@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { DoorOpen, Eye, MoreHorizontal } from "lucide-react";
+import { DoorOpen, Eye } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
@@ -15,6 +15,7 @@ import { columnHelper } from "@/components/ui/data-table/features";
 import { cn } from "@/lib/utils";
 import { UNIT_TYPE_OPTIONS, UNIT_TYPE_TONE } from "../tones";
 import type { Unit } from "../types";
+import UnitRowActions from "./unit-row-actions";
 
 // Typed helper for Unit columns
 const col = columnHelper<Unit>();
@@ -125,7 +126,7 @@ export default function UnitsTable({ data, buildingOptions }: UnitsTableProps) {
                     meta: { filter: "select", options: STATUS_OPTIONS, className: "w-32" },
                 }),
 
-                // Actions: view + more (menu later)
+                // Actions: view details (eye) + ⋯ menu (edit, delete)
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
@@ -138,9 +139,7 @@ export default function UnitsTable({ data, buildingOptions }: UnitsTableProps) {
                             >
                                 <Eye className="size-4" />
                             </Link>
-                            <button type="button" aria-label="More actions" className="grid size-8 place-items-center rounded-control text-ink-2 hover:bg-primary-50">
-                                <MoreHorizontal className="size-4" />
-                            </button>
+                            <UnitRowActions unit={row.original} />
                         </div>
                     ),
                     meta: { className: "w-24" },

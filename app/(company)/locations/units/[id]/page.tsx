@@ -2,7 +2,8 @@
  * File: app/(company)/locations/units/[id]/page.tsx
  * URL: /locations/units/PRL-0101
  * Purpose: Unit detail page — header, 4 stat cards and tabs
- * (Overview, Occupancy, Assets, Work Orders, Documents, Notes).
+ * (Overview, Residents, Assets, Work Orders, Documents, Notes).
+ * Residents tab: the unit's owners / tenants / members + "Add User" preset to this unit.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -12,8 +13,13 @@ import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
 import StatCard from "@/components/ui/stat-card";
 import Tabs from "@/components/ui/tabs";
+import Can from "@/features/auth/components/can";
+import EditUnitButton from "@/features/locations/components/edit-unit-button";
 import UnitOverview from "@/features/locations/components/unit-overview";
-import { getUnitById } from "@/features/locations/data";
+import { getBuildings, getLevels, getUnitById, getUnits } from "@/features/locations/data";
+import AddResidentButton from "@/features/users/components/add-resident-button";
+import ResidentsTable from "@/features/users/components/residents-table";
+import { getResidents } from "@/features/users/data";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
 export default function UnitDetailPage({ params }: PageProps<"/locations/units/[id]">) {
@@ -32,6 +38,16 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
   // Unknown ID → 404 page
   if (!unit) notFound();
 
+  // This unit's residents + the location lists for the Add / Edit User form
+  // (all buildings: Edit can move a resident to another building's unit)
+  const [residents, buildings, levels, units] = await Promise.all([
+    getResidents({ unitId: unit.id }),
+    getBuildings(),
+    getLevels(),
+    getUnits(),
+  ]);
+  const activeResidents = residents.filter((r) => r.status === "active").length;
+
   return (
     <>
       <DetailHeader
@@ -43,6 +59,12 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
             {unit.occupancy === "occupied" ? <Badge tone="primary">Occupied</Badge> : <Badge tone="warning">Vacant</Badge>}
             {unit.status === "active" ? <Badge tone="success" dot>Active</Badge> : <Badge tone="neutral" dot>Inactive</Badge>}
           </>
+        }
+        // Replaces the header's placeholder Edit button; hidden without "units.edit"
+        actions={
+          <Can permission="units.edit">
+            <EditUnitButton unit={unit} />
+          </Can>
         }
       />
 
@@ -56,7 +78,7 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
           caption={unit.leasable ? "Leasable" : "Not leasable"}
           tone={unit.occupancy === "occupied" ? "success" : "warning"}
         />
-        <StatCard icon={Users} label="Active Users" value={0} caption="Tenants & residents" tone="primary" />
+        <StatCard icon={Users} label="Active Users" value={activeResidents} caption={`${residents.length} owners, tenants & members`} tone="primary" />
         <StatCard icon={Wrench} label="Open Work Orders" value={0} caption="Maintenance requests" tone="purple" />
       </div>
 
@@ -65,9 +87,29 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
         items={[
           { id: "overview", label: "Overview", content: <UnitOverview unit={unit} /> },
           {
-            id: "occupancy",
-            label: "Occupancy",
-            content: <EmptyState icon={Users} title="No occupants" description="Tenants, owners and residents of this unit will appear here (Tenant module)." />,
+            id: "residents",
+            label: "Residents",
+            count: residents.length,
+            content:
+              // Common areas can't have residents
+              unit.category === "area" ? (
+                <EmptyState icon={Users} title="Common area" description="Residents can only be added to units, not common areas." />
+              ) : (
+                <div className="space-y-4">
+                  {/* Add User, preset to this unit (hidden without "residents.create") */}
+                  <div className="flex justify-end">
+                    <Can permission="residents.create">
+                      <AddResidentButton
+                        buildings={buildings}
+                        levels={levels}
+                        units={units}
+                        presetUnit={{ buildingId: unit.buildingId, levelId: unit.levelId, unitId: unit.id }}
+                      />
+                    </Can>
+                  </div>
+                  <ResidentsTable data={residents} buildings={buildings} levels={levels} units={units} compact />
+                </div>
+              ),
           },
           {
             id: "assets",

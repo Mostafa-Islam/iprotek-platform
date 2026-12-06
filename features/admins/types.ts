@@ -3,9 +3,7 @@
  * Purpose: Types for admins (company staff who log in to the portal).
  */
 
-// Qatar ID types (TimeTec uses MYKAD etc. for Malaysia)
-export const ID_TYPES = ["QID", "Passport", "Employee ID", "Work Permit", "Driving License", "Other"] as const;
-export type IdType = (typeof ID_TYPES)[number];
+import type { IdType } from "@/config/qatar"; // shared with residents
 
 // pending = invited, has not activated the account yet
 export type AdminStatus = "active" | "inactive" | "pending";

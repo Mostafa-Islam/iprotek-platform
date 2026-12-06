@@ -4,7 +4,9 @@
  * Purpose: "Add Unit" bulk form in 2 steps (left steps menu):
  *   1) General — type, description, tags, building, levels, units per level
  *   2) Unit Information — built-up area, leasable, photos, floor plans
- * Validates with zod and previews the unit IDs that will be created.
+ * Validates with zod and previews the unit numbers that will be created. Numbers continue
+ * each level's pattern (U-0304 → U-0305); an empty level gets "<building code>-<level code>NN".
+ * Saves through the createUnits Server Action; API errors are shown in the footer.
  */
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -15,8 +17,10 @@ import FileDrop from "@/components/ui/form/file-drop";
 import Switch from "@/components/ui/form/switch";
 import TagInput from "@/components/ui/form/tag-input";
 import { cn } from "@/lib/utils";
+import { createUnits } from "../actions";
+import { planNewUnits, toCreateUnitsPayload } from "../payload";
 import { UNIT_STEP1_FIELDS, UNIT_TYPES, unitFormSchema, type UnitFormInput, type UnitFormValues } from "../schema";
-import type { Building, Level } from "../types";
+import type { Building, Level, Unit } from "../types";
 
 // The two steps shown in the left menu
 const STEPS = [
@@ -27,14 +31,12 @@ const STEPS = [
 type UnitFormProps = {
     buildings: Building[];
     levels: Level[];
+    units: Unit[];                      // existing units → next free numbers
     onCancel: () => void;
     onCreated: (count: number) => void; // called after a successful save
 };
 
-// Two-digit number: 3 → "03"
-const pad = (n: number) => String(n).padStart(2, "0");
-
-export default function UnitForm({ buildings, levels, onCancel, onCreated }: UnitFormProps) {
+export default function UnitForm({ buildings, levels, units, onCancel, onCreated }: UnitFormProps) {
     const [step, setStep] = useState(0);
 
     // ---------- Form setup (zod validation, starting values) ----------
@@ -44,6 +46,7 @@ export default function UnitForm({ buildings, levels, onCancel, onCreated }: Uni
         handleSubmit,
         trigger,
         setValue,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<UnitFormInput, unknown, UnitFormValues>({
         resolver: zodResolver(unitFormSchema),
@@ -61,22 +64,19 @@ export default function UnitForm({ buildings, levels, onCancel, onCreated }: Uni
     });
 
     // Live values used for the level list and the preview
-    const [buildingId, levelIds, unitsPerLevel, description] = useWatch({
+    const [type, buildingId, levelIds, unitsPerLevel, description] = useWatch({
         control,
-        name: ["buildingId", "levelIds", "unitsPerLevel", "description"],
+        name: ["type", "buildingId", "levelIds", "unitsPerLevel", "description"],
     });
 
     // Levels of the chosen building only
     const building = buildings.find((b) => b.id === buildingId);
     const buildingLevels = levels.filter((l) => l.buildingId === buildingId);
 
-    // Preview of the unit IDs that will be generated (continues after existing units)
-    const perLevel = Number.isFinite(unitsPerLevel) ? Number(unitsPerLevel) : 0;
-    const previewIds = building
-        ? buildingLevels
-            .filter((l) => levelIds?.includes(l.id))
-            .flatMap((l) => Array.from({ length: perLevel }, (_, i) => `${building.code}-${pad(l.order)}${pad(l.units + i + 1)}`))
-        : [];
+    // Unit numbers that will be created (same list is sent to the API, so preview = result)
+    const perLevel = Number.isFinite(unitsPerLevel) ? Math.min(Number(unitsPerLevel), 50) : 0;
+    const planned = building ? planNewUnits({ type, levelIds: levelIds ?? [], perLevel }, building, levels, units) : [];
+    const previewIds = planned.map((p) => p.number);
 
     // "Next": validate step 1 fields first
     const goNext = async () => {
@@ -84,11 +84,17 @@ export default function UnitForm({ buildings, levels, onCancel, onCreated }: Uni
         if (ok) setStep(1);
     };
 
-    // "Create": data is valid here — save (fake delay until the API exists)
+    // "Create": data is valid here — send the planned numbers to the API
     const onSubmit = async (values: UnitFormValues) => {
-        await new Promise((r) => setTimeout(r, 600));
-        console.log("New units to create:", values, previewIds);
-        onCreated(previewIds.length);
+        const result = await createUnits(toCreateUnitsPayload(values, planned));
+
+        // API error (e.g. "Unit numbers already used: …") → show it in the footer
+        if (!result.ok) {
+            setError("root", { message: result.error });
+            return;
+        }
+
+        onCreated(result.data.count);
     };
 
     return (
@@ -320,6 +326,13 @@ export default function UnitForm({ buildings, levels, onCancel, onCreated }: Uni
 
                 {/* ---------- Footer buttons ---------- */}
                 <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
+                    {/* API error */}
+                    {errors.root && (
+                        <p role="alert" className="me-auto min-w-0 text-small text-danger">
+                            {errors.root.message}
+                        </p>
+                    )}
+
                     {step === 0 ? (
                         <>
                             {/* "key" makes React create new buttons per step, so "Next" can't turn into "Create" mid-click */}

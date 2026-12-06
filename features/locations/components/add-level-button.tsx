@@ -38,17 +38,20 @@ export default function AddLevelButton({ buildings, levels, units }: AddLevelBut
                 Add Level
             </button>
 
+            {/* The form mounts only while open → it always starts empty with the latest levels */}
             <Modal open={open} onClose={() => setOpen(false)} className="max-w-5xl" icon={Layers} title="Add Level" description="Add a new level to a building and set up its units">
-                <LevelForm
-                    buildings={buildings}
-                    levels={levels}
-                    units={units}
-                    onCancel={() => setOpen(false)}
-                    onCreated={({ name, building, units: count }) => {
-                        setOpen(false);
-                        setMessage(`${name} added to ${building} with ${count} units (demo)`);
-                    }}
-                />
+                {open && (
+                    <LevelForm
+                        buildings={buildings}
+                        levels={levels}
+                        units={units}
+                        onCancel={() => setOpen(false)}
+                        onCreated={({ name, building, units: count }) => {
+                            setOpen(false);
+                            setMessage(`${name} added to ${building} with ${count} units`);
+                        }}
+                    />
+                )}
             </Modal>
 
             {message && (

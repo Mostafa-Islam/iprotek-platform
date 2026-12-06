@@ -3,18 +3,21 @@
  * File: features/locations/components/level-form.tsx
  * Purpose: "Add Level" form shell — 2 steps (Level Information, Unit Setup),
  * left steps menu, Next/Previous/Create, validation with a schema built from
- * the existing levels (so duplicates are caught).
+ * the existing levels (so duplicates are caught). Saves through the createLevel Server Action;
+ * API errors (e.g. unit numbers already used) are shown in the footer.
  */
 import { useMemo, useState } from "react";
 import { FormProvider, useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronLeft, ChevronRight, Layers, Loader2, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { kindFromOrder } from "../layout";
+import { createLevel } from "../actions";
+import { kindOfLevel } from "../layout";
+import { toCreateLevelPayload } from "../payload";
 import { LEVEL_STEP1_FIELDS, makeLevelFormSchema, type LevelFormInput, type LevelFormValues } from "../schema";
 import type { Building, Level, Unit } from "../types";
 import LevelInfoStep from "./level-info-step";
-import LevelSetupStep, { countsOf } from "./level-setup-step";
+import LevelSetupStep from "./level-setup-step";
 
 const STEPS = [
     { label: "Level Information", icon: Layers },
@@ -48,7 +51,8 @@ export default function LevelForm({ buildings, levels, units, onCancel, onCreate
 
     // Build the schema once from the existing levels (schema factory)
     const schema = useMemo(
-        () => makeLevelFormSchema(levels.map((l) => ({ buildingId: l.buildingId, order: l.order, kind: kindFromOrder(l.order) }))),
+        // kindOfLevel reads the code, so an existing Roof is recognised (the order alone can't tell)
+        () => makeLevelFormSchema(levels.map((l) => ({ buildingId: l.buildingId, order: l.order, kind: kindOfLevel(l) }))),
         [levels]
     );
 
@@ -63,21 +67,21 @@ export default function LevelForm({ buildings, levels, units, onCancel, onCreate
         if (await form.trigger(LEVEL_STEP1_FIELDS)) setStep(1);
     };
 
-    // Create (fake save until the API exists)
+    // "Create Level" — build the API body (same unit numbers as the preview) and save
     const onSubmit = async (values: LevelFormValues) => {
-        await new Promise((r) => setTimeout(r, 600));
-        const counts =
-            values.setup === "custom"
-                ? { parcel: values.parcel, utility: values.utility, parking: values.parking }
-                : values.setup === "copy"
-                    ? countsOf(values.copyFromLevelId, units)
-                    : { parcel: 0, utility: 0, parking: 0 };
-        console.log("New level:", values, counts);
-        onCreated({
-            name: values.name,
-            building: buildings.find((b) => b.id === values.buildingId)?.name ?? "",
-            units: counts.parcel + counts.utility + counts.parking,
-        });
+        const building = buildings.find((b) => b.id === values.buildingId);
+        if (!building) return; // can't happen: buildingId is validated
+
+        const payload = toCreateLevelPayload(values, building, levels, units);
+        const result = await createLevel(payload);
+
+        // API error (e.g. level code or unit numbers already used) → show it in the footer
+        if (!result.ok) {
+            form.setError("root", { message: result.error });
+            return;
+        }
+
+        onCreated({ name: values.name, building: building.name, units: payload.units.length });
     };
 
     return (
@@ -112,6 +116,14 @@ export default function LevelForm({ buildings, levels, units, onCancel, onCreate
                         <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
                             Cancel
                         </button>
+
+                        {/* API error (e.g. "Unit numbers already used: …") */}
+                        {form.formState.errors.root && (
+                            <p role="alert" className="min-w-0 flex-1 text-end text-small text-danger">
+                                {form.formState.errors.root.message}
+                            </p>
+                        )}
+
                         <div className="flex gap-2">
                             {step === 1 && (
                                 <button key="prev" type="button" onClick={() => setStep(0)} className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">

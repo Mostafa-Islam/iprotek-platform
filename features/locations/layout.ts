@@ -5,6 +5,7 @@
  *   2) generateUnitNumbers() → creates unit numbers like PRL-0304 from the numbering rules
  * Pure functions = same input always gives the same output → easy to test and reuse
  * (the form preview uses them now; the NestJS back end can use the same logic later).
+ * Also: helpers for "Add Level" and "Add Unit" on existing buildings (sections 4 and 5).
  */
 
 // ---------- Types ----------
@@ -199,6 +200,25 @@ export function kindFromOrder(order: number): LevelKind {
     return "floor";
 }
 
+// Kind of an existing level: from its code when we have it ("R" = roof, which the order can't tell),
+// otherwise from its order
+export function kindOfLevel(level: { code?: string; order: number }): LevelKind {
+    if (level.code === "R") return "roof";
+    if (level.code === "G") return "ground";
+    if (level.code?.startsWith("B")) return "basement";
+    return kindFromOrder(level.order);
+}
+
+// Numbering used by "Add Level": floor code + 2 digits, one shared sequence (same as new buildings)
+export const LEVEL_NUMBERING: NumberingConfig = {
+    unified: true,
+    rules: {
+        parcel: { prefix: "", digits: 2, resetEachLevel: true, includeLevel: true },
+        utility: { prefix: "U", digits: 2, resetEachLevel: true, includeLevel: true },
+        parking: { prefix: "P", digits: 2, resetEachLevel: true, includeLevel: true },
+    },
+};
+
 // Order of a new level: Basement 2 → -2, Ground → 0, Level 7 → 7, Roof → above the top floor
 export function orderFor(kind: LevelKind, number: number, existingOrders: number[]): number {
     if (kind === "basement") return -number;
@@ -210,4 +230,42 @@ export function orderFor(kind: LevelKind, number: number, existingOrders: number
 // Next free floor number above the current top floor (default for "Add Level")
 export function nextFloorNumber(existingOrders: number[]): number {
     return Math.max(0, ...existingOrders) + 1;
+}
+
+// ---------- 5) Next unit numbers for "Add Unit" on an existing level ----------
+
+// "U-0304" → prefix "U-03" + sequence 4 (the number minus its last 2 digits).
+// Returns undefined when the number doesn't end with 2 digits (e.g. "LOBBY").
+function splitNumber(number: string): { prefix: string; seq: number } | undefined {
+    const match = /^(.*?)(\d{2})$/.exec(number);
+    return match ? { prefix: match[1], seq: Number(match[2]) } : undefined;
+}
+
+// Next free numbers on one level:
+//   - the level already has units → continue their pattern (most common prefix, after the highest number):
+//     U-0301…U-0304 → U-0305, U-0306…
+//   - the level is empty → fallbackPrefix + 01, 02… (e.g. "PRL-03" → PRL-0301)
+// "used" = every number already taken in the building; new numbers are added to it,
+// so calling this for several levels in a row never gives the same number twice.
+export function nextUnitNumbers(levelNumbers: string[], fallbackPrefix: string, count: number, used: Set<string>): string[] {
+    // Count how often each prefix appears on this level
+    const parts = levelNumbers.map(splitNumber).filter((p) => p !== undefined);
+    const tally = new Map<string, number>();
+    for (const p of parts) tally.set(p.prefix, (tally.get(p.prefix) ?? 0) + 1);
+
+    // Most common prefix, or the fallback when the level has no numbered units
+    const prefix = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? fallbackPrefix;
+
+    // Start after the highest number with that prefix
+    let seq = Math.max(0, ...parts.filter((p) => p.prefix === prefix).map((p) => p.seq));
+
+    const result: string[] = [];
+    while (result.length < count) {
+        seq++;
+        const number = `${prefix}${pad(seq, 2)}`;
+        if (used.has(number)) continue; // taken somewhere else in the building → skip
+        used.add(number);
+        result.push(number);
+    }
+    return result;
 }

@@ -8,14 +8,15 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 import Modal from "@/components/ui/modal";
 import UnitForm from "./unit-form";
-import type { Building, Level } from "../types";
+import type { Building, Level, Unit } from "../types";
 
 type AddUnitButtonProps = {
     buildings: Building[];
     levels: Level[];
+    units: Unit[]; // existing units → the form continues their numbering
 };
 
-export default function AddUnitButton({ buildings, levels }: AddUnitButtonProps) {
+export default function AddUnitButton({ buildings, levels, units }: AddUnitButtonProps) {
     const [open, setOpen] = useState(false);
     const [message, setMessage] = useState<string | null>(null); // success message
 
@@ -38,17 +39,20 @@ export default function AddUnitButton({ buildings, levels }: AddUnitButtonProps)
                 Add Unit
             </button>
 
-            {/* The modal with the form */}
+            {/* The modal with the form (mounts only while open → starts empty with the latest numbers) */}
             <Modal open={open} onClose={() => setOpen(false)} icon={Plus} title="Add Unit" description="Create multiple units with bulk configuration and settings">
-                <UnitForm
-                    buildings={buildings}
-                    levels={levels}
-                    onCancel={() => setOpen(false)}
-                    onCreated={(count) => {
-                        setOpen(false);
-                        setMessage(`${count} units created (demo — saved when the back end is connected)`);
-                    }}
-                />
+                {open && (
+                    <UnitForm
+                        buildings={buildings}
+                        levels={levels}
+                        units={units}
+                        onCancel={() => setOpen(false)}
+                        onCreated={(count) => {
+                            setOpen(false);
+                            setMessage(`${count} units created`);
+                        }}
+                    />
+                )}
             </Modal>
 
             {/* Success toast (bottom corner) */}

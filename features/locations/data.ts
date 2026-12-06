@@ -109,6 +109,7 @@ type ApiLevelRow = {
   buildingId: string;
   buildingName: string;
   unitsCount: number;
+  totalUnits: number; // units + common areas
   occupiedUnits: number;
   unitTypes: string[]; // e.g. ["apartment", "area"]
 };
@@ -152,6 +153,7 @@ function toLevel(l: ApiLevelRow): Level {
     name: l.name,
     order: l.sortOrder,
     units: l.unitsCount,
+    totalUnits: l.totalUnits,
     occupiedUnits: l.occupiedUnits,
     unitTypes: l.unitTypes.map(toUnitType),
   };
@@ -166,6 +168,7 @@ function toUnit(u: ApiUnitRow): Unit {
     name: isArea ? titleCase(u.type) : u.number,
     category: isArea ? "area" : "unit",
     type: isArea ? "Common Area" : toUnitType(u.type),
+    rawType: u.type,
     buildingId: u.buildingId,
     buildingName: u.buildingName,
     levelId: u.levelId,

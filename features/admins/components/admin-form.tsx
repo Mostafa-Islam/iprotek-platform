@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
 import type { Building } from "@/features/locations/types";
 import { SCOPE_INFO, type Role } from "@/features/roles/types";
 import { createAdmin, updateAdmin } from "../actions";
-import { PHONE_CODES, adminFormSchema, type AdminFormValues } from "../schema";
-import { ID_TYPES, type Admin } from "../types";
+import { ID_TYPES, PHONE_CODES, splitPhone } from "@/config/qatar";
+import { adminFormSchema, type AdminFormValues } from "../schema";
+import type { Admin } from "../types";
 
 type AdminFormProps = {
     roles: Role[];
@@ -44,16 +45,15 @@ const EMPTY_VALUES: AdminFormValues = {
 
 // Existing admin → form values ("+974 55123456" is split back into code + digits)
 function toFormValues(admin: Admin): AdminFormValues {
-    const [code, ...rest] = admin.phone.split(" ");
-    const knownCode = (PHONE_CODES as readonly string[]).includes(code);
+    const { phoneCode, phone } = splitPhone(admin.phone);
     return {
         name: admin.name,
         jobTitle: admin.jobTitle,
         idType: admin.idType ?? "",
         idNumber: admin.idNumber ?? "",
         email: admin.email,
-        phoneCode: knownCode ? (code as AdminFormValues["phoneCode"]) : "+974",
-        phone: (knownCode ? rest.join("") : admin.phone).replace(/\D/g, ""), // digits only
+        phoneCode,
+        phone, // digits only
         roleId: admin.roleId,
         buildingIds: admin.buildingIds,
         tags: admin.tags,

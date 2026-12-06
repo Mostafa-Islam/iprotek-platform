@@ -5,7 +5,7 @@
  * occupancy and actions, rendered with the shared DataTable.
  */
 import { useMemo } from "react";
-import { Layers, MoreHorizontal } from "lucide-react";
+import { Layers } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
@@ -13,6 +13,7 @@ import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
 import { UNIT_TYPE_TONE } from "../tones";
 import type { Level } from "../types";
+import LevelRowActions from "./level-row-actions";
 
 // Typed helper for Level columns
 const col = columnHelper<Level>();
@@ -97,15 +98,11 @@ export default function LevelsTable({ data, buildingOptions }: LevelsTableProps)
                     meta: { className: "w-36" },
                 }),
 
-                // Actions (menu added later)
+                // Actions: ⋯ menu (edit name, delete with its units)
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
-                    cell: () => (
-                        <button type="button" aria-label="More actions" className="grid size-8 place-items-center rounded-control text-ink-2 hover:bg-primary-50">
-                            <MoreHorizontal className="size-4" />
-                        </button>
-                    ),
+                    cell: ({ row }) => <LevelRowActions level={row.original} />,
                     meta: { className: "w-20" },
                 }),
             ]),

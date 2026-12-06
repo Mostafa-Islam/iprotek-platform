@@ -43,6 +43,7 @@ export type Level = {
     name: string;           // e.g. "Ground Floor", "Level 3"
     order: number;          // 0 = ground floor
     units: number;          // units on this level
+    totalUnits?: number;    // units + common areas (from the API; shown when deleting the level)
     occupiedUnits: number;
     unitTypes: UnitType[];  // types present on this level
 };
@@ -54,6 +55,7 @@ export type Unit = {
     name: string;
     category: "unit" | "area"; // "area" = common area (lobby, gym…) → "Other Areas" tab
     type: UnitType;
+    rawType?: string;       // API type, e.g. "lobby" (kept when a common area is edited)
     buildingId: string;
     buildingName: string;
     levelId: string;
