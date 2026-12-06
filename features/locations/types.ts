@@ -65,3 +65,11 @@ export type Unit = {
     leasable: boolean;
     status: Status;
 };
+
+// Lists for the cascading building → level → unit pickers (LocationPicker, the Users form).
+// Passed from pages through tables and buttons. Other features import this type from core.
+export type LocationLists = {
+    buildings: Building[];
+    levels: Level[];
+    units: Unit[];          // all units and common areas; each picker decides what it shows
+};

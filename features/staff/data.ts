@@ -1,0 +1,51 @@
+/**
+ * File: features/staff/data.ts
+ * Purpose: Data access for staff from the NestJS API, with the adapter API row → front-end Staff.
+ */
+import type { IdType } from "@/config/qatar";
+import { apiGet } from "@/lib/api";
+import type { Staff, StaffSkill, StaffStatus } from "./types";
+
+// GET /staff → one row
+type ApiStaff = {
+    id: string;
+    employeeId: string;
+    name: string;
+    jobTitle: string;
+    department: string;
+    phone: string;
+    email: string | null;
+    idType: string | null;
+    idNumber: string | null;
+    skills: string[];
+    status: "ACTIVE" | "INACTIVE" | "PENDING";
+    userId: string | null;
+    updatedAt: string;
+    buildings: { id: string; code: string; name: string }[];
+};
+
+// API row → front-end Staff
+function toStaff(s: ApiStaff): Staff {
+    return {
+        id: s.id,
+        employeeId: s.employeeId,
+        name: s.name,
+        jobTitle: s.jobTitle,
+        department: s.department,
+        phone: s.phone,
+        email: s.email ?? undefined,
+        idType: (s.idType as IdType | null) ?? undefined,
+        idNumber: s.idNumber ?? undefined,
+        skills: s.skills as StaffSkill[],
+        buildings: s.buildings,
+        status: s.status === "ACTIVE" ? "active" : ("inactive" as StaffStatus),
+        statusDate: s.updatedAt,
+        hasLogin: !!s.userId,
+    };
+}
+
+// All staff of the company (the page filters in the browser)
+export async function getStaff(): Promise<Staff[]> {
+    const rows = (await apiGet<ApiStaff[]>("/staff")) ?? [];
+    return rows.map(toStaff);
+}

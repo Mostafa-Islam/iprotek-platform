@@ -21,6 +21,11 @@ export default function Sidebar({ sections, collapsed, footer }: SidebarProps) {
     // Active if the URL matches the link or is a sub-page of it
     const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
+    // Sub-menu link: active only if no sibling matches the URL more closely
+    // (on /assets/categories → "Categories", not also "Asset Register" at /assets)
+    const isActiveChild = (href: string, siblings: { href: string }[]) =>
+        isActive(href) && !siblings.some((s) => s.href.length > href.length && isActive(s.href));
+
     // Which sub-menu is open — starts with the one that contains the current page
     const [openMenu, setOpenMenu] = useState<string | null>(
         sections.flatMap((s) => s.items).find((i) => i.children && isActive(i.href))?.href ?? null
@@ -113,7 +118,7 @@ export default function Sidebar({ sections, collapsed, footer }: SidebarProps) {
                                                                 href={child.href}
                                                                 className={cn(
                                                                     "block rounded-control px-3 py-2 text-small",
-                                                                    isActive(child.href)
+                                                                    isActiveChild(child.href, item.children ?? [])
                                                                         ? "bg-primary-600 font-semibold text-white"
                                                                         : "text-ink-2 hover:text-primary-700"
                                                                 )}

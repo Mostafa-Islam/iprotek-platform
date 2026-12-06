@@ -40,8 +40,8 @@ export async function apiGet<T>(path: string): Promise<T | undefined> {
 // Result of a write call: data on success, a readable message on failure
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
-// Sends a write request (POST / PATCH / DELETE) to the API (used by Server Actions)
-export async function apiSend<T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
+// Sends a write request (POST / PUT / PATCH / DELETE) to the API (used by Server Actions)
+export async function apiSend<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
     const res = await fetch(`${API_URL}${path}`, {
         method,
         // Only send a JSON body when there is one (DELETE usually has none)

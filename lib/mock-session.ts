@@ -19,8 +19,8 @@ export const mockSession: Session = {
         id: "TNT-0001",
         name: "IMS Facility Management",
         location: "Doha, QA",
-        // Remove "assets" to test → the Assets menu item disappears
-        modules: ["locations", "users", "assets", "maintenance", "reports", "audit"],
+        // Remove "maintenance" to test → the Asset & Maintenance menu items disappear
+        modules: ["locations", "users", "maintenance", "reports", "audit", "settings"],
     },
     // "*" = full access (Company Admin)
     permissions: ["*"],

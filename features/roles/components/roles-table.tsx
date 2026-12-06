@@ -93,7 +93,7 @@ const columns = col.columns([
         meta: { className: "w-36" },
     }),
 
-    // ⋯ menu: enable / disable / delete (none for locked system roles)
+    // ⋯ menu: edit / duplicate / enable / disable / delete (locked system roles: duplicate only)
     col.display({
         id: "actions",
         header: () => <span>Actions</span>,

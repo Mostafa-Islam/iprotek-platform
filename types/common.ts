@@ -17,6 +17,7 @@ export type NavItem = {
         label: string;
         href: string;
         permission?: string;
+        module?: ModuleKey;  // child of a core item that belongs to a module (e.g. Settings → Work Orders)
     }[];
 };
 

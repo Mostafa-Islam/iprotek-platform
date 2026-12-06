@@ -12,7 +12,7 @@ export function can(session: Session, permission?: string) {
     return session.permissions.includes("*") || session.permissions.includes(permission);
 }
 
-// Checks if a module is enabled in the company's plan, e.g. hasModule(session, "assets")
+// Checks if a module is enabled in the company's plan, e.g. hasModule(session, "maintenance")
 export function hasModule(session: Session, module?: string) {
     if (!module) return true; // not tied to a module → allowed
     return session.company.modules.includes(module as Session["company"]["modules"][number]);
@@ -27,8 +27,8 @@ function filterItem(item: NavItem, session: Session): NavItem | null {
     // No sub-menu → keep as is
     if (!item.children) return item;
 
-    // Keep only allowed children; hide the parent if none are left
-    const children = item.children.filter((child) => can(session, child.permission));
+    // Keep only allowed children (permission + module); hide the parent if none are left
+    const children = item.children.filter((child) => hasModule(session, child.module) && can(session, child.permission));
     return children.length > 0 ? { ...item, children } : null;
 }
 

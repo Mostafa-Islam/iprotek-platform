@@ -4,6 +4,8 @@
  * Purpose: Unit detail page — header, 4 stat cards and tabs
  * (Overview, Residents, Assets, Work Orders, Documents, Notes).
  * Residents tab: the unit's owners / tenants / members + "Add User" preset to this unit.
+ * Assets tab: equipment installed in this unit / common area (Maintenance module) — only when
+ * the company has the module and the user has "assets.view".
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -14,12 +16,17 @@ import EmptyState from "@/components/ui/empty-state";
 import StatCard from "@/components/ui/stat-card";
 import Tabs from "@/components/ui/tabs";
 import Can from "@/features/auth/components/can";
+import { getCurrentUser, userCan } from "@/features/auth/data";
 import EditUnitButton from "@/features/locations/components/edit-unit-button";
 import UnitOverview from "@/features/locations/components/unit-overview";
 import { getBuildings, getLevels, getUnitById, getUnits } from "@/features/locations/data";
 import AddResidentButton from "@/features/users/components/add-resident-button";
 import ResidentsTable from "@/features/users/components/residents-table";
+import AssetsTable from "@/features/maintenance/components/assets-table";
+import { getAssets } from "@/features/maintenance/data";
 import { getResidents } from "@/features/users/data";
+import { mockSession } from "@/lib/mock-session";
+import { hasModule } from "@/lib/permissions";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
 export default function UnitDetailPage({ params }: PageProps<"/locations/units/[id]">) {
@@ -38,13 +45,18 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
   // Unknown ID → 404 page
   if (!unit) notFound();
 
-  // This unit's residents + the location lists for the Add / Edit User form
+  // Assets only with the Maintenance module + "assets.view"
+  const user = await getCurrentUser();
+  const showAssets = hasModule(mockSession, "maintenance") && userCan(user, "assets.view");
+
+  // This unit's residents and assets + the location lists for the Add / Edit User form
   // (all buildings: Edit can move a resident to another building's unit)
-  const [residents, buildings, levels, units] = await Promise.all([
+  const [residents, buildings, levels, units, assets] = await Promise.all([
     getResidents({ unitId: unit.id }),
     getBuildings(),
     getLevels(),
     getUnits(),
+    showAssets ? getAssets({ unitId: unit.id }) : [],
   ]);
   const activeResidents = residents.filter((r) => r.status === "active").length;
 
@@ -111,11 +123,21 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
                 </div>
               ),
           },
-          {
-            id: "assets",
-            label: "Assets",
-            content: <EmptyState icon={Boxes} title="No assets yet" description="Assets installed in this unit will appear here (Asset module)." />,
-          },
+          // Read-only list (View link); add / edit from the Asset Register
+          ...(showAssets
+            ? [
+                {
+                  id: "assets",
+                  label: "Assets",
+                  count: assets.length,
+                  content: assets.length ? (
+                    <AssetsTable data={assets} compact />
+                  ) : (
+                    <EmptyState icon={Boxes} title="No assets yet" description="Equipment installed here (AC, pumps…) will appear here. Add it from the Asset Register." />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "work-orders",
             label: "Work Orders",

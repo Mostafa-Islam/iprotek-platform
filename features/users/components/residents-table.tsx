@@ -13,9 +13,9 @@ import { Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
+import FilterSelect from "@/components/ui/filter-select";
 import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
-import { inputClass } from "@/components/ui/form/field";
 import { avatarColor, formatDate, initials, maskEmail, maskPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RESIDENT_STATUS_LABEL, RESIDENT_STATUS_OPTIONS, RESIDENT_STATUS_TONE, RESIDENT_TYPE_OPTIONS, RESIDENT_TYPE_TONE } from "../tones";
@@ -169,14 +169,7 @@ export default function ResidentsTable({ data, buildings, levels, units, compact
 
     // Small select used in the filter bar
     const select = (key: keyof Filters, label: string, options: { label: string; value: string }[]) => (
-        <select aria-label={label} value={filters[key]} onChange={(e) => setFilter(key, e.target.value)} className={cn(inputClass, "h-9 w-auto min-w-36")}>
-            <option value="">All {label.toLowerCase()}</option>
-            {options.map((o) => (
-                <option key={o.value} value={o.value}>
-                    {o.label}
-                </option>
-            ))}
-        </select>
+        <FilterSelect label={label} value={filters[key]} options={options} onChange={(v) => setFilter(key, v)} />
     );
 
     const table = (rows: Resident[]) => (

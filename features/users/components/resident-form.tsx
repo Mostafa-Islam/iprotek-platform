@@ -19,7 +19,7 @@ import Field, { inputClass } from "@/components/ui/form/field";
 import Switch from "@/components/ui/form/switch";
 import TagInput from "@/components/ui/form/tag-input";
 import { ID_TYPES, PHONE_CODES } from "@/config/qatar";
-import type { Building, Level, Unit } from "@/features/locations/types";
+import type { LocationLists } from "@/features/locations/types";
 import { cn } from "@/lib/utils";
 import { createResident, updateResident } from "../actions";
 import { emptyResidentValues, toResidentFormValues, toResidentPayload, type PresetUnit } from "../payload";
@@ -43,12 +43,9 @@ const TYPE_ICON: Record<ResidentType, LucideIcon> = {
 // Read-only look for locked fields
 const lockedClass = "h-10 cursor-not-allowed bg-bg text-ink-3";
 
-// Lists for the unit picker, passed from the page through tables and buttons
-export type LocationLists = {
-    buildings: Building[];
-    levels: Level[];
-    units: Unit[];              // all units; the picker shows only real units (not common areas)
-};
+// Lists for the unit picker (type lives in core locations; re-exported for the users components).
+// The picker here shows only real units (not common areas).
+export type { LocationLists };
 
 type ResidentFormProps = LocationLists & {
     resident?: Resident;        // given → Edit mode

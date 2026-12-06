@@ -1,6 +1,6 @@
 /**
  * File: lib/format.ts
- * Purpose: Small shared formatting helpers — dates, masked contact info, initials.
+ * Purpose: Small shared formatting helpers — dates, days left, money, masked contact info, initials.
  * Dates are formatted by hand (not toLocaleDateString) so the server and the
  * browser always produce the same text (avoids hydration errors).
  */
@@ -16,6 +16,21 @@ export function formatDate(iso: string): string {
 // "2026-12-02T08:15:00" → "2 Dec 2026, 08:15"
 export function formatDateTime(iso: string): string {
     return `${formatDate(iso)}, ${iso.slice(11, 16)}`;
+}
+
+// Days from today (UTC) to a "YYYY-MM-DD" date: tomorrow = 1, yesterday = -1.
+// Call it on the server (data.ts), so the page and the browser show the same number.
+export function daysUntil(isoDate: string): number {
+    const now = new Date();
+    const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - today) / 86_400_000);
+}
+
+// 12500 → "QAR 12,500.00" (by hand, like the dates)
+export function formatMoney(amount: number, currency = "QAR"): string {
+    const [whole, cents] = amount.toFixed(2).split(".");
+    return `${currency} ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents}`;
 }
 
 // "+974 5512 3456" → "+974 ***3456" (shows only the last 4 digits)

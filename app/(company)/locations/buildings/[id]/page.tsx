@@ -1,9 +1,10 @@
 /**
  * File: app/(company)/locations/buildings/[id]/page.tsx
  * URL: /locations/buildings/BLD-002
- *  Purpose: Building detail page — header, 4 stat cards and tabs
+ * Purpose: Building detail page — header, 4 stat cards and tabs
  * (Building View, Profile, Levels, Units, Assets, Work Orders, Notes).
- * (Profile, Levels, Units, Assets, Work Orders, Notes).
+ * Assets tab: this building's assets (Maintenance module) — only when the company has the
+ * module and the user has "assets.view" (otherwise the API's 403 would break the whole page).
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -14,12 +15,17 @@ import EmptyState from "@/components/ui/empty-state";
 import StatCard from "@/components/ui/stat-card";
 import Tabs from "@/components/ui/tabs";
 import Can from "@/features/auth/components/can";
+import { getCurrentUser, userCan } from "@/features/auth/data";
 import BuildingProfile from "@/features/locations/components/building-profile";
 import BuildingView from "@/features/locations/components/building-view";
 import EditBuildingButton from "@/features/locations/components/edit-building-button";
 import LevelsTable from "@/features/locations/components/levels-table";
 import UnitsTable from "@/features/locations/components/units-table";
 import { getBuildingById, getBuildingOptions, getLevels, getUnits } from "@/features/locations/data";
+import AssetsTable from "@/features/maintenance/components/assets-table";
+import { getAssets } from "@/features/maintenance/data";
+import { mockSession } from "@/lib/mock-session";
+import { hasModule } from "@/lib/permissions";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
 export default function BuildingDetailPage({ params }: PageProps<"/locations/buildings/[id]">) {
@@ -38,11 +44,16 @@ async function BuildingDetail({ params }: { params: Promise<{ id: string }> }) {
   // Unknown ID → 404 page
   if (!building) notFound();
 
-  // Load this building's levels, units and the building list (for table filters)
-  const [levels, units, buildingOptions] = await Promise.all([
+  // Assets only with the Maintenance module + "assets.view"
+  const user = await getCurrentUser();
+  const showAssets = hasModule(mockSession, "maintenance") && userCan(user, "assets.view");
+
+  // Load this building's levels, units, assets and the building list (for table filters)
+  const [levels, units, buildingOptions, assets] = await Promise.all([
     getLevels(building.id),
     getUnits(building.id),
     getBuildingOptions(),
+    showAssets ? getAssets({ buildingId: building.id }) : [],
   ]);
 
   const occupancy = building.units ? Math.round((building.occupiedUnits / building.units) * 100) : 0;
@@ -85,11 +96,21 @@ async function BuildingDetail({ params }: { params: Promise<{ id: string }> }) {
           { id: "profile", label: "Profile", content: <BuildingProfile building={building} units={units} /> },
           { id: "levels", label: "Levels", count: levels.length, content: <LevelsTable data={levels} buildingOptions={buildingOptions} /> },
           { id: "units", label: "Units", count: units.length, content: <UnitsTable data={units} buildingOptions={buildingOptions} /> },
-          {
-            id: "assets",
-            label: "Assets",
-            content: <EmptyState icon={Boxes} title="No assets yet" description="Assets registered in this building will appear here (Asset module)." />,
-          },
+          // Read-only list (View link); add / edit from the Asset Register
+          ...(showAssets
+            ? [
+                {
+                  id: "assets",
+                  label: "Assets",
+                  count: assets.length,
+                  content: assets.length ? (
+                    <AssetsTable data={assets} compact />
+                  ) : (
+                    <EmptyState icon={Boxes} title="No assets yet" description="Assets registered in this building will appear here. Add them from the Asset Register." />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "work-orders",
             label: "Work Orders",

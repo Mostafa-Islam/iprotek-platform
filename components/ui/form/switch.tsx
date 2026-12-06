@@ -2,6 +2,7 @@
 /**
  * File: components/ui/form/switch.tsx
  * Purpose: On/off toggle with a label and an optional description line.
+ *          disabled = read-only look (e.g. settings in view mode).
  */
 import { cn } from "@/lib/utils";
 
@@ -10,19 +11,21 @@ type SwitchProps = {
     onChange: (checked: boolean) => void;
     label: string;
     description?: string;
+    disabled?: boolean;
 };
 
-export default function Switch({ checked, onChange, label, description }: SwitchProps) {
+export default function Switch({ checked, onChange, label, description, disabled = false }: SwitchProps) {
     return (
-        <label className="flex cursor-pointer items-start gap-3">
+        <label className={cn("flex items-start gap-3", disabled ? "cursor-default" : "cursor-pointer")}>
             {/* The toggle (a button with role="switch" for accessibility) */}
             <button
                 type="button"
                 role="switch"
                 aria-checked={checked}
+                disabled={disabled}
                 onClick={() => onChange(!checked)}
                 className={cn(
-                    "relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors",
+                    "relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-60",
                     checked ? "bg-primary-600" : "bg-border-strong"
                 )}
             >

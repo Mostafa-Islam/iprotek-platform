@@ -4,23 +4,30 @@
  * Used by: sidebar (show/hide), the role permission matrix (rows/columns), company plans.
  * To add a new module → add it to MODULES and its features to MODULE_FEATURES.
  * Permission strings look like "<feature>.<action>", e.g. "buildings.edit".
+ * One module key = one folder (src/<key>/, features/<key>/) = one subscription later.
+ * ⚠ The API keeps a MIRROR of this list in src/auth/permission-list.ts: when adding or renaming
+ *   a permission, update BOTH files in the same step (CLAUDE.md §6.8).
  */
 
 // ---------- Modules (key: label) ----------
 export const MODULES = {
     locations: "Locations",
-    users: "Users & Roles",
-    assets: "Assets",
-    maintenance: "Maintenance",
+    users: "People", // residents, staff, admins, roles
+    maintenance: "Asset & Maintenance",
     visitors: "Visitor Management",
     patrolling: "Patrolling",
     tenants: "Tenant Management",
     reports: "Reports",
     audit: "Audit Log",
+    settings: "Settings", // core: company settings
 } as const;
 
-// ModuleKey = "locations" | "users" | "assets" | ...
+// ModuleKey = "locations" | "users" | "maintenance" | ...
 export type ModuleKey = keyof typeof MODULES;
+
+// Core modules: every company always has them (the Super Admin portal never sells / removes them).
+// Other modules may only import core, never each other.
+export const CORE_MODULES: readonly ModuleKey[] = ["locations", "users", "settings"];
 
 // ---------- Actions (columns of the permission matrix) ----------
 export const ACTIONS = ["view", "create", "edit", "delete", "approve", "export"] as const;
@@ -51,14 +58,14 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
     ],
     users: [
         { key: "residents", label: "Users (Residents)", actions: ALL },
+        { key: "staff", label: "Staff", actions: CRUD }, // core: used by Maintenance and TimeTec TA
         { key: "admins", label: "Admins", actions: CRUD },
         { key: "roles", label: "Roles & Permissions", actions: ["view", "create", "edit", "delete"] },
     ],
-    assets: [
-        { key: "assets", label: "Assets", actions: CRUD },
-        { key: "asset-categories", label: "Asset Categories", actions: ["view", "create", "edit", "delete"] },
-    ],
     maintenance: [
+        { key: "assets", label: "Assets", actions: CRUD },
+        // Asset, part, work-order and PM categories (Settings → Categories)
+        { key: "categories", label: "Categories", actions: ["view", "create", "edit", "delete"] },
         { key: "work-orders", label: "Work Orders", actions: ALL },
         { key: "ppm", label: "Preventive Maintenance", actions: ALL },
         { key: "spare-parts", label: "Spare Parts", actions: CRUD },
@@ -74,6 +81,8 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],
+    // Only "Full Access" edits settings by default
+    settings: [{ key: "settings", label: "Company Settings", actions: ["view", "edit"] }],
 };
 
 // Every permission string that exists, e.g. ["buildings.view", "buildings.create", …]

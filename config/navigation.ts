@@ -4,7 +4,7 @@
  *          Every "permission" must exist in config/modules.ts (ALL_PERMISSIONS).
  */
 import {
-    LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench,
+    LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     CalendarClock, Package, DoorOpen, Footprints, Home, FileBarChart, History, Settings,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
@@ -15,7 +15,7 @@ export const COMPANY_NAV: NavSection[] = [
         items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
     },
 
-    // Shared structure used by all modules
+    // Core: shared structure used by all modules
     {
         title: "Core",
         items: [
@@ -28,17 +28,26 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Units", href: "/locations/units", permission: "units.view" },
                 ],
             },
-            { label: "Users", href: "/users", icon: Users, module: "users", permission: "residents.view" },
-            { label: "Roles & Permissions", href: "/roles", icon: ShieldCheck, module: "users", permission: "roles.view" },
-            { label: "Admins", href: "/admins", icon: UserCog, module: "users", permission: "admins.view" },
         ],
     },
 
-    // First module
+    // Core: people (residents, staff who do the work, portal admins and their roles)
+    {
+        title: "People",
+        items: [
+            { label: "Users", href: "/users", icon: Users, module: "users", permission: "residents.view" },
+            { label: "Staff", href: "/staff", icon: HardHat, module: "users", permission: "staff.view" },
+            { label: "Admins", href: "/admins", icon: UserCog, module: "users", permission: "admins.view" },
+            { label: "Roles & Permissions", href: "/roles", icon: ShieldCheck, module: "users", permission: "roles.view" },
+        ],
+    },
+
+    // First module (module key "maintenance")
     {
         title: "Asset & Maintenance",
         items: [
-            { label: "Assets", href: "/assets", icon: Boxes, module: "assets", permission: "assets.view" },
+            // Categories live in System → Settings → Categories
+            { label: "Assets", href: "/assets", icon: Boxes, module: "maintenance", permission: "assets.view" },
             { label: "Work Orders", href: "/work-orders", icon: Wrench, module: "maintenance", permission: "work-orders.view" },
             { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", permission: "ppm.view" },
             { label: "Spare Parts", href: "/spare-parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },
@@ -61,7 +70,16 @@ export const COMPANY_NAV: NavSection[] = [
         items: [
             { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", permission: "reports.view" },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" },
-            { label: "Settings", href: "/settings", icon: Settings }, // no module/permission → always visible
+            {
+                // Core settings; module pages show only when the company has that module
+                label: "Settings", href: "/settings", icon: Settings, module: "settings",
+                children: [
+                    { label: "Overview", href: "/settings", permission: "settings.view" },
+                    { label: "General", href: "/settings/general", permission: "settings.view" },
+                    { label: "Categories", href: "/settings/categories", permission: "categories.view", module: "maintenance" },
+                    { label: "Work Orders", href: "/settings/work-orders", permission: "settings.view", module: "maintenance" },
+                ],
+            },
         ],
     },
 ];

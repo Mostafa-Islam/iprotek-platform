@@ -1,7 +1,8 @@
 "use client";
 /**
  * File: features/roles/components/role-form.tsx
- * Purpose: Add / Edit Role form in 2 steps (pass "role" to edit an existing one):
+ * Purpose: Add / Edit Role form in 2 steps (pass "role" to edit an existing one,
+ *          "copyFrom" to add a new role prefilled from another — the ⋯ "Duplicate" item):
  *   1) Role Details — name, description, status, data scope
  *   2) Permissions — the permission matrix
  */
@@ -11,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronLeft, ChevronRight, Loader2, ShieldCheck, UserRound } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Switch from "@/components/ui/form/switch";
-import type { ModuleKey } from "@/config/modules";
+import { ALL_PERMISSIONS, type ModuleKey } from "@/config/modules";
 import { cn } from "@/lib/utils";
 import { createRole, updateRole } from "../actions";
 import { ROLE_STEP1_FIELDS, roleFormSchema, type RoleFormValues } from "../schema";
@@ -26,11 +27,28 @@ const STEPS = [
 type RoleFormProps = {
     enabledModules: ModuleKey[];
     role?: Role;            // given → Edit mode (form starts with its values)
+    copyFrom?: Role;        // given → Add mode prefilled with "Copy of <name>" (never locked)
     onCancel: () => void;
     onSaved: (values: RoleFormValues) => void;
 };
 
-export default function RoleForm({ enabledModules, role, onCancel, onSaved }: RoleFormProps) {
+// Start values: the role (Edit), a copy of another role (Duplicate), or empty (Add)
+function startValues(role?: Role, copyFrom?: Role): RoleFormValues {
+    if (role) return { name: role.name, description: role.description, enabled: role.enabled, scope: role.scope, permissions: role.permissions };
+    if (copyFrom) {
+        return {
+            name: `Copy of ${copyFrom.name}`.slice(0, 100),
+            description: copyFrom.description,
+            enabled: true,
+            scope: copyFrom.scope,
+            // "*" (Full Access) becomes the explicit list, so the matrix shows it and it can be trimmed
+            permissions: copyFrom.permissions.includes("*") ? [...ALL_PERMISSIONS] : [...copyFrom.permissions],
+        };
+    }
+    return { name: "", description: "", enabled: true, scope: "assigned", permissions: [] };
+}
+
+export default function RoleForm({ enabledModules, role, copyFrom, onCancel, onSaved }: RoleFormProps) {
     const [step, setStep] = useState(0);
 
     const {
@@ -43,10 +61,8 @@ export default function RoleForm({ enabledModules, role, onCancel, onSaved }: Ro
     } = useForm<RoleFormValues>({
         resolver: zodResolver(roleFormSchema),
         mode: "onChange",
-        // Edit → the role's current values; Add → empty
-        defaultValues: role
-            ? { name: role.name, description: role.description, enabled: role.enabled, scope: role.scope, permissions: role.permissions }
-            : { name: "", description: "", enabled: true, scope: "assigned", permissions: [] },
+        // Edit → the role's current values; Duplicate → a copy; Add → empty
+        defaultValues: startValues(role, copyFrom),
     });
 
     // Live values for counters and the selected scope card
