@@ -7,6 +7,8 @@
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
 import Can from "@/features/auth/components/can";
+import { getCurrentUser, userCan } from "@/features/auth/data";
+import { getRoles } from "@/features/roles/data";
 import { getBuildings, getLevels, getUnits } from "@/features/locations/data";
 import AddResidentButton from "@/features/users/components/add-resident-button";
 import ResidentsTable from "@/features/users/components/residents-table";
@@ -21,9 +23,13 @@ export default function UsersPage() {
     );
 }
 
-// Loads residents + the location lists (unit picker and filters), then renders header + table
+// Loads residents + the location lists (unit picker and filters) + roles (portal access), then renders header + table
 async function UsersContent() {
-    const [residents, buildings, levels, units] = await Promise.all([getResidents(), getBuildings(), getLevels(), getUnits()]);
+    const user = await getCurrentUser();
+    const canGrant = userCan(user, "admins.create") && userCan(user, "roles.view");
+    const [residents, buildings, levels, units, roles] = await Promise.all([getResidents(), getBuildings(), getLevels(), getUnits(), canGrant ? getRoles() : undefined]);
+    // Only enabled roles can be given to a login
+    const roleOptions = roles?.filter((r) => r.enabled).map((r) => ({ id: r.id, name: r.name }));
 
     return (
         <>
@@ -38,7 +44,7 @@ async function UsersContent() {
                 }
             />
 
-            <ResidentsTable data={residents} buildings={buildings} levels={levels} units={units} />
+            <ResidentsTable data={residents} buildings={buildings} levels={levels} units={units} roles={roleOptions} />
         </>
     );
 }

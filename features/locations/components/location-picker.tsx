@@ -7,16 +7,25 @@
  *          Options:
  *            requireLevel / requireUnit → red * on the label (the form's zod schema enforces it)
  *            allowAreas                 → also list common areas (plant room, lobby…)
- *          Used by the asset form. The Users form still has its own picker (to-do: switch it here).
+ *          Used by the asset and work-order forms. The Users form still has its own picker (to-do: switch it here).
+ *          Accepts minimal list shapes (PickerLists): the full Building / Level / Unit types fit, and so do
+ *          the lighter lists of GET /work-orders/form-options.
  */
 import Field, { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
-import type { LocationLists } from "../types";
+import type { Building, Level, Unit } from "../types";
 
 // The three ids ("" = not chosen)
 export type LocationValue = { buildingId: string; levelId: string; unitId: string };
 
-type LocationPickerProps = LocationLists & {
+// Only the fields the picker reads
+export type PickerLists = {
+    buildings: Pick<Building, "id" | "name">[];
+    levels: Pick<Level, "id" | "buildingId" | "name" | "order">[];
+    units: (Pick<Unit, "id" | "levelId" | "category" | "name"> & { code?: string; rawType?: string })[];
+};
+
+type LocationPickerProps = PickerLists & {
     value: LocationValue;
     onChange: (next: LocationValue) => void;
     errors?: Partial<Record<keyof LocationValue, string>>;

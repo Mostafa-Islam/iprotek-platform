@@ -67,6 +67,8 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Asset, part, work-order and PM categories (Settings → Categories)
         { key: "categories", label: "Categories", actions: ["view", "create", "edit", "delete"] },
         { key: "work-orders", label: "Work Orders", actions: ALL },
+        // Requesters send requests; "Approve" = review (approve / reject / convert to a work order)
+        { key: "work-requests", label: "Work Requests", actions: ["view", "create", "approve"] },
         { key: "ppm", label: "Preventive Maintenance", actions: ALL },
         { key: "spare-parts", label: "Spare Parts", actions: CRUD },
     ],

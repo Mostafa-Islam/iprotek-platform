@@ -5,6 +5,7 @@
  *          work orders to staff, TimeTec TA will sync their attendance later.
  */
 import type { IdType } from "@/config/qatar";
+import type { PortalStatus } from "@/features/auth/portal";
 
 // Same list as STAFF_SKILLS in the API (staff.schema.ts)
 export const STAFF_SKILLS = ["Electrical", "Plumbing", "HVAC", "Carpentry", "Painting", "Cleaning", "Fire Safety", "Elevator", "General"] as const;
@@ -29,5 +30,5 @@ export type Staff = {
     buildings: { id: string; code: string; name: string }[]; // where they work
     status: StaffStatus;
     statusDate: string;     // last change (ISO date)
-    hasLogin: boolean;      // linked to an admin login (userId) — no UI to create it yet
+    portal?: PortalStatus;  // login status when they have portal access (Staff.userId); undefined = none
 };

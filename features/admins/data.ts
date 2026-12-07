@@ -3,6 +3,8 @@
  * Purpose: Data access for admins — reads from the NestJS API
  *          and turns API rows into the Admin type the UI uses.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import { apiGet } from "@/lib/api";
 import type { IdType } from "@/config/qatar";
 import type { Admin, AdminStatus } from "./types";
@@ -22,6 +24,8 @@ type ApiAdmin = {
     updatedAt: string;
     lastLoginAt: string | null;
     buildings: { id: string }[];
+    staff: { employeeId: string } | null; // login of a staff member
+    resident: { unit: { number: string } } | null; // login of a resident
 };
 
 // API row → front-end Admin
@@ -40,6 +44,8 @@ function toAdmin(a: ApiAdmin): Admin {
         status: a.status.toLowerCase() as AdminStatus,
         statusDate: a.updatedAt,
         lastLogin: a.lastLoginAt ?? undefined,
+        staffEmployeeId: a.staff?.employeeId,
+        residentUnit: a.resident?.unit.number,
     };
 }
 

@@ -5,7 +5,7 @@
  *          Status / criticality values are the same as the API enums, so no mapping is needed.
  */
 
-// Step 21: UNDER_MAINTENANCE will be set/cleared automatically by work orders (edited by hand for now)
+// UNDER_MAINTENANCE is set / cleared automatically by work orders (never chosen by hand)
 export const ASSET_STATUSES = ["ACTIVE", "UNDER_MAINTENANCE", "OUT_OF_SERVICE", "DISPOSED"] as const;
 export type AssetStatus = (typeof ASSET_STATUSES)[number];
 
@@ -24,7 +24,7 @@ export type CategoryType = (typeof CATEGORY_TYPES)[number];
 export const CATEGORY_TYPE_INFO: Record<CategoryType, { label: string; description: string }> = {
     ASSET: { label: "Assets", description: "Types of equipment in the Asset Register (HVAC, Elevator…)" },
     PART: { label: "Parts", description: "Groups for spare parts and stock (Spare Parts module later)" },
-    WORK_ORDER: { label: "Work Orders", description: "Kinds of work (Repairs, Inspections…) — used from Step 21" },
+    WORK_ORDER: { label: "Work Orders", description: "Kinds of work (Repairs, Inspections…) used by work orders" },
     PM: { label: "Preventive Maintenance", description: "Kinds of planned work (Calibration, Routine Checkups…)" },
 };
 

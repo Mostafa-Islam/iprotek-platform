@@ -4,6 +4,8 @@
  *          with the adapters API row → front-end types.
  *          warrantyDays is computed here (on the server), so the page and the browser agree.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import { apiGet } from "@/lib/api";
 import { daysUntil } from "@/lib/format";
 import type { Asset, AssetCriticality, AssetStatus, Category, CategoryColor, CategoryType } from "./types";

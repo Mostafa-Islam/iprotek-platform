@@ -4,11 +4,9 @@
  * Purpose: Server Actions for admins — create, edit and the ⋯ menu actions.
  */
 import { revalidatePath } from "next/cache";
+import { activationUrl } from "@/features/auth/activation";
 import { apiPost, apiSend, type ApiResult } from "@/lib/api";
 import type { AdminFormValues } from "./schema";
-
-// Front-end address, used to build the activation link
-const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 
 // Form values → API body: join the phone parts, drop UI-only fields, "" → null (clears the field)
 function toApiBody(values: AdminFormValues) {
@@ -33,8 +31,7 @@ export async function createAdmin(values: AdminFormValues): Promise<ApiResult<{ 
     revalidatePath("/roles"); // admin counts per role change
 
     // The token is only sent once, here — the database keeps just its hash
-    const activationUrl = `${APP_URL}/activate?token=${result.data.activationToken}`;
-    return { ok: true, data: { id: result.data.id, activationUrl } };
+    return { ok: true, data: { id: result.data.id, activationUrl: activationUrl(result.data.activationToken) } };
 }
 
 // Saves the Edit Admin form
@@ -53,7 +50,7 @@ export async function updateAdmin(id: string, values: AdminFormValues): Promise<
 export async function resendActivation(id: string): Promise<ApiResult<{ activationUrl: string }>> {
     const result = await apiPost<{ activationToken: string }>(`/admins/${id}/resend-activation`, {});
     if (!result.ok) return result;
-    return { ok: true, data: { activationUrl: `${APP_URL}/activate?token=${result.data.activationToken}` } };
+    return { ok: true, data: { activationUrl: activationUrl(result.data.activationToken) } };
 }
 
 // Activate / deactivate an admin (inactive = can't log in)

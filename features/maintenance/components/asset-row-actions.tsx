@@ -2,7 +2,7 @@
 /**
  * File: features/maintenance/components/asset-row-actions.tsx
  * Purpose: "⋯" menu for one asset row: edit, delete. Status is changed in the Edit form
- *          (Step 21: work orders will set Under Maintenance automatically).
+ *          (Under Maintenance is set automatically by work orders).
  */
 import { useState, useTransition } from "react";
 import { Boxes, Pencil, Trash2 } from "lucide-react";

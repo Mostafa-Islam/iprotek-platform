@@ -110,16 +110,22 @@ export default function AssetForm({ categories, buildings, levels, units, asset,
                                 ))}
                             </select>
                         </Field>
-                        {/* Step 21: work orders will set / clear "Under Maintenance" automatically */}
-                        <Field label="Status" htmlFor="status" required hint="Work orders will update this automatically later">
-                            <select id="status" {...register("status")} className={cn(inputClass, "h-10")}>
-                                {ASSET_STATUS_OPTIONS.map((o) => (
-                                    <option key={o.value} value={o.value}>
-                                        {o.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </Field>
+                        {/* "Under Maintenance" belongs to work orders: shown read-only, never offered by hand */}
+                        {asset?.status === "UNDER_MAINTENANCE" ? (
+                            <Field label="Status" htmlFor="status" hint="Set automatically by work orders">
+                                <input id="status" value="Under Maintenance" readOnly className={cn(inputClass, lockedClass, "font-sans")} />
+                            </Field>
+                        ) : (
+                            <Field label="Status" htmlFor="status" required hint="Under Maintenance is set automatically by work orders">
+                                <select id="status" {...register("status")} className={cn(inputClass, "h-10")}>
+                                    {ASSET_STATUS_OPTIONS.filter((o) => o.value !== "UNDER_MAINTENANCE").map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                            {o.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+                        )}
                         <Field label="Criticality" htmlFor="criticality" required hint="How serious it is when this asset stops">
                             <select id="criticality" {...register("criticality")} className={cn(inputClass, "h-10")}>
                                 {CRITICALITY_OPTIONS.map((o) => (

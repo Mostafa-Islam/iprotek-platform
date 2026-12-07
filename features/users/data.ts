@@ -3,7 +3,10 @@
  * Purpose: Data access for users (residents) from the NestJS API,
  *          with the adapter API row → front-end Resident.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import type { IdType } from "@/config/qatar";
+import { toPortalStatus } from "@/features/auth/portal";
 import { apiGet } from "@/lib/api";
 import type { Resident, ResidentStatus, ResidentType } from "./types";
 
@@ -29,6 +32,7 @@ type ApiResident = {
     moveInDate: string | null; // "2026-03-01T00:00:00.000Z"
     leaseStart: string | null;
     leaseEnd: string | null;
+    portalStatus: "ACTIVE" | "INACTIVE" | "PENDING" | null; // portal login
 };
 
 // "2026-03-01T00:00:00.000Z" → "2026-03-01"; null → undefined
@@ -57,6 +61,7 @@ function toResident(r: ApiResident): Resident {
         moveInDate: day(r.moveInDate),
         leaseStart: day(r.leaseStart),
         leaseEnd: day(r.leaseEnd),
+        portal: toPortalStatus(r.portalStatus),
     };
 }
 

@@ -4,6 +4,7 @@
  * Purpose: Admins list — avatar + name + job title, role, building access,
  * masked contact info, tags, status, last login, ⋯ actions (shared DataTable).
  */
+import FormattedDate from "@/components/ui/formatted-date";
 import { useMemo } from "react";
 import { UserCog } from "lucide-react";
 import Badge from "@/components/ui/badge";
@@ -11,7 +12,7 @@ import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
 import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
-import { avatarColor, formatDate, formatDateTime, initials, maskEmail, maskPhone } from "@/lib/format";
+import { avatarColor, initials, maskEmail, maskPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Building } from "@/features/locations/types";
 import type { DataScope, Role } from "@/features/roles/types";
@@ -52,7 +53,12 @@ export default function AdminsTable({ data, roleOptions, roles, buildings }: Adm
                                 {initials(row.original.name)}
                             </span>
                             <div>
-                                <p className="font-semibold text-ink">{row.original.name}</p>
+                                <p className="flex items-center gap-2 font-semibold text-ink">
+                                    {row.original.name}
+                                    {/* Login of a staff member (Staff → Give portal access) */}
+                                    {row.original.staffEmployeeId && <Badge tone="teal">Staff • {row.original.staffEmployeeId}</Badge>}
+                                    {row.original.residentUnit && <Badge tone="indigo">Resident • {row.original.residentUnit}</Badge>}
+                                </p>
                                 <p className="text-caption text-ink-3">{row.original.jobTitle}</p>
                             </div>
                         </div>
@@ -129,7 +135,7 @@ export default function AdminsTable({ data, roleOptions, roles, buildings }: Adm
                             {row.original.status === "active" && <Badge tone="success" dot>Active</Badge>}
                             {row.original.status === "pending" && <Badge tone="warning" dot>Pending</Badge>}
                             {row.original.status === "inactive" && <Badge tone="neutral" dot>Inactive</Badge>}
-                            <p className="mt-1 text-caption text-ink-3">{formatDate(row.original.statusDate)}</p>
+                            <p className="mt-1 text-caption text-ink-3"><FormattedDate value={row.original.statusDate} /></p>
                         </div>
                     ),
                     filterFn: "equalsString",
@@ -140,7 +146,7 @@ export default function AdminsTable({ data, roleOptions, roles, buildings }: Adm
                 col.accessor((a) => a.lastLogin ?? "", {
                     id: "lastLogin",
                     header: ({ column }) => <ColumnHeader column={column} title="Last Login" />,
-                    cell: ({ getValue }) => (getValue() ? <span className="text-small">{formatDateTime(getValue())}</span> : <span className="text-caption text-ink-3">Never</span>),
+                    cell: ({ getValue }) => (getValue() ? <span className="text-small"><FormattedDate value={getValue()!} time /></span> : <span className="text-caption text-ink-3">Never</span>),
                     meta: { className: "w-40" },
                 }),
 

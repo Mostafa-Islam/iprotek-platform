@@ -1,30 +1,39 @@
 "use client";
 /**
  * File: features/users/components/resident-row-actions.tsx
- * Purpose: "⋯" menu for one resident row: edit, activate / deactivate, delete.
- *          The API checks the unit rules (e.g. an owner with members can't leave) and
- *          keeps the unit's occupancy in sync; its message is shown here.
+ * Purpose: "⋯" menu for one resident row: edit, give / remove portal access (login with the Requester
+ *          role, to send work requests), resend activation link, activate / deactivate, delete.
+ *          The API checks the unit rules (e.g. an owner with members can't leave) and keeps the unit's
+ *          occupancy in sync; deactivating or deleting a resident also locks their login.
  */
 import { useState, useTransition } from "react";
-import { Pencil, Trash2, UserCheck, UserPen, UserX } from "lucide-react";
+import { KeyRound, Link2, Pencil, Trash2, UserCheck, UserPen, UserX } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Modal from "@/components/ui/modal";
 import RowMenu from "@/components/ui/row-menu";
-import { deleteResident, setResidentStatus } from "../actions";
+import ActivationLinkModal, { type ActivationLink } from "@/features/auth/components/activation-link-modal";
+import PortalAccessForm from "@/features/auth/components/portal-access-form";
+import type { PortalRoleOption } from "@/features/auth/portal";
+import { deleteResident, grantResidentPortalAccess, removeResidentPortalAccess, resendResidentPortalLink, setResidentStatus } from "../actions";
 import { RESIDENT_TYPE_INFO, type Resident } from "../types";
 import ResidentForm, { type LocationLists } from "./resident-form";
 
-type ResidentRowActionsProps = LocationLists & { resident: Resident };
+type ResidentRowActionsProps = LocationLists & {
+    resident: Resident;
+    roles?: PortalRoleOption[]; // given → portal access items (the user may create logins)
+};
 
-export default function ResidentRowActions({ resident, buildings, levels, units }: ResidentRowActionsProps) {
+export default function ResidentRowActions({ resident, buildings, levels, units, roles }: ResidentRowActionsProps) {
     const [editing, setEditing] = useState(false);
-    // Which confirm popup is open (deactivate / delete), null = none
-    const [confirm, setConfirm] = useState<"deactivate" | "delete" | null>(null);
+    const [granting, setGranting] = useState(false);
+    const [link, setLink] = useState<ActivationLink | null>(null);
+    // Which confirm popup is open, null = none
+    const [confirm, setConfirm] = useState<"deactivate" | "delete" | "remove-portal" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
     // Open a confirm popup with no old error
-    const ask = (kind: "deactivate" | "delete") => {
+    const ask = (kind: "deactivate" | "delete" | "remove-portal") => {
         setError(null);
         setConfirm(kind);
     };
@@ -37,13 +46,25 @@ export default function ResidentRowActions({ resident, buildings, levels, units 
             setConfirm(null);
         });
 
+    // New activation link → shown in the link modal
+    const resend = () =>
+        startTransition(async () => {
+            const result = await resendResidentPortalLink(resident.id);
+            if (!result.ok) return setError(result.error);
+            setLink({ name: resident.name, email: resident.email ?? "", url: result.data.activationUrl });
+        });
+
     const typeLabel = RESIDENT_TYPE_INFO[resident.type].label;
+    const hasLogin = resident.portal === "active" || resident.portal === "pending";
 
     return (
         <>
             <RowMenu
                 items={[
                     { label: "Edit", icon: Pencil, onSelect: () => setEditing(true) },
+                    { label: "Give portal access", icon: KeyRound, onSelect: () => setGranting(true), hidden: !roles || hasLogin || resident.status !== "active" },
+                    { label: "Resend activation link", icon: Link2, onSelect: resend, hidden: !roles || resident.portal !== "pending" },
+                    { label: "Remove portal access", icon: UserX, onSelect: () => ask("remove-portal"), hidden: !roles || !hasLogin },
                     // Pending (invited) or inactive → can be made active by hand
                     { label: "Activate", icon: UserCheck, onSelect: () => run(() => setResidentStatus(resident.id, "ACTIVE")), hidden: resident.status === "active" },
                     { label: "Deactivate", icon: UserX, onSelect: () => ask("deactivate"), hidden: resident.status === "inactive" },
@@ -51,7 +72,7 @@ export default function ResidentRowActions({ resident, buildings, levels, units 
                 ]}
             />
 
-            {/* Error from an action without a popup (activate) */}
+            {/* Error from an action without a popup (activate, resend) */}
             {error && !confirm && (
                 <p role="alert" className="fixed end-6 bottom-6 z-50 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small font-medium text-danger-ink shadow-pop">
                     {error}
@@ -65,7 +86,7 @@ export default function ResidentRowActions({ resident, buildings, levels, units 
                 message={
                     <>
                         Mark <span className="font-semibold text-ink">{resident.name}</span> ({typeLabel}) as moved out of {resident.unitNumber}? The unit becomes vacant if
-                        nobody else is active there.
+                        nobody else is active there{hasLogin && ", and their portal login is locked"}.
                     </>
                 }
                 confirmLabel="Deactivate"
@@ -76,11 +97,28 @@ export default function ResidentRowActions({ resident, buildings, levels, units 
             />
 
             <ConfirmDialog
+                open={confirm === "remove-portal"}
+                title="Remove portal access"
+                message={
+                    <>
+                        <span className="font-semibold text-ink">{resident.name}</span> won&apos;t be able to log in any more. The login is kept (inactive) so their name stays on
+                        their requests; you can give access again later.
+                    </>
+                }
+                confirmLabel="Remove access"
+                pending={pending}
+                error={error}
+                onConfirm={() => run(() => removeResidentPortalAccess(resident.id))}
+                onClose={() => setConfirm(null)}
+            />
+
+            <ConfirmDialog
                 open={confirm === "delete"}
                 title="Delete user"
                 message={
                     <>
                         Delete <span className="font-semibold text-ink">{resident.name}</span> ({typeLabel}, {resident.unitNumber})? This can&apos;t be undone.
+                        {hasLogin && " Their portal login becomes inactive."}
                     </>
                 }
                 confirmLabel="Delete"
@@ -103,6 +141,28 @@ export default function ResidentRowActions({ resident, buildings, levels, units 
                     />
                 )}
             </Modal>
+
+            {/* Give portal access: choose the role (Requester), then show the activation link */}
+            {roles && (
+                <Modal open={granting} onClose={() => setGranting(false)} className="max-w-xl" icon={KeyRound} title="Give Portal Access" description={`${resident.name} • ${resident.unitNumber}`}>
+                    {granting && (
+                        <PortalAccessForm
+                            person={{ name: resident.name, email: resident.email, label: "resident" }}
+                            roles={roles}
+                            defaultRole="Requester"
+                            roleHint="Requester = sends work requests and sees only their own"
+                            grant={(roleId) => grantResidentPortalAccess(resident.id, roleId)}
+                            onCancel={() => setGranting(false)}
+                            onDone={(url) => {
+                                setGranting(false);
+                                if (url) setLink({ name: resident.name, email: resident.email ?? "", url });
+                            }}
+                        />
+                    )}
+                </Modal>
+            )}
+
+            <ActivationLinkModal link={link} title="Portal access link" onClose={() => setLink(null)} />
         </>
     );
 }

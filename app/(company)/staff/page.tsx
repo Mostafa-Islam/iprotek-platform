@@ -2,15 +2,20 @@
  * File: app/(company)/staff/page.tsx
  * URL: /staff
  * Purpose: Staff page (core, People) — header with "Add Staff" + staff table
- *          (filters: building, skill, status).
+ *          (filters: building, skill, status). Portal access items need "admins.create";
+ *          the "Work orders" link needs the Maintenance module + "work-orders.view".
  */
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
 import Can from "@/features/auth/components/can";
+import { getCurrentUser, userCan } from "@/features/auth/data";
 import { getBuildings } from "@/features/locations/data";
 import AddStaffButton from "@/features/staff/components/add-staff-button";
 import StaffTable from "@/features/staff/components/staff-table";
 import { getStaff } from "@/features/staff/data";
+import { getRoles } from "@/features/roles/data";
+import { mockSession } from "@/lib/mock-session";
+import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is loaded inside <Suspense> (required by Next.js Cache Components)
 export default function StaffPage() {
@@ -21,9 +26,14 @@ export default function StaffPage() {
     );
 }
 
-// Loads staff + buildings (filter and form), then renders header + table
+// Loads staff + buildings (filter and form) + roles (portal access), then renders header + table
 async function StaffContent() {
-    const [staff, buildings] = await Promise.all([getStaff(), getBuildings()]);
+    const user = await getCurrentUser();
+    const canGrant = userCan(user, "admins.create") && userCan(user, "roles.view");
+    const [staff, buildings, roles] = await Promise.all([getStaff(), getBuildings(), canGrant ? getRoles() : undefined]);
+    // Only enabled roles can be given to a login
+    const roleOptions = roles?.filter((r) => r.enabled).map((r) => ({ id: r.id, name: r.name }));
+    const showWorkOrders = hasModule(mockSession, "maintenance") && userCan(user, "work-orders.view");
 
     return (
         <>
@@ -38,7 +48,7 @@ async function StaffContent() {
                 }
             />
 
-            <StaffTable data={staff} buildings={buildings} />
+            <StaffTable data={staff} buildings={buildings} roles={roleOptions} showWorkOrders={showWorkOrders} />
         </>
     );
 }

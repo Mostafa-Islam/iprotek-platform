@@ -2,8 +2,11 @@
  * File: features/staff/data.ts
  * Purpose: Data access for staff from the NestJS API, with the adapter API row → front-end Staff.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import type { IdType } from "@/config/qatar";
 import { apiGet } from "@/lib/api";
+import { toPortalStatus } from "@/features/auth/portal";
 import type { Staff, StaffSkill, StaffStatus } from "./types";
 
 // GET /staff → one row
@@ -20,6 +23,7 @@ type ApiStaff = {
     skills: string[];
     status: "ACTIVE" | "INACTIVE" | "PENDING";
     userId: string | null;
+    user: { status: "ACTIVE" | "INACTIVE" | "PENDING" } | null; // portal login
     updatedAt: string;
     buildings: { id: string; code: string; name: string }[];
 };
@@ -40,7 +44,7 @@ function toStaff(s: ApiStaff): Staff {
         buildings: s.buildings,
         status: s.status === "ACTIVE" ? "active" : ("inactive" as StaffStatus),
         statusDate: s.updatedAt,
-        hasLogin: !!s.userId,
+        portal: toPortalStatus(s.user?.status),
     };
 }
 

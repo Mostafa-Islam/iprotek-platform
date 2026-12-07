@@ -22,4 +22,6 @@ export type Admin = {
     status: AdminStatus;
     statusDate: string;     // when the status last changed (ISO date)
     lastLogin?: string;     // ISO date-time
+    staffEmployeeId?: string; // set when this login belongs to a staff member (portal access) → "Staff" badge
+    residentUnit?: string;    // set when this login belongs to a resident → "Resident" badge
 };

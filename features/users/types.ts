@@ -5,6 +5,7 @@
  * Type values are the same as the API (ResidentType enum), so no mapping is needed.
  */
 import type { IdType } from "@/config/qatar";
+import type { PortalStatus } from "@/features/auth/portal";
 
 export const RESIDENT_TYPES = ["owner", "member", "master_tenant", "tenant_member"] as const;
 export type ResidentType = (typeof RESIDENT_TYPES)[number];
@@ -44,4 +45,5 @@ export type Resident = {
     moveInDate?: string;    // "YYYY-MM-DD"
     leaseStart?: string;    // tenants only
     leaseEnd?: string;
+    portal?: PortalStatus;  // portal login (Requester role) status; undefined = none
 };

@@ -2,8 +2,10 @@
 /**
  * File: features/staff/components/staff-table.tsx
  * Purpose: Staff list — filter bar (building, skill, status) above the shared DataTable:
- *          employee ID, name + job title, department, skills, buildings, masked contact, status, ⋯ actions.
+ *          employee ID, name + job title (+ 🔑 Portal badge), department, skills, buildings, masked contact,
+ *          status, ⋯ actions.
  */
+import FormattedDate from "@/components/ui/formatted-date";
 import { useMemo, useState } from "react";
 import { HardHat } from "lucide-react";
 import Badge from "@/components/ui/badge";
@@ -13,9 +15,11 @@ import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
 import FilterSelect from "@/components/ui/filter-select";
 import type { Building } from "@/features/locations/types";
-import { avatarColor, formatDate, initials, maskEmail, maskPhone } from "@/lib/format";
+import { avatarColor, initials, maskEmail, maskPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { STAFF_SKILL_OPTIONS, STAFF_STATUS_LABEL, STAFF_STATUS_OPTIONS, STAFF_STATUS_TONE } from "../tones";
+import PortalBadge from "@/features/auth/components/portal-badge";
+import type { PortalRoleOption } from "@/features/auth/portal";
 import type { Staff } from "../types";
 import StaffRowActions from "./staff-row-actions";
 
@@ -25,9 +29,14 @@ const col = columnHelper<Staff>();
 type Filters = { buildingId: string; skill: string; status: string };
 const NO_FILTERS: Filters = { buildingId: "", skill: "", status: "" };
 
-type StaffTableProps = { data: Staff[]; buildings: Building[] };
+type StaffTableProps = {
+    data: Staff[];
+    buildings: Building[];
+    roles?: PortalRoleOption[]; // given → portal access in the ⋯ menu
+    showWorkOrders?: boolean;   // Maintenance module + work-orders.view
+};
 
-export default function StaffTable({ data, buildings }: StaffTableProps) {
+export default function StaffTable({ data, buildings, roles, showWorkOrders = false }: StaffTableProps) {
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
     // Rows after the filter bar
@@ -65,7 +74,11 @@ export default function StaffTable({ data, buildings }: StaffTableProps) {
                                 {initials(row.original.name)}
                             </span>
                             <div>
-                                <p className="font-semibold text-ink">{row.original.name}</p>
+                                <p className="flex items-center gap-2 font-semibold text-ink">
+                                    {row.original.name}
+                                    {/* 🔑 Has (or had) a portal login */}
+                                    <PortalBadge status={row.original.portal} />
+                                </p>
                                 <p className="text-caption text-ink-3">{row.original.jobTitle}</p>
                             </div>
                         </div>
@@ -134,7 +147,7 @@ export default function StaffTable({ data, buildings }: StaffTableProps) {
                             <Badge tone={STAFF_STATUS_TONE[row.original.status]} dot>
                                 {STAFF_STATUS_LABEL[row.original.status]}
                             </Badge>
-                            <p className="mt-1 text-caption text-ink-3">{formatDate(row.original.statusDate)}</p>
+                            <p className="mt-1 text-caption text-ink-3"><FormattedDate value={row.original.statusDate} /></p>
                         </div>
                     ),
                     meta: { className: "w-32" },
@@ -144,11 +157,11 @@ export default function StaffTable({ data, buildings }: StaffTableProps) {
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
-                    cell: ({ row }) => <StaffRowActions staff={row.original} buildings={buildings} />,
+                    cell: ({ row }) => <StaffRowActions staff={row.original} buildings={buildings} roles={roles} showWorkOrders={showWorkOrders} />,
                     meta: { className: "w-20" },
                 }),
             ]),
-        [buildings]
+        [buildings, roles, showWorkOrders]
     );
 
     const activeFilters = Object.values(filters).some(Boolean);

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type SectionCardProps = {
   icon: LucideIcon;
   title: string;
-  description?: string;
+  description?: React.ReactNode; // text, or text with a <FormattedDate>
   className?: string;
   children: React.ReactNode;
 };

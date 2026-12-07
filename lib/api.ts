@@ -4,6 +4,8 @@
  *          (server components and Server Actions). They send the login token
  *          from the session cookie, and send the user to /login when it's missing or expired.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "./session";
 import { forbidden, redirect } from "next/navigation";
@@ -61,6 +63,25 @@ export async function apiSend<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", pa
     }
 
     return { ok: true, data: json as T };
+}
+
+// Sends files (multipart/form-data) to the API, e.g. work-request photos. fetch sets the boundary header itself.
+export async function apiSendForm<T>(path: string, form: FormData): Promise<ApiResult<T>> {
+    const res = await fetch(`${API_URL}${path}`, { method: "POST", headers: await authHeaders(), body: form });
+    if (res.status === 401) redirect("/login");
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+        const message = json?.message;
+        // 413 = a file over the size limit (multer)
+        if (res.status === 413) return { ok: false, error: "A photo is too large — at most 5 MB each" };
+        return { ok: false, error: Array.isArray(message) ? message.join(" • ") : (message ?? `API error ${res.status}`) };
+    }
+    return { ok: true, data: json as T };
+}
+
+// Raw GET (files): the API response as it is, with the login token (photo proxy route)
+export async function apiFetchRaw(path: string): Promise<Response> {
+    return fetch(`${API_URL}${path}`, { headers: await authHeaders() });
 }
 
 // Shortcut for POST (kept so existing actions don't change)

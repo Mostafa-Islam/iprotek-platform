@@ -2,6 +2,8 @@
  * File: features/roles/data.ts
  * Purpose: Data access for roles — reads from the NestJS API.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import { ALL_PERMISSIONS } from "@/config/modules";
 import { apiGet } from "@/lib/api";
 import type { Role } from "./types";

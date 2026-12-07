@@ -8,6 +8,7 @@
  *          The filter bar filters the rows before the table (DataTable column filters can't cascade).
  *          compact = unit detail page: no tabs and no filter bar (all rows are one unit's).
  */
+import FormattedDate from "@/components/ui/formatted-date";
 import { useMemo, useState } from "react";
 import { Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
@@ -16,12 +17,14 @@ import ColumnHeader from "@/components/ui/data-table/column-header";
 import FilterSelect from "@/components/ui/filter-select";
 import { selectColumn } from "@/components/ui/data-table/select-column";
 import { columnHelper } from "@/components/ui/data-table/features";
-import { avatarColor, formatDate, initials, maskEmail, maskPhone } from "@/lib/format";
+import { avatarColor, initials, maskEmail, maskPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RESIDENT_STATUS_LABEL, RESIDENT_STATUS_OPTIONS, RESIDENT_STATUS_TONE, RESIDENT_TYPE_OPTIONS, RESIDENT_TYPE_TONE } from "../tones";
 import { RESIDENT_TYPE_INFO, type Resident } from "../types";
 import type { LocationLists } from "./resident-form";
 import ResidentRowActions from "./resident-row-actions";
+import PortalBadge from "@/features/auth/components/portal-badge";
+import type { PortalRoleOption } from "@/features/auth/portal";
 
 const col = columnHelper<Resident>();
 
@@ -30,11 +33,12 @@ type Filters = { buildingId: string; levelId: string; unitId: string; type: stri
 const NO_FILTERS: Filters = { buildingId: "", levelId: "", unitId: "", type: "", status: "" };
 
 type ResidentsTableProps = LocationLists & {
+    roles?: PortalRoleOption[]; // given → portal access in the ⋯ menu
     data: Resident[];
     compact?: boolean;
 };
 
-export default function ResidentsTable({ data, buildings, levels, units, compact = false }: ResidentsTableProps) {
+export default function ResidentsTable({ data, buildings, levels, units, roles, compact = false }: ResidentsTableProps) {
     const [tab, setTab] = useState<"members" | "non-members">("members");
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
@@ -82,7 +86,10 @@ export default function ResidentsTable({ data, buildings, levels, units, compact
                                 {initials(row.original.name)}
                             </span>
                             <div>
-                                <p className="font-semibold text-ink">{row.original.name}</p>
+                                <p className="flex items-center gap-2 font-semibold text-ink">
+                                    {row.original.name}
+                                    <PortalBadge status={row.original.portal} />
+                                </p>
                                 <Badge tone={RESIDENT_TYPE_TONE[row.original.type]}>{RESIDENT_TYPE_INFO[row.original.type].label}</Badge>
                             </div>
                         </div>
@@ -143,7 +150,7 @@ export default function ResidentsTable({ data, buildings, levels, units, compact
                             <Badge tone={RESIDENT_STATUS_TONE[row.original.status]} dot>
                                 {RESIDENT_STATUS_LABEL[row.original.status]}
                             </Badge>
-                            <p className="mt-1 text-caption text-ink-3">{formatDate(row.original.statusDate)}</p>
+                            <p className="mt-1 text-caption text-ink-3"><FormattedDate value={row.original.statusDate} /></p>
                         </div>
                     ),
                     meta: { className: "w-32" },
@@ -153,11 +160,11 @@ export default function ResidentsTable({ data, buildings, levels, units, compact
                 col.display({
                     id: "actions",
                     header: () => <span>Actions</span>,
-                    cell: ({ row }) => <ResidentRowActions resident={row.original} buildings={buildings} levels={levels} units={units} />,
+                    cell: ({ row }) => <ResidentRowActions resident={row.original} buildings={buildings} levels={levels} units={units} roles={roles} />,
                     meta: { className: "w-20" },
                 }),
             ]),
-        [buildings, levels, units]
+        [buildings, levels, units, roles]
     );
 
     // Tab button style (same as the Units table)

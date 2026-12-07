@@ -5,7 +5,7 @@
  */
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
-    CalendarClock, Package, DoorOpen, Footprints, Home, FileBarChart, History, Settings,
+    DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -49,8 +49,10 @@ export const COMPANY_NAV: NavSection[] = [
             // Categories live in System → Settings → Categories
             { label: "Assets", href: "/assets", icon: Boxes, module: "maintenance", permission: "assets.view" },
             { label: "Work Orders", href: "/work-orders", icon: Wrench, module: "maintenance", permission: "work-orders.view" },
-            { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", permission: "ppm.view" },
-            { label: "Spare Parts", href: "/spare-parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },
+            { label: "Work Requests", href: "/work-requests", icon: ClipboardList, module: "maintenance", permission: "work-requests.view" },
+            // Not built yet → greyed out "Soon" (not links). When a page is built: remove `soon`, add its permission
+            { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", soon: true }, // ppm.view
+            { label: "Spare Parts", href: "/spare-parts", icon: Package, module: "maintenance", soon: true }, // spare-parts.view
         ],
     },
 
@@ -68,8 +70,9 @@ export const COMPANY_NAV: NavSection[] = [
     {
         title: "System",
         items: [
-            { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", permission: "reports.view" },
-            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" },
+            // Not built yet → greyed out "Soon" (not links). When a page is built: remove `soon`, add its permission
+            { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", soon: true }, // reports.view
+            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", soon: true }, // audit-log.view
             {
                 // Core settings; module pages show only when the company has that module
                 label: "Settings", href: "/settings", icon: Settings, module: "settings",

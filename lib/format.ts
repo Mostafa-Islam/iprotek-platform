@@ -1,22 +1,57 @@
 /**
  * File: lib/format.ts
  * Purpose: Small shared formatting helpers — dates, days left, money, masked contact info, initials.
- * Dates are formatted by hand (not toLocaleDateString) so the server and the
+ * Dates are built by hand from their parts (not toLocaleDateString) so the server and the
  * browser always produce the same text (avoids hydration errors).
+ * Timestamps ("2026-12-02T05:15:00Z") are shown in the COMPANY time zone (General settings,
+ * from /auth/me): pass "tz", or use <FormattedDate> (components/ui) which reads it from context.
+ * Plain dates ("2026-12-02": due dates, warranty) have no time zone and are shown as they are.
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// "2026-11-25" → "25 Nov 2026"
-export function formatDate(iso: string): string {
-    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+// Used until the company's own time zone is known (and for companies that never set one)
+export const DEFAULT_TIME_ZONE = "Asia/Qatar";
+
+// Year, month, day, hour, minute of a timestamp in a time zone (plain dates are taken as they are)
+function zonedParts(iso: string, tz: string) {
+    if (iso.length <= 10) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return { y, m, d, hh: "00", mm: "00" };
+    }
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+    }).formatToParts(new Date(iso));
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "00";
+    return { y: Number(get("year")), m: Number(get("month")), d: Number(get("day")), hh: get("hour"), mm: get("minute") };
+}
+
+// "2026-11-25" or a timestamp → "25 Nov 2026" (timestamps in the company time zone)
+export function formatDate(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    const { y, m, d } = zonedParts(iso, tz);
     return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-// "2026-12-02T08:15:00" → "2 Dec 2026, 08:15"
-export function formatDateTime(iso: string): string {
-    return `${formatDate(iso)}, ${iso.slice(11, 16)}`;
+// "2026-12-02T05:15:00Z" → "2 Dec 2026, 08:15" (Qatar time)
+export function formatDateTime(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    const { y, m, d, hh, mm } = zonedParts(iso, tz);
+    return `${d} ${MONTHS[m - 1]} ${y}, ${hh}:${mm}`;
 }
+
+// "2026-12" — the current month in the company time zone ("Completed this month")
+export function monthKey(tz: string = DEFAULT_TIME_ZONE, at: Date = new Date()): string {
+    const { y, m } = zonedParts(at.toISOString(), tz);
+    return `${y}-${String(m).padStart(2, "0")}`;
+}
+
+// Same month key for a timestamp (e.g. completedAt) in the company time zone
+export const monthOf = (iso: string, tz: string = DEFAULT_TIME_ZONE) => monthKey(tz, new Date(iso));
 
 // Days from today (UTC) to a "YYYY-MM-DD" date: tomorrow = 1, yesterday = -1.
 // Call it on the server (data.ts), so the page and the browser show the same number.

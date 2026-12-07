@@ -4,6 +4,8 @@
  * Pages call these functions only. Everything comes from the NestJS API;
  * the adapters below turn API shapes into the types the UI already uses.
  */
+// Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
+import "server-only";
 import { apiGet } from "@/lib/api";
 import type { Building, BuildingType, Level, Unit, UnitType } from "./types";
 

@@ -1,8 +1,9 @@
 "use client";
 /**
- * File: features/admins/components/activation-link-modal.tsx
+ * File: features/auth/components/activation-link-modal.tsx
  * Purpose: Shows a one-time activation link with a Copy button.
- *          Used after "Add Admin" and after "Resend activation link".
+ *          Shared by admins ("Add Admin", "Resend activation link") and staff ("Give portal access")
+ *          — it lives in auth so those core features don't import each other.
  */
 import { useState } from "react";
 import { Check, Copy, Link2 } from "lucide-react";

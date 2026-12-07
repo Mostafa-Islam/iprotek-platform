@@ -4,13 +4,13 @@
  * Purpose: Roles list — role + description, data scope, assigned admins,
  * permissions count, status, last updated and ⋯ actions (shared DataTable).
  */
+import FormattedDate from "@/components/ui/formatted-date";
 import { Lock, ShieldCheck } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
 import { columnHelper } from "@/components/ui/data-table/features";
 import { ALL_PERMISSIONS } from "@/config/modules";
-import { formatDate } from "@/lib/format";
 import { SCOPE_INFO, type Role } from "../types";
 import RoleRowActions from "./role-row-actions";
 
@@ -89,7 +89,7 @@ const columns = col.columns([
     // Last updated
     col.accessor("updatedAt", {
         header: ({ column }) => <ColumnHeader column={column} title="Last Updated" />,
-        cell: ({ getValue }) => formatDate(getValue()),
+        cell: ({ getValue }) => <FormattedDate value={getValue()} />,
         meta: { className: "w-36" },
     }),
 

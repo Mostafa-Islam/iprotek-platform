@@ -9,7 +9,7 @@ import { Plus, Upload, UserCog } from "lucide-react";
 import Modal from "@/components/ui/modal";
 import type { Building } from "@/features/locations/types";
 import type { Role } from "@/features/roles/types";
-import ActivationLinkModal, { type ActivationLink } from "./activation-link-modal";
+import ActivationLinkModal, { type ActivationLink } from "@/features/auth/components/activation-link-modal";
 import AdminForm from "./admin-form";
 
 type AddAdminButtonProps = {
