@@ -1,0 +1,46 @@
+/**
+ * File: app/(company)/vendors/page.tsx
+ * URL: /vendors
+ * Purpose: Vendors (Maintenance module) — external contractors and parts suppliers.
+ *          Header with "Add Vendor" (vendors.create) + table with filters (service, status, search)
+ *          and ⋯ Edit / Work orders / Activate / Deactivate / Delete.
+ */
+import { Suspense } from "react";
+import { Truck } from "lucide-react";
+import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+import { getCurrentUser, userCan } from "@/features/auth/data";
+import AddVendorButton from "@/features/maintenance/vendors/components/add-vendor-button";
+import VendorsTable from "@/features/maintenance/vendors/components/vendors-table";
+import { getVendors, getVendorServices } from "@/features/maintenance/vendors/data";
+import { mockSession } from "@/lib/mock-session";
+import { hasModule } from "@/lib/permissions";
+
+// Page shell: data is read inside <Suspense> (Cache Components)
+export default function VendorsPage() {
+    return (
+        <Suspense fallback={<p className="text-ink-3">Loading vendors…</p>}>
+            <VendorsContent />
+        </Suspense>
+    );
+}
+
+async function VendorsContent() {
+    if (!hasModule(mockSession, "maintenance")) {
+        return <EmptyState icon={Truck} title="Module not enabled" description="Vendors come with the Asset & Maintenance module." />;
+    }
+    const user = await getCurrentUser();
+    const can = { create: userCan(user, "vendors.create"), edit: userCan(user, "vendors.edit"), delete: userCan(user, "vendors.delete") };
+    const [vendors, services] = await Promise.all([getVendors(), getVendorServices()]);
+
+    return (
+        <>
+            <PageHeader
+                title="Vendors"
+                description="External contractors who take work orders, and suppliers you receive parts from"
+                actions={can.create && <AddVendorButton services={services} />}
+            />
+            <VendorsTable data={vendors} services={services} can={can} showWorkOrders={userCan(user, "work-orders.view")} />
+        </>
+    );
+}

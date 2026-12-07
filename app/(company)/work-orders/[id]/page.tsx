@@ -1,9 +1,11 @@
 /**
  * File: app/(company)/work-orders/[id]/page.tsx
  * URL: /work-orders/<work order id>
- * Purpose: Work-order detail — header (number, status, priority, Edit + status buttons by status and
- *          permission), details / location & asset / assignees / completion on the left, and the
- *          Activity timeline with a comment box on the right.
+ * Purpose: Work-order detail — header (number, status, priority, "From PPM plan …", Edit + status buttons
+ *          by status and permission), checklist (PPM) / details / location & asset / assignees / completion on
+ *          the left, and the Activity timeline with a comment box on the right.
+ *          Parts Used card (issue / return while open, labor + parts = total cost); the issuable parts load only
+ *          when the user may edit this work order.
  *          Outside the user's data scope the API answers 404 → "not found" page.
  */
 import { Suspense } from "react";
@@ -14,9 +16,11 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import ActivityTimeline from "@/features/maintenance/work-orders/components/activity-timeline";
 import EditWorkOrderButton from "@/features/maintenance/work-orders/components/edit-work-order-button";
 import StatusActions from "@/features/maintenance/work-orders/components/status-actions";
+import WorkOrderChecklist from "@/features/maintenance/work-orders/components/work-order-checklist";
 import WorkOrderDetails from "@/features/maintenance/work-orders/components/work-order-details";
-import { getWorkOrder, getWorkOrderFormOptions } from "@/features/maintenance/work-orders/data";
-import { FINAL_STATUSES } from "@/features/maintenance/work-orders/status";
+import WorkOrderParts from "@/features/maintenance/work-orders/components/work-order-parts";
+import { getWorkOrder, getWorkOrderFormOptions, getWorkOrderPartsOptions } from "@/features/maintenance/work-orders/data";
+import { FINAL_STATUSES, OPEN_STATUSES } from "@/features/maintenance/work-orders/status";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE, WO_STATUS_LABEL, WO_STATUS_TONE } from "@/features/maintenance/work-orders/tones";
 
 // Page shell: the URL "id" is read inside <Suspense> (Cache Components)
@@ -42,13 +46,19 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
     // Settings (status dialog) + lists (Edit form) — scoped by the API
     const options = await getWorkOrderFormOptions();
     const editable = can.edit && !FINAL_STATUSES.includes(workOrder.status);
+    const tasks = workOrder.tasks ?? [];
+    const openTasks = tasks.filter((t) => !t.done).length;
+    // Parts move only while the work is not finished (same rule as the API)
+    const partsEditable = can.edit && OPEN_STATUSES.includes(workOrder.status);
+    const partsOptions = partsEditable ? await getWorkOrderPartsOptions(workOrder.id) : [];
+    const lines = workOrder.parts ?? [];
 
     return (
         <>
             <DetailHeader
                 backHref="/work-orders"
                 title={workOrder.title}
-                subtitle={`${workOrder.woNumber}${workOrder.categoryName ? ` • ${workOrder.categoryName}` : ""}${workOrder.request ? ` • From request ${workOrder.request.requestNumber}` : ""}`}
+                subtitle={`${workOrder.woNumber}${workOrder.categoryName ? ` • ${workOrder.categoryName}` : ""}${workOrder.request ? ` • From request ${workOrder.request.requestNumber}` : ""}${workOrder.ppmPlan ? ` • From PPM plan ${workOrder.ppmPlan.planNumber}` : ""}`}
                 badges={
                     <>
                         <Badge tone={WO_STATUS_TONE[workOrder.status]} dot>
@@ -56,12 +66,13 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                         </Badge>
                         {workOrder.priority && <Badge tone={WO_PRIORITY_TONE[workOrder.priority]}>{WO_PRIORITY_LABEL[workOrder.priority]} priority</Badge>}
                         {workOrder.overdue && <Badge tone="danger">Overdue</Badge>}
+                        {workOrder.ppmPreviousOpen && <Badge tone="warning">Previous PPM still open</Badge>}
                     </>
                 }
                 actions={
                     options && (
                         <div className="flex flex-wrap items-center gap-2">
-                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} />
+                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} openTasks={openTasks} partsToReturn={lines.filter((l) => l.returnable > 0).length} />
                             {editable && <EditWorkOrderButton workOrder={workOrder} options={options} />}
                         </div>
                     )
@@ -70,7 +81,20 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
 
             {/* ---------- Details (left) + timeline (right) ---------- */}
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-                <WorkOrderDetails workOrder={workOrder} />
+                <div className="space-y-6">
+                    {/* Checklist first: it's what the technician works through */}
+                    {tasks.length > 0 && <WorkOrderChecklist workOrderId={workOrder.id} tasks={tasks} editable={can.edit && OPEN_STATUSES.includes(workOrder.status)} />}
+                    <WorkOrderDetails workOrder={workOrder} />
+                    <WorkOrderParts
+                        workOrderId={workOrder.id}
+                        lines={lines}
+                        partsOptions={partsOptions}
+                        editable={partsEditable}
+                        laborCost={workOrder.laborCost}
+                        partsCost={workOrder.partsCost}
+                        totalCost={workOrder.totalCost}
+                    />
+                </div>
                 <ActivityTimeline workOrderId={workOrder.id} activity={workOrder.activity ?? []} />
             </div>
         </>

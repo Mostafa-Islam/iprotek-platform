@@ -2,10 +2,11 @@
  * File: app/(company)/settings/page.tsx
  * URL: /settings
  * Purpose: Settings overview (core) — one card per settings page the user may open:
- *          General, Categories and Work Orders (Maintenance module), plus Roles & Permissions (under People).
+ *          General, Categories, Work Orders and Stores (Maintenance module), plus Roles & Permissions (under People).
+ *          Stores use the spare-parts permissions (spare-parts.view), not settings.*.
  */
 import { Suspense } from "react";
-import { Settings2, ShieldCheck, Tags, Wrench } from "lucide-react";
+import { Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
@@ -46,6 +47,13 @@ async function SettingsCards() {
             title: "Work Orders",
             description: "Required fields, automation and notifications for work orders",
             show: maintenance && userCan(user, "settings.view"),
+        },
+        {
+            href: "/settings/stores",
+            icon: Warehouse,
+            title: "Stores",
+            description: "Store rooms, workshops and vans where spare parts are kept",
+            show: maintenance && userCan(user, "spare-parts.view"),
         },
         { href: "/roles", icon: ShieldCheck, title: "Roles & Permissions", description: "Who can see and do what (managed under People)", show: userCan(user, "roles.view") },
     ].filter((c) => c.show);

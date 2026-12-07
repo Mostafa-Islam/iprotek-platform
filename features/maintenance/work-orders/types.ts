@@ -6,12 +6,37 @@
  */
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
+import type { PartUnit } from "../parts/types";
 
 export const WO_STATUSES = ["OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED"] as const;
 export type WorkOrderStatus = (typeof WO_STATUSES)[number];
 
 export const WO_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
 export type WorkOrderPriority = (typeof WO_PRIORITIES)[number];
+
+// One checklist item (copied from a PPM plan)
+export type WorkOrderTask = {
+    id: string;
+    title: string;
+    done: boolean;
+    doneAt?: string;
+    doneByName?: string;
+};
+
+// One "Parts used" line (cost frozen when issued; returns go back to the same store)
+export type WorkOrderPartLine = {
+    id: string;
+    part: { id: string; partCode: string; name: string; unit: PartUnit };
+    storeId: string;
+    storeName: string;
+    quantity: number;          // issued
+    returnedQuantity: number;
+    returnable: number;        // issued − returned
+    unitCost: number;          // QAR at issue time
+    cost: number;              // still used × unitCost
+    issuedAt: string;
+    issuedByName: string;
+};
 
 // One row of the timeline
 export type WorkOrderActivity = {
@@ -63,6 +88,28 @@ export type WorkOrder = {
     updatedAt: string;
     activity?: WorkOrderActivity[]; // detail page only
     request?: { id: string; requestNumber: string }; // converted from this work request
+    // PPM
+    ppmPlan?: { id: string; planNumber: string; title: string }; // generated from this plan
+    ppmPreviousOpen: boolean;   // the plan's previous work order was still open when this one was made
+    ppmAssets: { id: string; assetCode: string; name: string }[]; // SINGLE-mode PPM work order: all its assets
+    estimatedMinutes?: number;
+    taskCount: number;          // checklist items (list)
+    tasks?: WorkOrderTask[];    // detail page only
+    // Vendor + parts
+    vendor?: { id: string; vendorCode: string; name: string }; // external contractor
+    partsCost: number;          // QAR: Σ (issued − returned) × cost at issue
+    totalCost: number;          // labor cost + parts cost
+    parts?: WorkOrderPartLine[]; // detail page only
+};
+
+// GET /work-orders/:id/parts-options → parts that can be issued now (ACTIVE, stock in ACTIVE stores)
+export type IssuablePart = {
+    id: string;
+    partCode: string;
+    name: string;
+    unit: PartUnit;
+    unitCost: number;
+    stock: { storeId: string; storeName: string; quantity: number }[];
 };
 
 // GET /work-orders/form-options
@@ -76,6 +123,7 @@ export type WorkOrderFormOptions = {
     categories: { id: string; name: string; color: CategoryColor }[];
     assets: { id: string; assetCode: string; name: string; buildingId: string; levelId?: string; unitId?: string; status: string }[];
     residents: { id: string; name: string; buildingId: string; unitId: string; unitNumber: string }[];
+    vendors: { id: string; vendorCode: string; name: string; serviceIds: string[] }[]; // ACTIVE vendors
 };
 
 // What the work-orders pages may do (from the user's permissions)

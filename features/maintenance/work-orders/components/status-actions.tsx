@@ -4,6 +4,7 @@
  * Purpose: Status buttons of the work-order detail header — Start, Hold, Resume, Complete,
  *          Close / Approve, Reopen, Cancel — shown by the current status and the user's permissions
  *          (edit; Close also needs approve). Start / Resume run at once; the others open StatusDialog.
+ *          Complete is disabled while checklist items are unticked. Cancel warns that issued parts go back to stock.
  */
 import { useState, useTransition } from "react";
 import { CheckCheck, CircleCheck, Loader2, Pause, Play, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
@@ -32,9 +33,11 @@ type StatusActionsProps = {
     status: WorkOrderStatus;
     settings: WorkOrderSettings;
     can: WorkOrderPermissions;
+    openTasks?: number; // unticked checklist items → "Complete" disabled
+    partsToReturn?: number; // part lines still issued (shown in the Cancel dialog)
 };
 
-export default function StatusActions({ workOrderId, woNumber, status, settings, can }: StatusActionsProps) {
+export default function StatusActions({ workOrderId, woNumber, status, settings, can, openTasks = 0, partsToReturn = 0 }: StatusActionsProps) {
     const [dialog, setDialog] = useState<StatusAction | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
@@ -58,11 +61,14 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
                     const Icon = ICON[a.key];
                     // The main move of each status is the blue button; cancel is red; others outlined
                     const main = a.key === "start" || a.key === "resume" || a.key === "complete" || a.key === "close";
+                    // Checklist not finished → can't complete (the API checks it too)
+                    const blocked = a.key === "complete" && openTasks > 0;
                     return (
                         <button
                             key={a.key}
                             type="button"
-                            disabled={pending}
+                            title={blocked ? `Tick all checklist items first (${openTasks} left)` : undefined}
+                            disabled={pending || blocked}
                             onClick={() => (a.dialog ? setDialog(a) : runNow(a))}
                             className={cn(
                                 "inline-flex h-10 items-center gap-2 rounded-control px-4 font-medium disabled:opacity-60",
@@ -88,7 +94,7 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
 
             {/* Notes / labor / signature first — mounts only while open */}
             <Modal open={!!dialog} onClose={() => setDialog(null)} className="max-w-xl" icon={dialog ? ICON[dialog.key] : Play} title={dialog?.label ?? ""} description={woNumber}>
-                {dialog && <StatusDialog workOrderId={workOrderId} action={dialog} settings={settings} onCancel={() => setDialog(null)} onDone={() => setDialog(null)} />}
+                {dialog && <StatusDialog workOrderId={workOrderId} action={dialog} settings={settings} partsToReturn={partsToReturn} onCancel={() => setDialog(null)} onDone={() => setDialog(null)} />}
             </Modal>
         </>
     );

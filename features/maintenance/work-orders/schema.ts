@@ -28,6 +28,7 @@ const baseSchema = z.object({
     requesterResidentId: z.string(),
     requesterName: z.string().trim().max(100, "Maximum 100 characters"),
     assigneeIds: z.array(z.string()).max(20, "At most 20 assignees"),
+    vendorId: z.string(), // external contractor (setting "vendor")
 });
 
 export type WorkOrderFormValues = z.infer<typeof baseSchema>;
@@ -39,6 +40,7 @@ const REQUIRED_CHECKS: { key: keyof WorkOrderSettings["fields"]; field: keyof Wo
     { key: "priority", field: "priority", message: "Priority is required" },
     { key: "asset", field: "assetId", message: "Asset is required" },
     { key: "dueDate", field: "dueDate", message: "Due date is required" },
+    { key: "vendor", field: "vendorId", message: "Vendor is required" },
 ];
 
 // The form schema for this company's settings

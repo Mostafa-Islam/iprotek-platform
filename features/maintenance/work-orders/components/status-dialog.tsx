@@ -5,7 +5,8 @@
  *          - Complete → completion notes (required) + labor hours / cost (only when the
  *            "Include labor costs" setting is on)
  *          - Close / Approve → typed signature name (required when "Require a signature to close" is on)
- *          - Hold / Reopen / Cancel → an optional reason (saved in the timeline)
+ *          - Hold / Reopen / Cancel → an optional reason (saved in the timeline); Cancel also says how many
+ *            issued parts go back to stock automatically
  *          The API checks the same rules and the flow; its message is shown in the footer.
  */
 import { useForm } from "react-hook-form";
@@ -24,9 +25,10 @@ type StatusDialogProps = {
     settings: WorkOrderSettings;
     onCancel: () => void;
     onDone: () => void;
+    partsToReturn?: number; // lines with parts still issued (Cancel returns them)
 };
 
-export default function StatusDialog({ workOrderId, action, settings, onCancel, onDone }: StatusDialogProps) {
+export default function StatusDialog({ workOrderId, action, settings, onCancel, onDone, partsToReturn = 0 }: StatusDialogProps) {
     const completing = action.to === "COMPLETED";
     const closing = action.to === "CLOSED";
     const withLabor = completing && settings.includeLaborCosts;
@@ -61,6 +63,13 @@ export default function StatusDialog({ workOrderId, action, settings, onCancel, 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
             <div className="space-y-5 p-6">
+                {/* Cancel: issued parts go back to their stores (the API does it in the same step) */}
+                {action.to === "CANCELLED" && partsToReturn > 0 && (
+                    <p className="rounded-control border border-warning-line bg-warning-soft px-3 py-2 text-small text-warning-ink">
+                        {partsToReturn} part line(s) still issued will be returned to stock automatically.
+                    </p>
+                )}
+
                 {/* Notes: required to complete, an optional reason otherwise */}
                 {!closing && (
                     <Field

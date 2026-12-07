@@ -23,6 +23,7 @@ export type WorkOrderPayload = {
     requesterResidentId: string | null;
     requesterName: string | null;
     assigneeIds: string[];
+    vendorId: string | null;
 };
 
 // Form values → API body
@@ -42,6 +43,7 @@ export function toWorkOrderPayload(v: WorkOrderFormValues, settings: WorkOrderSe
         requesterResidentId: requesterOn && v.requesterType === "resident" ? v.requesterResidentId || null : null,
         requesterName: requesterOn && v.requesterType === "name" ? v.requesterName || null : null,
         assigneeIds: v.assigneeIds,
+        vendorId: on("vendor") ? v.vendorId || null : null,
     };
 }
 
@@ -64,6 +66,7 @@ export function emptyWorkOrderValues(preset?: WorkOrderPreset): WorkOrderFormVal
         requesterResidentId: "",
         requesterName: "",
         assigneeIds: [],
+        vendorId: "",
     };
 }
 
@@ -83,5 +86,6 @@ export function toWorkOrderFormValues(w: WorkOrder): WorkOrderFormValues {
         requesterResidentId: w.requesterResidentId ?? "",
         requesterName: w.requesterName ?? "",
         assigneeIds: w.assignees.map((a) => a.id),
+        vendorId: w.vendor?.id ?? "",
     };
 }

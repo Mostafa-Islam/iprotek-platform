@@ -8,7 +8,10 @@ import "server-only";
 import { apiGet } from "@/lib/api";
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
-import type { WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPriority, WorkOrderStatus } from "./types";
+import type { IssuablePart, WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPartLine, WorkOrderPriority, WorkOrderStatus } from "./types";
+
+// Checklist item as the API sends it
+type ApiTask = { id: string; title: string; done: boolean; doneAt: string | null; doneByName: string | null };
 
 // GET /work-orders → one row (GET /work-orders/:id adds "activity")
 type ApiWorkOrder = {
@@ -49,6 +52,16 @@ type ApiWorkOrder = {
     updatedAt: string;
     activity?: WorkOrderActivity[];
     request: { id: string; requestNumber: string } | null;
+    ppmPlan: { id: string; planNumber: string; title: string } | null;
+    ppmPreviousOpen: boolean;
+    ppmAssets: { id: string; assetCode: string; name: string }[];
+    estimatedMinutes: number | null;
+    _count: { tasks: number };
+    tasks?: ApiTask[];
+    vendor: { id: string; vendorCode: string; name: string } | null;
+    partsCost: number;
+    totalCost: number;
+    parts?: WorkOrderPartLine[]; // detail only (numbers already)
 };
 
 // GET /work-orders/form-options
@@ -62,6 +75,7 @@ type ApiFormOptions = {
     categories: { id: string; name: string; color: string }[];
     assets: { id: string; assetCode: string; name: string; buildingId: string; levelId: string | null; unitId: string | null; status: string }[];
     residents: { id: string; name: string; buildingId: string; unitId: string; unitNumber: string }[];
+    vendors: { id: string; vendorCode: string; name: string; serviceIds: string[] }[];
 };
 
 // null → undefined helpers
@@ -109,6 +123,16 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
         updatedAt: w.updatedAt,
         activity: w.activity,
         request: w.request ?? undefined,
+        ppmPlan: w.ppmPlan ?? undefined,
+        ppmPreviousOpen: w.ppmPreviousOpen,
+        ppmAssets: w.ppmAssets,
+        estimatedMinutes: opt(w.estimatedMinutes),
+        taskCount: w._count.tasks,
+        tasks: w.tasks?.map((t) => ({ id: t.id, title: t.title, done: t.done, doneAt: opt(t.doneAt), doneByName: opt(t.doneByName) })),
+        vendor: w.vendor ?? undefined,
+        partsCost: w.partsCost,
+        totalCost: w.totalCost,
+        parts: w.parts,
     };
 }
 
@@ -149,5 +173,11 @@ export async function getWorkOrderFormOptions(): Promise<WorkOrderFormOptions | 
         categories: o.categories.map((c) => ({ ...c, color: c.color as CategoryColor })),
         assets: o.assets.map((a) => ({ ...a, levelId: opt(a.levelId), unitId: opt(a.unitId) })),
         residents: o.residents,
+        vendors: o.vendors,
     };
+}
+
+// Parts that can be issued to this work order now (work-orders.edit, inside the scope)
+export async function getWorkOrderPartsOptions(id: string): Promise<IssuablePart[]> {
+    return (await apiGet<IssuablePart[]>(`/work-orders/${id}/parts-options`)) ?? [];
 }

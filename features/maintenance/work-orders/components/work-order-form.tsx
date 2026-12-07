@@ -6,7 +6,8 @@
  *          Sections: Details (title, description, category, priority, due date),
  *          Location (core LocationPicker + asset picker filtered by building — picking an asset fills
  *          its level / unit), Requester (a resident of the building or a typed name),
- *          Assignees (active staff, filter by skill).
+ *          Assignees (active staff, filter by skill), Vendor (external contractor, by the "vendor" setting —
+ *          vendors offering the chosen category come first; may replace or join the staff).
  *          All lists come from GET /work-orders/form-options (already limited to the user's scope).
  *          Pass "fromRequest" to CONVERT a work request: the form starts with the request's data and
  *          saving calls the convert action (one transaction on the API; only once).
@@ -14,7 +15,7 @@
 import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ClipboardList, Loader2, MapPin, UserRound, Users } from "lucide-react";
+import { ClipboardList, Loader2, MapPin, Truck, UserRound, Users } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import FormSection from "@/components/ui/form/form-section";
 import LocationPicker, { type LocationValue } from "@/features/locations/components/location-picker";
@@ -88,6 +89,14 @@ export default function WorkOrderForm({ options, workOrder, preset, fromRequest,
             setValue("unitId", asset.unitId ?? "");
         }
     };
+
+    // Vendors: ACTIVE ones (+ the current one when editing, even if inactive now); those offering the category first
+    const categoryId = useWatch({ control, name: "categoryId" });
+    const currentVendor = workOrder?.vendor;
+    const offers = (v: { serviceIds: string[] }) => !!categoryId && v.serviceIds.includes(categoryId);
+    const vendorList = [...options.vendors, ...(currentVendor && !options.vendors.some((v) => v.id === currentVendor.id) ? [{ ...currentVendor, serviceIds: [] }] : [])]
+        .sort((a, b) => Number(offers(b)) - Number(offers(a)) || a.name.localeCompare(b.name))
+        .map((v) => ({ ...v, match: offers(v) }));
 
     // Assignees list: active staff, filtered by skill (already chosen people always stay visible)
     const assigneeIds = useWatch({ control, name: "assigneeIds" });
@@ -267,6 +276,28 @@ export default function WorkOrderForm({ options, workOrder, preset, fromRequest,
                     />
                     {errors.assigneeIds && <p className="text-caption text-danger-ink">{errors.assigneeIds.message}</p>}
                 </FormSection>
+
+                {/* ---------- Vendor (external contractor) ---------- */}
+                {shown("vendor") && (
+                    <FormSection icon={Truck} title="Vendor">
+                        <Field
+                            label="Vendor"
+                            htmlFor="vendorId"
+                            required={required("vendor")}
+                            error={errors.vendorId?.message}
+                            hint="An outside contractor doing the work — with or instead of your staff"
+                        >
+                            <select id="vendorId" {...register("vendorId")} aria-invalid={!!errors.vendorId} className={cn(inputClass, "h-10")}>
+                                <option value="">No vendor</option>
+                                {vendorList.map((v) => (
+                                    <option key={v.id} value={v.id}>
+                                        {v.name} ({v.vendorCode}){v.match ? " — offers this category" : ""}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                    </FormSection>
+                )}
             </div>
 
             {/* ---------- Footer ---------- */}

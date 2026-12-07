@@ -70,7 +70,9 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Requesters send requests; "Approve" = review (approve / reject / convert to a work order)
         { key: "work-requests", label: "Work Requests", actions: ["view", "create", "approve"] },
         { key: "ppm", label: "Preventive Maintenance", actions: ALL },
+        // Parts, stock (receive / adjust / transfer) and stores (Settings → Stores)
         { key: "spare-parts", label: "Spare Parts", actions: CRUD },
+        { key: "vendors", label: "Vendors", actions: CRUD }, // external contractors / suppliers
     ],
     visitors: [
         { key: "visitors", label: "Visitors", actions: ALL },

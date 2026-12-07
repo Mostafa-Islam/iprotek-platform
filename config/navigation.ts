@@ -5,7 +5,7 @@
  */
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
-    DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History,
+    DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -50,9 +50,10 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Assets", href: "/assets", icon: Boxes, module: "maintenance", permission: "assets.view" },
             { label: "Work Orders", href: "/work-orders", icon: Wrench, module: "maintenance", permission: "work-orders.view" },
             { label: "Work Requests", href: "/work-requests", icon: ClipboardList, module: "maintenance", permission: "work-requests.view" },
-            // Not built yet → greyed out "Soon" (not links). When a page is built: remove `soon`, add its permission
-            { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", soon: true }, // ppm.view
-            { label: "Spare Parts", href: "/spare-parts", icon: Package, module: "maintenance", soon: true }, // spare-parts.view
+            { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", permission: "ppm.view" },
+            // Stores are managed in System → Settings → Stores (and linked from the Spare Parts header)
+            { label: "Spare Parts", href: "/parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },
+            { label: "Vendors", href: "/vendors", icon: Truck, module: "maintenance", permission: "vendors.view" },
         ],
     },
 

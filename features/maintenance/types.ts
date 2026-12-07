@@ -1,7 +1,7 @@
 /**
  * File: features/maintenance/types.ts
  * Purpose: Types for the Asset & Maintenance module (module key "maintenance"):
- *          categories (4 types) and assets (work orders, PPM, spare parts come later).
+ *          categories (4 types) and assets (work orders, PPM, vendors and spare parts have their own sub-folders).
  *          Status / criticality values are the same as the API enums, so no mapping is needed.
  */
 
@@ -23,7 +23,7 @@ export type CategoryType = (typeof CATEGORY_TYPES)[number];
 // Section titles + explanation on the Categories settings page
 export const CATEGORY_TYPE_INFO: Record<CategoryType, { label: string; description: string }> = {
     ASSET: { label: "Assets", description: "Types of equipment in the Asset Register (HVAC, Elevator…)" },
-    PART: { label: "Parts", description: "Groups for spare parts and stock (Spare Parts module later)" },
+    PART: { label: "Parts", description: "Groups for spare parts and consumables (Spare Parts)" },
     WORK_ORDER: { label: "Work Orders", description: "Kinds of work (Repairs, Inspections…) used by work orders" },
     PM: { label: "Preventive Maintenance", description: "Kinds of planned work (Calibration, Routine Checkups…)" },
 };

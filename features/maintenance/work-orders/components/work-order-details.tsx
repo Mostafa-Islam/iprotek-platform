@@ -1,15 +1,17 @@
 /**
  * File: features/maintenance/work-orders/components/work-order-details.tsx
- * Purpose: Left side of the work-order page — Details, Location & Asset (links), Assignees,
- *          and Completion (notes, labor, signature, closed by) once the work is done.
+ * Purpose: Left side of the work-order page — Details (incl. the PPM plan it came from), Location & Asset
+ *          (links; a SINGLE-mode PPM work order lists all its assets), Assignees (+ the vendor), and Completion
+ *          (notes, labor, signature, closed by) once the work is done.
  */
 import FormattedDate from "@/components/ui/formatted-date";
 import Link from "next/link";
-import { CircleCheck, ClipboardList, MapPin, Users } from "lucide-react";
+import { CircleCheck, ClipboardList, MapPin, Truck, Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import SectionCard, { InfoGrid, InfoItem } from "@/components/ui/section-card";
 import { avatarColor, formatDate, formatMoney, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { formatMinutes } from "../../ppm/tones";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE } from "../tones";
 import type { WorkOrder } from "../types";
 
@@ -49,6 +51,17 @@ export default function WorkOrderDetails({ workOrder: w }: { workOrder: WorkOrde
                             )
                         }
                     />
+                    {w.ppmPlan && (
+                        <InfoItem
+                            label="PPM Plan"
+                            value={
+                                <Link href={`/ppm/${w.ppmPlan.id}`} className="text-primary-600 hover:underline">
+                                    <span className="font-mono">{w.ppmPlan.planNumber}</span> — {w.ppmPlan.title}
+                                </Link>
+                            }
+                        />
+                    )}
+                    {w.estimatedMinutes !== undefined && <InfoItem label="Estimated Time" value={formatMinutes(w.estimatedMinutes)} />}
                     <InfoItem label="Started" value={w.startedAt && <FormattedDate value={w.startedAt} time />} />
                     <InfoItem label="Completed" value={w.completedAt && <FormattedDate value={w.completedAt} time />} />
                 </InfoGrid>
@@ -79,20 +92,31 @@ export default function WorkOrderDetails({ workOrder: w }: { workOrder: WorkOrde
                         }
                     />
                     <InfoItem
-                        label="Asset"
+                        label={w.ppmAssets.length ? `Assets (${w.ppmAssets.length})` : "Asset"}
                         value={
+                            w.ppmAssets.length ? (
+                                <ul className="space-y-1">
+                                    {w.ppmAssets.map((a) => (
+                                        <li key={a.id}>
+                                            <Link href={`/assets/${a.id}`} className="text-primary-600 hover:underline">
+                                                <span className="font-mono">{a.assetCode}</span> — {a.name}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
                             w.assetId && (
                                 <Link href={`/assets/${w.assetId}`} className="text-primary-600 hover:underline">
                                     <span className="font-mono">{w.assetCode}</span> — {w.assetName}
                                 </Link>
-                            )
+                            ))
                         }
                     />
                 </InfoGrid>
             </SectionCard>
 
             {/* ---------- Assignees ---------- */}
-            <SectionCard icon={Users} title={`Assignees (${w.assignees.length})`}>
+            <SectionCard icon={Users} title={`Assignees (${w.assignees.length})`} description={w.vendor ? "Staff and vendor" : undefined}>
                 {w.assignees.length ? (
                     <ul className="grid gap-3 sm:grid-cols-2">
                         {w.assignees.map((a) => (
@@ -106,7 +130,15 @@ export default function WorkOrderDetails({ workOrder: w }: { workOrder: WorkOrde
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-ink-3">Nobody assigned yet.</p>
+                    <p className="text-ink-3">{w.vendor ? "No staff assigned — the vendor does the work." : "Nobody assigned yet."}</p>
+                )}
+                {/* External contractor */}
+                {w.vendor && (
+                    <p className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-ink">
+                        <Truck className="size-4 text-ink-3" />
+                        <span className="font-medium">{w.vendor.name}</span>
+                        <span className="font-mono text-caption text-ink-3">{w.vendor.vendorCode}</span>
+                    </p>
                 )}
             </SectionCard>
 

@@ -1,15 +1,15 @@
 "use client";
 /**
  * File: features/maintenance/work-orders/components/work-orders-table.tsx
- * Purpose: Work-order list — filter bar (status chips, priority, category, building, assignee,
- *          search, "My work orders") above the shared DataTable: priority, WO number, title + category,
+ * Purpose: Work-order list — filter bar (status chips, priority, category, building, assignee, vendor, source
+ *          (manual / PPM), search, "My work orders") above the shared DataTable: priority, WO number (+ "PPM"), title + category,
  *          assignee avatars, location, due date (red "Overdue"), status, view + ⋯ actions.
  *          The rows are already limited to the user's data scope by the API.
  *          compact = asset detail page: no filter bar.
  */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Eye, Search, Wrench } from "lucide-react";
+import { Eye, Search, Truck, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
@@ -30,20 +30,28 @@ type WorkOrdersTableProps = {
     options?: WorkOrderFormOptions; // given → ⋯ menu (edit needs the form lists)
     myStaffId?: string | null;      // given → "My work orders" toggle
     initialAssignee?: string;       // /work-orders?assignee=<staff id> (from the Staff page)
+    initialVendor?: string;         // /work-orders?vendor=<vendor id> (from the Vendors page)
     compact?: boolean;
 };
 
 // Filter values ("" = all); statuses = chips (empty = all)
-type Filters = { statuses: WorkOrderStatus[]; priority: string; categoryId: string; buildingId: string; assigneeId: string; search: string; mine: boolean };
+type Filters = { statuses: WorkOrderStatus[]; priority: string; categoryId: string; buildingId: string; assigneeId: string; vendorId: string; source: string; search: string; mine: boolean };
 
-export default function WorkOrdersTable({ data, can, options, myStaffId, initialAssignee = "", compact = false }: WorkOrdersTableProps) {
-    const noFilters: Filters = { statuses: [], priority: "", categoryId: "", buildingId: "", assigneeId: "", search: "", mine: false };
-    const [filters, setFilters] = useState<Filters>({ ...noFilters, assigneeId: initialAssignee });
+// Made by hand or by a PPM plan
+const SOURCE_OPTIONS = [
+    { value: "manual", label: "Manual" },
+    { value: "ppm", label: "PPM plans" },
+];
+
+export default function WorkOrdersTable({ data, can, options, myStaffId, initialAssignee = "", initialVendor = "", compact = false }: WorkOrdersTableProps) {
+    const noFilters: Filters = { statuses: [], priority: "", categoryId: "", buildingId: "", assigneeId: "", vendorId: "", source: "", search: "", mine: false };
+    const [filters, setFilters] = useState<Filters>({ ...noFilters, assigneeId: initialAssignee, vendorId: initialVendor });
 
     // Filter options from the rows themselves
     const categoryOptions = useMemo(() => unique(data.filter((w) => w.categoryId).map((w) => ({ value: w.categoryId!, label: w.categoryName! }))), [data]);
     const buildingOptions = useMemo(() => unique(data.map((w) => ({ value: w.buildingId, label: w.buildingName }))), [data]);
     const assigneeOptions = useMemo(() => unique(data.flatMap((w) => w.assignees.map((a) => ({ value: a.id, label: a.name })))), [data]);
+    const vendorOptions = useMemo(() => unique(data.filter((w) => w.vendor).map((w) => ({ value: w.vendor!.id, label: w.vendor!.name }))), [data]);
 
     // Rows after the filter bar
     const filtered = useMemo(() => {
@@ -55,6 +63,8 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                 (!filters.categoryId || w.categoryId === filters.categoryId) &&
                 (!filters.buildingId || w.buildingId === filters.buildingId) &&
                 (!filters.assigneeId || w.assignees.some((a) => a.id === filters.assigneeId)) &&
+                (!filters.vendorId || w.vendor?.id === filters.vendorId) &&
+                (!filters.source || (filters.source === "ppm") === !!w.ppmPlan) &&
                 (!filters.mine || (!!myStaffId && w.assignees.some((a) => a.id === myStaffId))) &&
                 (!text || w.title.toLowerCase().includes(text) || w.woNumber.toLowerCase().includes(text))
         );
@@ -76,9 +86,17 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                 col.accessor("woNumber", {
                     header: ({ column }) => <ColumnHeader column={column} title="Number" />,
                     cell: ({ row }) => (
-                        <Link href={`/work-orders/${row.original.id}`} className="font-mono font-semibold text-primary-600 hover:underline">
-                            {row.original.woNumber}
-                        </Link>
+                        <div>
+                            <Link href={`/work-orders/${row.original.id}`} className="font-mono font-semibold text-primary-600 hover:underline">
+                                {row.original.woNumber}
+                            </Link>
+                            {/* Made by a PPM plan */}
+                            {row.original.ppmPlan && (
+                                <p title={`From PPM plan ${row.original.ppmPlan.planNumber}`}>
+                                    <Badge tone="teal">PPM</Badge>
+                                </p>
+                            )}
+                        </div>
                     ),
                     meta: { className: "w-32" },
                 }),
@@ -94,21 +112,30 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                     ),
                 }),
 
-                // Up to 3 avatars + "+N"
-                col.accessor((w) => w.assignees.map((a) => a.name).join(", "), {
+                // Up to 3 avatars + "+N", and the vendor (external contractor) under them
+                col.accessor((w) => [...w.assignees.map((a) => a.name), w.vendor?.name].filter(Boolean).join(", "), {
                     id: "assignees",
                     header: () => <span>Assignees</span>,
                     cell: ({ row }) => {
                         const list = row.original.assignees;
-                        if (!list.length) return <span className="text-small text-ink-3">Unassigned</span>;
+                        const vendor = row.original.vendor && (
+                            <p className="mt-1 flex max-w-44 items-center gap-1 truncate text-caption text-ink-2" title={`Vendor: ${row.original.vendor.name}`}>
+                                <Truck className="size-3.5 shrink-0 text-ink-3" />
+                                {row.original.vendor.name}
+                            </p>
+                        );
+                        if (!list.length) return vendor ?? <span className="text-small text-ink-3">Unassigned</span>;
                         return (
-                            <div className="flex -space-x-2 rtl:space-x-reverse" title={list.map((a) => a.name).join(", ")}>
-                                {list.slice(0, 3).map((a) => (
-                                    <span key={a.id} className={cn("grid size-7 place-items-center rounded-full border-2 border-surface text-[10px] font-semibold text-white", avatarColor(a.name))}>
-                                        {initials(a.name)}
-                                    </span>
-                                ))}
-                                {list.length > 3 && <span className="grid size-7 place-items-center rounded-full border-2 border-surface bg-bg text-[10px] font-semibold text-ink-2">+{list.length - 3}</span>}
+                            <div>
+                                <div className="flex -space-x-2 rtl:space-x-reverse" title={list.map((a) => a.name).join(", ")}>
+                                    {list.slice(0, 3).map((a) => (
+                                        <span key={a.id} className={cn("grid size-7 place-items-center rounded-full border-2 border-surface text-[10px] font-semibold text-white", avatarColor(a.name))}>
+                                            {initials(a.name)}
+                                        </span>
+                                    ))}
+                                    {list.length > 3 && <span className="grid size-7 place-items-center rounded-full border-2 border-surface bg-bg text-[10px] font-semibold text-ink-2">+{list.length - 3}</span>}
+                                </div>
+                                {vendor}
                             </div>
                         );
                     },
@@ -125,6 +152,7 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                             <p className="text-caption text-ink-3">
                                 {[row.original.levelName, row.original.unitNumber].filter(Boolean).join(" • ") || "Whole building"}
                                 {row.original.assetCode && <span className="font-mono"> • {row.original.assetCode}</span>}
+                                {row.original.ppmAssets.length > 0 && <span> • {row.original.ppmAssets.length} assets</span>}
                             </p>
                         </div>
                     ),
@@ -200,7 +228,7 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
 
     const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters((f) => ({ ...f, [key]: value }));
     const toggleStatus = (s: WorkOrderStatus) => set("statuses", filters.statuses.includes(s) ? filters.statuses.filter((x) => x !== s) : [...filters.statuses, s]);
-    const active = filters.statuses.length > 0 || !!(filters.priority || filters.categoryId || filters.buildingId || filters.assigneeId || filters.search || filters.mine);
+    const active = filters.statuses.length > 0 || !!(filters.priority || filters.categoryId || filters.buildingId || filters.assigneeId || filters.vendorId || filters.source || filters.search || filters.mine);
 
     return (
         <>
@@ -241,6 +269,8 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                 <FilterSelect label="Categories" value={filters.categoryId} options={categoryOptions} onChange={(v) => set("categoryId", v)} />
                 <FilterSelect label="Buildings" value={filters.buildingId} options={buildingOptions} onChange={(v) => set("buildingId", v)} />
                 <FilterSelect label="Assignees" value={filters.assigneeId} options={assigneeOptions} onChange={(v) => set("assigneeId", v)} />
+                {vendorOptions.length > 0 && <FilterSelect label="Vendors" value={filters.vendorId} options={vendorOptions} onChange={(v) => set("vendorId", v)} />}
+                <FilterSelect label="Sources" value={filters.source} options={SOURCE_OPTIONS} onChange={(v) => set("source", v)} />
                 {/* Only for logins that belong to a staff member */}
                 {myStaffId && (
                     <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-3 text-small font-medium text-ink-2">

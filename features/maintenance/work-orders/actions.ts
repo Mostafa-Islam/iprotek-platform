@@ -1,7 +1,8 @@
 "use server";
 /**
  * File: features/maintenance/work-orders/actions.ts
- * Purpose: Server Actions for work orders — create, edit, status change, comment, delete.
+ * Purpose: Server Actions for work orders — create, edit, status change, checklist tick, comment, delete,
+ *          and parts used (issue / return — they change stock, so the parts pages are reloaded too).
  *          A status change can flip an asset to / from Under Maintenance, so the asset and
  *          location pages are reloaded too.
  */
@@ -15,6 +16,7 @@ function refresh() {
     revalidatePath("/work-orders", "layout");
     revalidatePath("/assets", "layout");
     revalidatePath("/locations", "layout");
+    revalidatePath("/parts", "layout"); // cancel returns parts to stock
 }
 
 // New work order (the API gives the next WO-000000 number)
@@ -47,10 +49,31 @@ export async function changeWorkOrderStatus(id: string, payload: StatusChangePay
     return result;
 }
 
+// Ticks / unticks a checklist item (finished work orders → 409)
+export async function setWorkOrderTask(id: string, taskId: string, done: boolean): Promise<ApiResult<unknown>> {
+    const result = await apiSend("PATCH", `/work-orders/${id}/tasks/${taskId}`, { done });
+    if (result.ok) revalidatePath(`/work-orders/${id}`);
+    return result;
+}
+
 // Comment in the timeline
 export async function addWorkOrderComment(id: string, message: string): Promise<ApiResult<unknown>> {
     const result = await apiSend("POST", `/work-orders/${id}/comments`, { message });
     if (result.ok) revalidatePath(`/work-orders/${id}`);
+    return result;
+}
+
+// Issues a part from a store (409 "Only 3 pcs left in Main Store"; finished work order → 409)
+export async function issueWorkOrderPart(id: string, payload: { partId: string; storeId: string; quantity: number }): Promise<ApiResult<unknown>> {
+    const result = await apiSend("POST", `/work-orders/${id}/parts`, payload);
+    if (result.ok) refresh();
+    return result;
+}
+
+// Returns all or some of a line to the store it came from
+export async function returnWorkOrderPart(id: string, lineId: string, quantity: number): Promise<ApiResult<unknown>> {
+    const result = await apiSend("POST", `/work-orders/${id}/parts/${lineId}/return`, { quantity });
+    if (result.ok) refresh();
     return result;
 }
 

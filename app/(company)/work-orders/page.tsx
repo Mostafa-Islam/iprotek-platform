@@ -1,6 +1,6 @@
 /**
  * File: app/(company)/work-orders/page.tsx
- * URL: /work-orders  (optional ?assignee=<staff id> from the Staff page "Work orders" link)
+ * URL: /work-orders  (optional ?assignee=<staff id> from the Staff page, ?vendor=<vendor id> from the Vendors page)
  * Purpose: Work Orders (Maintenance module) — header with "Add Work Order", 4 stat cards and the
  *          work-order table (status chips, filters, "My work orders"). The API returns only the
  *          work orders inside the user's data scope (technician = assigned to them).
@@ -23,7 +23,7 @@ export default function WorkOrdersPage({ searchParams }: PageProps<"/work-orders
 }
 
 async function WorkOrdersContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-    const { assignee } = await searchParams;
+    const { assignee, vendor } = await searchParams;
     const user = await getCurrentUser();
     const can = {
         create: userCan(user, "work-orders.create"),
@@ -51,6 +51,7 @@ async function WorkOrdersContent({ searchParams }: { searchParams: Promise<Recor
                 options={options}
                 myStaffId={user?.staffId}
                 initialAssignee={typeof assignee === "string" ? assignee : ""}
+                initialVendor={typeof vendor === "string" ? vendor : ""}
             />
         </>
     );

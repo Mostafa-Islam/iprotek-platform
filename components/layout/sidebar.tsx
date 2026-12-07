@@ -1,10 +1,11 @@
 "use client";
 // Left sidebar: logo, grouped menu with sub-menus, active state, full/mini (collapsed) modes.
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavSection } from "@/types/common";
 
@@ -39,12 +40,13 @@ export default function Sidebar({ sections, collapsed, footer }: SidebarProps) {
                 collapsed ? "w-sidebar-mini" : "w-sidebar"
             )}
         >
-            {/* Logo — text hidden in mini mode */}
-            <div className={cn("flex h-topbar shrink-0 items-center gap-2.5 border-b border-border", collapsed ? "justify-center" : "px-5")}>
-                <div className="grid size-9 place-items-center rounded-control bg-primary-600 text-white">
-                    <ShieldCheck className="size-5" />
-                </div>
-                {!collapsed && <span className="text-h3 font-bold">iProtek</span>}
+            {/* Company logo (Intelligent Project) — full logo in full mode, icon mark only in mini mode */}
+            <div className={cn("flex h-topbar shrink-0 items-center border-b border-border", collapsed ? "justify-center" : "px-5")}>
+                {collapsed ? (
+                    <Image src="/images/logo-mark.png" alt="Intelligent Project" width={36} height={36} priority />
+                ) : (
+                    <Image src="/images/logo.png" alt="Intelligent Project" width={130} height={50} priority className="h-auto w-[130px]" />
+                )}
             </div>
 
             {/* Menu — scrolls if it's taller than the screen */}

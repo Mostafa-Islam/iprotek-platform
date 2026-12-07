@@ -3,13 +3,16 @@
  * URL: /assets/<asset id>
  * Purpose: Asset detail page — header (code, category, status, criticality, Edit), 4 stat cards
  *          and tabs: Overview, Work Orders (open ones + "Add Work Order" preset to this asset),
+ *          PPM (plans covering the asset + next due date, "Add PPM Plan" preset to this asset),
+ *          Parts (compatible parts + parts used on its work orders, "Add Part" preset to this asset),
  *          Maintenance History (completed / closed work orders), Documents.
- *          Work orders load only with "work-orders.view" (the API scopes them).
+ *          Work orders load only with "work-orders.view", PPM plans only with "ppm.view", parts only with
+ *          "spare-parts.view" (the API scopes the work orders).
  */
 import FormattedDate from "@/components/ui/formatted-date";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CalendarClock, FileText, History, MapPin, ShieldCheck, Wallet, Wrench } from "lucide-react";
+import { CalendarClock, CalendarRange, FileText, History, MapPin, Package, ShieldCheck, Wallet, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -22,6 +25,13 @@ import AssetOverview from "@/features/maintenance/components/asset-overview";
 import EditAssetButton from "@/features/maintenance/components/edit-asset-button";
 import { categoriesFromAssets, getAsset, getCategories } from "@/features/maintenance/data";
 import { ASSET_STATUS_LABEL, ASSET_STATUS_TONE, CRITICALITY_LABEL, CRITICALITY_TONE, warrantyState } from "@/features/maintenance/tones";
+import AddPartButton from "@/features/maintenance/parts/components/add-part-button";
+import PartUsageTable from "@/features/maintenance/parts/components/part-usage-table";
+import PartsTable from "@/features/maintenance/parts/components/parts-table";
+import { getPartFormOptions, getParts, getPartUsage } from "@/features/maintenance/parts/data";
+import AddPpmButton from "@/features/maintenance/ppm/components/add-ppm-button";
+import PpmTable from "@/features/maintenance/ppm/components/ppm-table";
+import { getPpmFormOptions, getPpmPlans } from "@/features/maintenance/ppm/data";
 import AddWorkOrderButton from "@/features/maintenance/work-orders/components/add-work-order-button";
 import WorkOrdersTable from "@/features/maintenance/work-orders/components/work-orders-table";
 import { getWorkOrderFormOptions, getWorkOrders } from "@/features/maintenance/work-orders/data";
@@ -55,13 +65,22 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
         delete: userCan(user, "work-orders.delete"),
         approve: userCan(user, "work-orders.approve"),
     };
-    const [buildings, levels, units, categories, workOrders, woOptions] = await Promise.all([
+    const canSeePpm = userCan(user, "ppm.view");
+    const ppmCan = { create: userCan(user, "ppm.create"), edit: userCan(user, "ppm.edit"), delete: userCan(user, "ppm.delete") };
+    const canSeeParts = userCan(user, "spare-parts.view");
+    const partCan = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
+    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions] = await Promise.all([
         canEdit ? getBuildings() : [],
         canEdit ? getLevels() : [],
         canEdit ? getUnits() : [],
         canEdit && userCan(user, "categories.view") ? getCategories("ASSET") : undefined,
         canSeeWorkOrders ? getWorkOrders({ assetId: asset.id }) : [],
         canSeeWorkOrders && (woCan.create || woCan.edit) ? getWorkOrderFormOptions() : undefined,
+        canSeePpm ? getPpmPlans({ assetId: asset.id }) : undefined,
+        canSeePpm && (ppmCan.create || ppmCan.edit) ? getPpmFormOptions() : undefined,
+        canSeeParts ? getParts({ assetId: asset.id }) : undefined,
+        canSeeParts ? getPartUsage(asset.id) : [],
+        canSeeParts && (partCan.create || partCan.edit || partCan.delete) ? getPartFormOptions() : undefined,
     ]);
     // Not finished vs done (history)
     const openOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status));
@@ -143,13 +162,55 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                         ),
                     },
                     {
+                        id: "ppm",
+                        label: "PPM",
+                        count: ppm?.plans.length,
+                        content: ppm ? (
+                            <div className="space-y-4">
+                                {/* Add, preset to this asset (its building) */}
+                                {ppmCan.create && ppmOptions && asset.status !== "DISPOSED" && (
+                                    <div className="flex justify-end">
+                                        <AddPpmButton options={ppmOptions} today={ppm.today} preset={{ buildingId: asset.buildingId, assetId: asset.id }} />
+                                    </div>
+                                )}
+                                <PpmTable data={ppm.plans} today={ppm.today} can={ppmCan} options={ppmOptions} compact />
+                            </div>
+                        ) : (
+                            <EmptyState icon={CalendarRange} title="No access" description="Your role can't see PPM plans." />
+                        ),
+                    },
+                    {
+                        id: "parts",
+                        label: "Parts",
+                        count: parts?.parts.length,
+                        content: parts ? (
+                            <div className="space-y-6">
+                                {/* Compatible parts (+ Add, preset to this asset) */}
+                                <section className="space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h3 className="font-semibold text-ink">Compatible parts</h3>
+                                        {partCan.create && partOptions && <AddPartButton options={partOptions} presetAssetId={asset.id} />}
+                                    </div>
+                                    <PartsTable data={parts.parts} options={partOptions} can={partCan} compact />
+                                </section>
+                                {/* Parts issued on its work orders (inside the user's work-order scope) */}
+                                <section className="space-y-3">
+                                    <h3 className="font-semibold text-ink">Parts used on its work orders</h3>
+                                    <PartUsageTable lines={partUsage} showPart />
+                                </section>
+                            </div>
+                        ) : (
+                            <EmptyState icon={Package} title="No access" description="Your role can't see spare parts." />
+                        ),
+                    },
+                    {
                         id: "history",
                         label: "Maintenance History",
                         count: canSeeWorkOrders ? doneOrders.length : undefined,
                         content: doneOrders.length ? (
                             <WorkOrdersTable data={doneOrders} can={{ ...woCan, edit: false, delete: false }} compact />
                         ) : (
-                            <EmptyState icon={History} title="No maintenance history" description="Completed and closed work orders (and PPM visits later) are listed here." />
+                            <EmptyState icon={History} title="No maintenance history" description="Completed and closed work orders (PPM visits included) are listed here." />
                         ),
                     },
                     {
