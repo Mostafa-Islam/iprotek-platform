@@ -1,7 +1,7 @@
 /**
  * File: app/(company)/parts/page.tsx
  * URL: /parts
- * Purpose: Spare Parts (Maintenance module) — header with "Stores" (→ Settings → Stores) and "Add Part"
+ * Purpose: Spare Parts (Maintenance module) — header with "Stores" (→ Settings → Stores), "Import" and "Add Part"
  *          (spare-parts.create), 4 stat cards (Total parts, Low stock, Out of stock, Stock value) and the
  *          parts table with filters (category, store, stock level, search). Parts belong to the whole company
  *          (no data scope).
@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Package, Warehouse } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import AddPartButton from "@/features/maintenance/parts/components/add-part-button";
 import PartStats from "@/features/maintenance/parts/components/part-stats";
@@ -47,6 +48,7 @@ async function PartsContent() {
                             <Warehouse className="size-4" />
                             Stores
                         </Link>
+                        {can.create && <ImportLink entity="parts" />}
                         {can.create && <AddPartButton options={options} />}
                     </div>
                 }

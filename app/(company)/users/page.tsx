@@ -1,11 +1,12 @@
 /**
  * File: app/(company)/users/page.tsx
  * URL: /users
- * Purpose: Users (residents) page — header with "Add User" + residents table
+ * Purpose: Users (residents) page — header with "Import" (Excel wizard) and "Add User" + residents table
  *          (Members / Non-members tabs, building → level → unit filters).
  */
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import Can from "@/features/auth/components/can";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import { getRoles } from "@/features/roles/data";
@@ -37,8 +38,9 @@ async function UsersContent() {
                 title="Users"
                 description="Owners, tenants and members living in your units"
                 actions={
-                    // Hidden without "residents.create" (the API checks it too)
+                    // Hidden without "residents.create" (the API checks it too); Import = Excel wizard
                     <Can permission="residents.create">
+                        <ImportLink entity="residents" />
                         <AddResidentButton buildings={buildings} levels={levels} units={units} />
                     </Can>
                 }

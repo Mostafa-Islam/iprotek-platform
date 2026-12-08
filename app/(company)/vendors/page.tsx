@@ -2,13 +2,14 @@
  * File: app/(company)/vendors/page.tsx
  * URL: /vendors
  * Purpose: Vendors (Maintenance module) — external contractors and parts suppliers.
- *          Header with "Add Vendor" (vendors.create) + table with filters (service, status, search)
+ *          Header with "Import" (Excel wizard) + "Add Vendor" (vendors.create) + table with filters (service, status, search)
  *          and ⋯ Edit / Work orders / Activate / Deactivate / Delete.
  */
 import { Suspense } from "react";
 import { Truck } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import AddVendorButton from "@/features/maintenance/vendors/components/add-vendor-button";
 import VendorsTable from "@/features/maintenance/vendors/components/vendors-table";
@@ -38,7 +39,14 @@ async function VendorsContent() {
             <PageHeader
                 title="Vendors"
                 description="External contractors who take work orders, and suppliers you receive parts from"
-                actions={can.create && <AddVendorButton services={services} />}
+                actions={
+                    can.create && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <ImportLink entity="vendors" />
+                            <AddVendorButton services={services} />
+                        </div>
+                    )
+                }
             />
             <VendorsTable data={vendors} services={services} can={can} showWorkOrders={userCan(user, "work-orders.view")} />
         </>

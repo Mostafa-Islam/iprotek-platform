@@ -1,12 +1,13 @@
 /**
  * File: app/(company)/staff/page.tsx
  * URL: /staff
- * Purpose: Staff page (core, People) — header with "Add Staff" + staff table
+ * Purpose: Staff page (core, People) — header with "Import" (Excel wizard) and "Add Staff" + staff table
  *          (filters: building, skill, status). Portal access items need "admins.create";
  *          the "Work orders" link needs the Maintenance module + "work-orders.view".
  */
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import Can from "@/features/auth/components/can";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import { getBuildings } from "@/features/locations/data";
@@ -41,8 +42,9 @@ async function StaffContent() {
                 title="Staff"
                 description="Technicians, security, cleaners and other employees who do the work"
                 actions={
-                    // Hidden without "staff.create" (the API checks it too)
+                    // Hidden without "staff.create" (the API checks it too); Import = Excel wizard
                     <Can permission="staff.create">
+                        <ImportLink entity="staff" />
                         <AddStaffButton buildings={buildings} />
                     </Can>
                 }

@@ -23,8 +23,8 @@ export default function AddAdminButton({ roles, buildings }: AddAdminButtonProps
 
     return (
         <>
-            {/* Bulk import from the Excel template (Step E) */}
-            <button type="button" disabled title="Coming soon" className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-4 font-medium text-ink-3">
+            {/* Admin import comes later: new admins need their activation links sent by email (other data: Settings → Import) */}
+            <button type="button" disabled title="Coming soon — needs email sending for activation links" className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-4 font-medium text-ink-3">
                 <Upload className="size-4" />
                 Bulk Import
             </button>

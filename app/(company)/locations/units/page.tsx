@@ -1,11 +1,12 @@
 /**
  * File: app/(company)/locations/units/page.tsx
  * URL: /locations/units
- * Purpose: Units list page — header with actions + units table (Units / Other Areas tabs).
+ * Purpose: Units list page — header with actions (Import → Excel wizard, Add Unit) + units table (Units / Other Areas tabs).
  */
 import { Suspense } from "react";
 import { LayoutGrid } from "lucide-react";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import Can from "@/features/auth/components/can";
 import AddUnitButton from "@/features/locations/components/add-unit-button";
 import UnitsTable from "@/features/locations/components/units-table";
@@ -43,8 +44,9 @@ async function UnitsContent() {
                             Unit Layout
                         </button>
 
-                        {/* Add unit — opens the bulk Add Unit modal (hidden without "units.create") */}
+                        {/* Add unit — opens the bulk Add Unit modal; Import = Excel (hidden without "units.create") */}
                         <Can permission="units.create">
+                            <ImportLink entity="units" />
                             <AddUnitButton buildings={buildings} levels={levels} units={units} />
                         </Can>
                     </>

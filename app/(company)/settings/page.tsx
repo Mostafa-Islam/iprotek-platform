@@ -2,14 +2,16 @@
  * File: app/(company)/settings/page.tsx
  * URL: /settings
  * Purpose: Settings overview (core) — one card per settings page the user may open:
- *          General, Categories, Work Orders and Stores (Maintenance module), plus Roles & Permissions (under People).
- *          Stores use the spare-parts permissions (spare-parts.view), not settings.*.
+ *          General, Categories, Work Orders and Stores (Maintenance module), Import, plus Roles & Permissions (under People).
+ *          Stores use the spare-parts permissions (spare-parts.view), not settings.*. Import shows with ANY create
+ *          permission of an importable entity (units, residents, staff + assets, vendors, parts with the module).
  */
 import { Suspense } from "react";
-import { Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
+import { FileSpreadsheet, Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
+import { IMPORT_ENTITY_INFO } from "@/features/import/entities";
 import SettingsCard from "@/features/settings/components/settings-card";
 import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
@@ -31,6 +33,8 @@ export default function SettingsPage() {
 async function SettingsCards() {
     const user = await getCurrentUser();
     const maintenance = hasModule(mockSession, "maintenance");
+    // Import: at least one entity the user can create (and whose module the company has)
+    const canImport = Object.values(IMPORT_ENTITY_INFO).some((e) => hasModule(mockSession, e.module) && userCan(user, e.permission));
 
     const cards = [
         { href: "/settings/general", icon: Settings2, title: "General", description: "Display name, time zone, currency, date format and week start", show: userCan(user, "settings.view") },
@@ -54,6 +58,13 @@ async function SettingsCards() {
             title: "Stores",
             description: "Store rooms, workshops and vans where spare parts are kept",
             show: maintenance && userCan(user, "spare-parts.view"),
+        },
+        {
+            href: "/settings/import",
+            icon: FileSpreadsheet,
+            title: "Import",
+            description: "Load units, residents, staff, assets, vendors and spare parts from Excel templates",
+            show: canImport,
         },
         { href: "/roles", icon: ShieldCheck, title: "Roles & Permissions", description: "Who can see and do what (managed under People)", show: userCan(user, "roles.view") },
     ].filter((c) => c.show);

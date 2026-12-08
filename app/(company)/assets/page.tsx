@@ -1,13 +1,14 @@
 /**
  * File: app/(company)/assets/page.tsx
  * URL: /assets
- * Purpose: Asset Register (Maintenance module) — header with "Categories" + "Add Asset",
+ * Purpose: Asset Register (Maintenance module) — header with "Categories", "Import" (Excel wizard) + "Add Asset",
  *          4 stat cards, and the assets table (filters: building, category, status, criticality).
  */
 import { Suspense } from "react";
 import Link from "next/link";
 import { Tags } from "lucide-react";
 import PageHeader from "@/components/ui/page-header";
+import ImportLink from "@/features/import/components/import-link";
 import Can from "@/features/auth/components/can";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import { getBuildings, getLevels, getUnits } from "@/features/locations/data";
@@ -59,8 +60,9 @@ async function AssetsContent() {
                                 Categories
                             </Link>
                         </Can>
-                        {/* Hidden without "assets.create" (the API checks it too) */}
+                        {/* Hidden without "assets.create" (the API checks it too); Import = Excel wizard */}
                         <Can permission="assets.create">
+                            <ImportLink entity="assets" />
                             <AddAssetButton {...lists} />
                         </Can>
                     </>

@@ -18,6 +18,8 @@ type DataTableProps<TData extends RowData> = {
     getRowId: (row: TData) => string;   // stable ID for selection, e.g. (b) => b.id
     emptyState?: React.ReactNode;       // shown when there are no rows
     showTips?: boolean;
+    rowClassName?: (row: TData) => string | undefined; // e.g. red rows with errors (import review)
+    pageSize?: number;                  // rows per page (default 10)
 };
 
 export default function DataTable<TData extends RowData>({
@@ -26,6 +28,8 @@ export default function DataTable<TData extends RowData>({
     getRowId,
     emptyState,
     showTips = true,
+    rowClassName,
+    pageSize = 10,
 }: DataTableProps<TData>) {
     // Tips bar can be closed by the user
     const [tipsOpen, setTipsOpen] = useState(showTips);
@@ -36,7 +40,7 @@ export default function DataTable<TData extends RowData>({
         columns,
         data,
         getRowId,
-        initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
+        initialState: { pagination: { pageIndex: 0, pageSize } },
     });
 
     const rows = table.getRowModel().rows;
@@ -125,7 +129,8 @@ export default function DataTable<TData extends RowData>({
                                 key={row.id}
                                 className={cn(
                                     "border-b border-border last:border-0 hover:bg-primary-50/40",
-                                    row.getIsSelected() && "bg-primary-50/60"
+                                    row.getIsSelected() && "bg-primary-50/60",
+                                    rowClassName?.(row.original)
                                 )}
                             >
                                 {row.getAllCells().map((cell) => (

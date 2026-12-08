@@ -3,6 +3,7 @@
  * File: components/ui/form/file-drop.tsx
  * Purpose: Drag & drop (or click) upload area. Keeps the chosen files in a list
  * with their size and a remove button. Files are uploaded when the back end exists.
+ * multiple = false → one file only (a new one replaces it), e.g. the bulk-import .xlsx.
  */
 import { useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -16,19 +17,21 @@ type FileDropProps = {
     accept: string;          // e.g. "image/*" or ".pdf,.jpg,.png"
     value: File[];
     onChange: (files: File[]) => void;
+    multiple?: boolean;      // default true
 };
 
 // 1536000 → "1.5 MB"
 const formatSize = (bytes: number) =>
     bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 
-export default function FileDrop({ icon: Icon, title, hint, accept, value, onChange }: FileDropProps) {
+export default function FileDrop({ icon: Icon, title, hint, accept, value, onChange, multiple = true }: FileDropProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [dragging, setDragging] = useState(false); // highlight while a file is dragged over
 
-    // Add new files to the existing list
+    // Add new files to the existing list (one file only: the new one replaces it)
     const addFiles = (list: FileList | null) => {
-        if (list) onChange([...value, ...Array.from(list)]);
+        if (!list?.length) return;
+        onChange(multiple ? [...value, ...Array.from(list)] : [list[list.length - 1]]);
     };
 
     return (
@@ -58,14 +61,14 @@ export default function FileDrop({ icon: Icon, title, hint, accept, value, onCha
                     <Icon className="size-5" />
                 </span>
                 <p className="font-medium text-ink">{title}</p>
-                <p className="mt-1 text-small text-ink-2">Click or drag & drop multiple files</p>
+                <p className="mt-1 text-small text-ink-2">{multiple ? "Click or drag & drop multiple files" : "Click or drag & drop a file"}</p>
                 <p className="mt-0.5 text-caption text-ink-3">{hint}</p>
 
                 {/* Hidden real file input */}
                 <input
                     ref={inputRef}
                     type="file"
-                    multiple
+                    multiple={multiple}
                     accept={accept}
                     className="hidden"
                     onChange={(e) => {
