@@ -7,6 +7,7 @@
 import type { z } from "zod";
 
 // Qatar ID types (TimeTec uses MYKAD etc. for Malaysia)
+// ⚠ COPY in the API src/common/qatar.ts (it refuses other types) — change both
 export const ID_TYPES = ["QID", "Passport", "Employee ID", "Work Permit", "Driving License", "Other"] as const;
 export type IdType = (typeof ID_TYPES)[number];
 
