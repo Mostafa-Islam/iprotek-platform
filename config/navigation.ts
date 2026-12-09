@@ -75,7 +75,7 @@ export const COMPANY_NAV: NavSection[] = [
         items: [
             // Not built yet → greyed out "Soon" (not links). When a page is built: remove `soon`, add its permission
             { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", soon: true }, // reports.view
-            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", soon: true }, // audit-log.view
+            { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27
             {
                 // Core settings; module pages show only when the company has that module
                 label: "Settings", href: "/settings", icon: Settings, module: "settings",

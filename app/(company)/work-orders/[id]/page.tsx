@@ -6,12 +6,18 @@
  *          the left, and the Activity timeline with a comment box on the right.
  *          Parts Used card (issue / return while open, labor + parts = total cost); the issuable parts load only
  *          when the user may edit this work order.
+ *          Change history (audit log: edits with before → after, assignees, status, stock moves of its parts are on
+ *          the part) below the parts — only with "audit-log.view" (the API's 403 would break the page otherwise).
  *          Outside the user's data scope the API answers 404 → "not found" page.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { ScrollText } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
+import SectionCard from "@/components/ui/section-card";
+import AuditLogTable from "@/features/audit-log/components/audit-log-table";
+import { getEntityHistory } from "@/features/audit-log/data";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import ActivityTimeline from "@/features/maintenance/work-orders/components/activity-timeline";
 import EditWorkOrderButton from "@/features/maintenance/work-orders/components/edit-work-order-button";
@@ -52,6 +58,8 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
     const partsEditable = can.edit && OPEN_STATUSES.includes(workOrder.status);
     const partsOptions = partsEditable ? await getWorkOrderPartsOptions(workOrder.id) : [];
     const lines = workOrder.parts ?? [];
+    // Audit rows of this work order (only with audit-log.view)
+    const auditRows = userCan(user, "audit-log.view") ? await getEntityHistory("work-order", workOrder.id) : undefined;
 
     return (
         <>
@@ -94,6 +102,11 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                         partsCost={workOrder.partsCost}
                         totalCost={workOrder.totalCost}
                     />
+                    {auditRows && (
+                        <SectionCard icon={ScrollText} title="Change history" description="Audit log: who changed this work order, with before → after">
+                            <AuditLogTable data={auditRows} compact />
+                        </SectionCard>
+                    )}
                 </div>
                 <ActivityTimeline workOrderId={workOrder.id} activity={workOrder.activity ?? []} />
             </div>

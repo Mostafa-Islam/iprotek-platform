@@ -4,6 +4,9 @@
  * Purpose: The one table used by every list page.
  * Gives: sortable headers, filter row under the headers, checkbox selection,
  * tips bar, empty state and pagination. Each page only passes its columns + data.
+ * paginate={false} = the server pages the rows (e.g. the audit log): EVERY row received is shown (the rows are read
+ * before the pagination step, no page size / page index is kept in the browser) and there is no footer here —
+ * the page uses ServerPagination instead.
  */
 import { useState } from "react";
 import { Lightbulb, X } from "lucide-react";
@@ -20,6 +23,7 @@ type DataTableProps<TData extends RowData> = {
     showTips?: boolean;
     rowClassName?: (row: TData) => string | undefined; // e.g. red rows with errors (import review)
     pageSize?: number;                  // rows per page (default 10)
+    paginate?: boolean;                 // false = rows are already one server page (no footer, no client paging)
 };
 
 export default function DataTable<TData extends RowData>({
@@ -30,6 +34,7 @@ export default function DataTable<TData extends RowData>({
     showTips = true,
     rowClassName,
     pageSize = 10,
+    paginate = true,
 }: DataTableProps<TData>) {
     // Tips bar can be closed by the user
     const [tipsOpen, setTipsOpen] = useState(showTips);
@@ -40,10 +45,13 @@ export default function DataTable<TData extends RowData>({
         columns,
         data,
         getRowId,
-        initialState: { pagination: { pageIndex: 0, pageSize } },
+        // Browser paging only for client-paged tables (server-paged ones don't use the pagination state at all)
+        ...(paginate ? { initialState: { pagination: { pageIndex: 0, pageSize } } } : {}),
     });
 
-    const rows = table.getRowModel().rows;
+    // Client-paged: the current page. Server-paged: all rows (sorted / filtered, but never sliced into pages).
+    // initialState is read only when the table mounts, so a page size must never depend on the data.
+    const rows = paginate ? table.getRowModel().rows : table.getPrePaginatedRowModel().rows;
     // Show the filter row only if at least one column has a filter
     const hasFilters = table.getAllLeafColumns().some((c) => c.columnDef.meta?.filter);
 
@@ -154,7 +162,7 @@ export default function DataTable<TData extends RowData>({
             </div>
 
             {/* ---------- Footer ---------- */}
-            <Pagination table={table} />
+            {paginate && <Pagination table={table} />}
         </div>
     );
 }

@@ -5,14 +5,15 @@
  *          and tabs: Overview, Work Orders (open ones + "Add Work Order" preset to this asset),
  *          PPM (plans covering the asset + next due date, "Add PPM Plan" preset to this asset),
  *          Parts (compatible parts + parts used on its work orders, "Add Part" preset to this asset),
- *          Maintenance History (completed / closed work orders), Documents.
+ *          Maintenance History (completed / closed work orders), Change History (audit log of the asset: who changed
+ *          what, before → after; only with "audit-log.view"), Documents.
  *          Work orders load only with "work-orders.view", PPM plans only with "ppm.view", parts only with
  *          "spare-parts.view" (the API scopes the work orders).
  */
 import FormattedDate from "@/components/ui/formatted-date";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CalendarClock, CalendarRange, FileText, History, MapPin, Package, ShieldCheck, Wallet, Wrench } from "lucide-react";
+import { CalendarClock, CalendarRange, FileText, History, MapPin, Package, ScrollText, ShieldCheck, Wallet, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -20,6 +21,8 @@ import StatCard from "@/components/ui/stat-card";
 import Tabs from "@/components/ui/tabs";
 import Can from "@/features/auth/components/can";
 import { getCurrentUser, userCan } from "@/features/auth/data";
+import AuditLogTable from "@/features/audit-log/components/audit-log-table";
+import { getEntityHistory } from "@/features/audit-log/data";
 import { getBuildings, getLevels, getUnits } from "@/features/locations/data";
 import AssetOverview from "@/features/maintenance/components/asset-overview";
 import EditAssetButton from "@/features/maintenance/components/edit-asset-button";
@@ -69,7 +72,9 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
     const ppmCan = { create: userCan(user, "ppm.create"), edit: userCan(user, "ppm.edit"), delete: userCan(user, "ppm.delete") };
     const canSeeParts = userCan(user, "spare-parts.view");
     const partCan = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
-    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions] = await Promise.all([
+    // Audit log of the asset only with audit-log.view (otherwise the API's 403 would break the page)
+    const canSeeAudit = userCan(user, "audit-log.view");
+    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions, auditRows] = await Promise.all([
         canEdit ? getBuildings() : [],
         canEdit ? getLevels() : [],
         canEdit ? getUnits() : [],
@@ -81,6 +86,7 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
         canSeeParts ? getParts({ assetId: asset.id }) : undefined,
         canSeeParts ? getPartUsage(asset.id) : [],
         canSeeParts && (partCan.create || partCan.edit || partCan.delete) ? getPartFormOptions() : undefined,
+        canSeeAudit ? getEntityHistory("asset", asset.id) : undefined,
     ]);
     // Not finished vs done (history)
     const openOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status));
@@ -211,6 +217,16 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                             <WorkOrdersTable data={doneOrders} can={{ ...woCan, edit: false, delete: false }} compact />
                         ) : (
                             <EmptyState icon={History} title="No maintenance history" description="Completed and closed work orders (PPM visits included) are listed here." />
+                        ),
+                    },
+                    {
+                        id: "audit",
+                        label: "Change History",
+                        count: auditRows?.length,
+                        content: auditRows ? (
+                            <AuditLogTable data={auditRows} compact />
+                        ) : (
+                            <EmptyState icon={ScrollText} title="No access" description="Your role can't see the audit log." />
                         ),
                     },
                     {

@@ -10,7 +10,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { API_URL, apiSend } from "@/lib/api";
+import { API_URL, apiSend, forwardedFor } from "@/lib/api";
 import { SESSION_COOKIE, SUPPORT_COOKIE } from "@/lib/session";
 import { readToken } from "@/lib/token";
 
@@ -33,9 +33,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     // Invalid input → show the first message, keep the typed email
     if (!parsed.success) return { error: parsed.error.issues[0].message, email };
 
+    // X-Forwarded-For: the IP of the LOGIN row in the company's audit log (informational)
     const res = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(await forwardedFor()) },
         body: JSON.stringify(parsed.data),
     });
 
@@ -98,7 +99,7 @@ export async function activate(_prev: ActivateState, formData: FormData): Promis
     const { token, password } = parsed.data;
     const res = await fetch(`${API_URL}/auth/activate`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(await forwardedFor()) },
         body: JSON.stringify({ token, password }),
     });
 

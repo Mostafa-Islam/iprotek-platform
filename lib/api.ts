@@ -7,10 +7,13 @@
  *            - "/platform/…" paths, or portal = "platform" → the session token (Super Admin portal)
  *            - other paths → the support token during a support visit ("Enter company"), else the session token
  *          A refused support token (visit ended / expired) → /api/support/ended (clears it, back to the portal).
+ *          Audit log IP (informational only): the X-Forwarded-For header THIS Next server received (from the proxy
+ *          in front of it) is passed on as it is — nothing is made up here. The API reads it only when its
+ *          TRUST_PROXY env is set; otherwise it uses the socket address.
  */
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers as requestHeaders } from "next/headers";
 import { SESSION_COOKIE, SUPPORT_COOKIE } from "./session";
 import { forbidden, redirect } from "next/navigation";
 // API address from .env.local (server-only, no NEXT_PUBLIC_ prefix)
@@ -28,10 +31,18 @@ async function tokenFor(path: string, portal: Portal): Promise<{ token?: string;
     return support ? { token: support, support: true } : { token: session, support: false };
 }
 
-// "Authorization: Bearer <token>" when logged in (+ which token it was)
+// The X-Forwarded-For header this Next server received, passed on unchanged (audit log IP); {} when there is none.
+// Also used by the login / activation actions, which call the API without a token.
+export async function forwardedFor(): Promise<Record<string, string>> {
+    const value = (await requestHeaders()).get("x-forwarded-for");
+    return value ? { "x-forwarded-for": value } : {};
+}
+
+// "Authorization: Bearer <token>" when logged in (+ which token it was), and the received X-Forwarded-For
 async function auth(path: string, portal: Portal = "auto") {
     const { token, support } = await tokenFor(path, portal);
-    return { headers: (token ? { authorization: `Bearer ${token}` } : {}) as Record<string, string>, support };
+    const headers: Record<string, string> = { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(await forwardedFor()) };
+    return { headers, support };
 }
 
 // 401: not logged in / token expired → login page; a support visit that ended → back to the portal
