@@ -3,22 +3,23 @@
  * File: components/layout/topbar.tsx
  * Purpose: Top header bar — collapse button, breadcrumb from the URL,
  *          notifications, and the logged-in user box (passed in from the layout).
+ *          Shared by the company portal and the Super Admin portal (homeHref = the portal's home).
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, ChevronRight, Home, PanelLeft } from "lucide-react";
-import type { Session } from "@/lib/mock-session";
 
 type TopbarProps = {
-    session: Session;             // mock session (still used for permissions elsewhere)
     userMenu?: React.ReactNode;   // real logged-in user + logout (server component from the layout)
     onToggle: () => void;         // collapses/expands the sidebar
+    homeHref?: string;            // 🏠 link (company portal: /dashboard, Super Admin portal: /platform)
 };
 
-// Turns a URL part into a label: "audit-log" → "Audit Log"
-const format = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+// Turns a URL part into a label: "audit-log" → "Audit Log"; record ids (UUIDs) → "Details"
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const format = (s: string) => (UUID.test(s) ? "Details" : s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 
-export default function Topbar({ userMenu, onToggle }: TopbarProps) {
+export default function Topbar({ userMenu, onToggle, homeHref = "/dashboard" }: TopbarProps) {
     // "/locations/units" → ["locations", "units"] for the breadcrumb
     const pathname = usePathname();
     const segments = pathname.split("/").filter(Boolean);
@@ -33,7 +34,7 @@ export default function Topbar({ userMenu, onToggle }: TopbarProps) {
 
             {/* Breadcrumb: 🏠 > Locations > Units */}
             <nav className="flex items-center gap-1.5 text-small text-ink-3">
-                <Link href="/dashboard" className="hover:text-primary-700">
+                <Link href={homeHref} aria-label="Home" className="hover:text-primary-700">
                     <Home className="size-4" />
                 </Link>
                 {segments.map((seg, i) => (

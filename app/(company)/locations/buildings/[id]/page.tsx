@@ -24,7 +24,6 @@ import UnitsTable from "@/features/locations/components/units-table";
 import { getBuildingById, getBuildingOptions, getLevels, getUnits } from "@/features/locations/data";
 import AssetsTable from "@/features/maintenance/components/assets-table";
 import { getAssets } from "@/features/maintenance/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
@@ -46,7 +45,7 @@ async function BuildingDetail({ params }: { params: Promise<{ id: string }> }) {
 
   // Assets only with the Maintenance module + "assets.view"
   const user = await getCurrentUser();
-  const showAssets = hasModule(mockSession, "maintenance") && userCan(user, "assets.view");
+  const showAssets = hasModule(user, "maintenance") && userCan(user, "assets.view");
 
   // Load this building's levels, units, assets and the building list (for table filters)
   const [levels, units, buildingOptions, assets] = await Promise.all([

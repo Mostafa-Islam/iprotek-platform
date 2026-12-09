@@ -101,6 +101,9 @@
   --color-purple-soft: #F5F3FF;
   --color-indigo: #4F46E5;
   --color-indigo-soft: #EEF2FF;
+  /* Super Admin portal sidebar (dark indigo) + its hover / active rows */
+  --color-platform: #1E1B4B;
+  --color-platform-2: #312E81;
   --color-teal: #0D9488;
   --color-teal-soft: #F0FDFA;
 

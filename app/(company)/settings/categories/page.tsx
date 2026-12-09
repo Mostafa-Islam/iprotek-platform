@@ -15,7 +15,7 @@ import AddCategoryButton from "@/features/maintenance/components/add-category-bu
 import CategoriesTable from "@/features/maintenance/components/categories-table";
 import { getCategories } from "@/features/maintenance/data";
 import { CATEGORY_TYPE_INFO, CATEGORY_TYPES, type CategoryType } from "@/features/maintenance/types";
-import { mockSession } from "@/lib/mock-session";
+import { getCurrentUser } from "@/features/auth/data";
 import { hasModule } from "@/lib/permissions";
 
 // Icon of each section
@@ -36,7 +36,7 @@ export default function CategoriesSettingsPage() {
 // All categories in one API call, split into the 4 sections
 async function CategorySections() {
     // Module page: only when the company has Asset & Maintenance
-    if (!hasModule(mockSession, "maintenance")) {
+    if (!hasModule(await getCurrentUser(), "maintenance")) {
         return <EmptyState icon={Tags} title="Module not enabled" description="Categories come with the Asset & Maintenance module." />;
     }
 

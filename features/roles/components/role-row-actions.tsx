@@ -9,14 +9,14 @@ import { Copy, Pencil, ShieldCheck, ToggleLeft, ToggleRight, Trash2 } from "luci
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Modal from "@/components/ui/modal";
 import RowMenu from "@/components/ui/row-menu";
-import { mockSession } from "@/lib/mock-session";
+import type { ModuleKey } from "@/config/modules";
 import { deleteRole, setRoleEnabled } from "../actions";
 import type { Role } from "../types";
 import RoleForm from "./role-form";
 
-type RoleRowActionsProps = { role: Role & { adminCount: number } };
+type RoleRowActionsProps = { role: Role & { adminCount: number }; enabledModules: ModuleKey[] }; // modules in the company's plan
 
-export default function RoleRowActions({ role }: RoleRowActionsProps) {
+export default function RoleRowActions({ role, enabledModules }: RoleRowActionsProps) {
     const [editing, setEditing] = useState(false);
     const [duplicating, setDuplicating] = useState(false);
     const [confirm, setConfirm] = useState<"disable" | "delete" | null>(null);
@@ -76,14 +76,14 @@ export default function RoleRowActions({ role }: RoleRowActionsProps) {
           Modules still come from the mock plan until the Super Admin portal exists. */}
             {!role.locked && (
                 <Modal open={editing} onClose={() => setEditing(false)} className="max-w-6xl" icon={ShieldCheck} title="Edit Role" description={role.name}>
-                    <RoleForm enabledModules={mockSession.company.modules} role={role} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
+                    <RoleForm enabledModules={enabledModules} role={role} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
                 </Modal>
             )}
 
             {/* Duplicate: the Add Role form prefilled with "Copy of <name>" — mounts only while open */}
             <Modal open={duplicating} onClose={() => setDuplicating(false)} className="max-w-6xl" icon={Copy} title="Duplicate Role" description={`New role based on ${role.name}`}>
                 {duplicating && (
-                    <RoleForm enabledModules={mockSession.company.modules} copyFrom={role} onCancel={() => setDuplicating(false)} onSaved={() => setDuplicating(false)} />
+                    <RoleForm enabledModules={enabledModules} copyFrom={role} onCancel={() => setDuplicating(false)} onSaved={() => setDuplicating(false)} />
                 )}
             </Modal>
         </>

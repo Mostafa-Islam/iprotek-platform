@@ -15,7 +15,6 @@ import AddStaffButton from "@/features/staff/components/add-staff-button";
 import StaffTable from "@/features/staff/components/staff-table";
 import { getStaff } from "@/features/staff/data";
 import { getRoles } from "@/features/roles/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is loaded inside <Suspense> (required by Next.js Cache Components)
@@ -34,7 +33,7 @@ async function StaffContent() {
     const [staff, buildings, roles] = await Promise.all([getStaff(), getBuildings(), canGrant ? getRoles() : undefined]);
     // Only enabled roles can be given to a login
     const roleOptions = roles?.filter((r) => r.enabled).map((r) => ({ id: r.id, name: r.name }));
-    const showWorkOrders = hasModule(mockSession, "maintenance") && userCan(user, "work-orders.view");
+    const showWorkOrders = hasModule(user, "maintenance") && userCan(user, "work-orders.view");
 
     return (
         <>

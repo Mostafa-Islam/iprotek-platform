@@ -13,7 +13,6 @@ import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import { IMPORT_ENTITY_INFO } from "@/features/import/entities";
 import SettingsCard from "@/features/settings/components/settings-card";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 export default function SettingsPage() {
@@ -32,9 +31,9 @@ export default function SettingsPage() {
 // Only the cards this user (and the company plan) allows
 async function SettingsCards() {
     const user = await getCurrentUser();
-    const maintenance = hasModule(mockSession, "maintenance");
+    const maintenance = hasModule(user, "maintenance");
     // Import: at least one entity the user can create (and whose module the company has)
-    const canImport = Object.values(IMPORT_ENTITY_INFO).some((e) => hasModule(mockSession, e.module) && userCan(user, e.permission));
+    const canImport = Object.values(IMPORT_ENTITY_INFO).some((e) => hasModule(user, e.module) && userCan(user, e.permission));
 
     const cards = [
         { href: "/settings/general", icon: Settings2, title: "General", description: "Display name, time zone, currency, date format and week start", show: userCan(user, "settings.view") },

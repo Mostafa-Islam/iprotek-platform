@@ -14,9 +14,20 @@ import type { CurrentUser } from "./types";
 // The type lives in types.ts (client components import it from there); re-exported for server code
 export type { CurrentUser };
 
+// Company portal: the company user, or iProtek staff during a support visit (support token)
 export const getCurrentUser = cache(async (): Promise<CurrentUser | undefined> => {
     return apiGet<CurrentUser>("/auth/me");
 });
+
+// Super Admin portal: always the platform login (even while a support visit is open in another tab)
+export const getPlatformUser = cache(async (): Promise<CurrentUser | undefined> => {
+    return apiGet<CurrentUser>("/auth/me", "platform");
+});
+
+// true if the platform role has this permission (Super Admin portal)
+export function platformCan(user: CurrentUser | undefined, permission: string): boolean {
+    return user?.platform?.permissions.includes(permission) ?? false;
+}
 
 // Company time zone for server components ("Asia/Qatar" when unknown)
 export async function getTimeZone(): Promise<string> {

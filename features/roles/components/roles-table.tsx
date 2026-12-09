@@ -4,13 +4,14 @@
  * Purpose: Roles list — role + description, data scope, assigned admins,
  * permissions count, status, last updated and ⋯ actions (shared DataTable).
  */
+import { useMemo } from "react";
 import FormattedDate from "@/components/ui/formatted-date";
 import { Lock, ShieldCheck } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DataTable from "@/components/ui/data-table/data-table";
 import ColumnHeader from "@/components/ui/data-table/column-header";
 import { columnHelper } from "@/components/ui/data-table/features";
-import { ALL_PERMISSIONS } from "@/config/modules";
+import { ALL_PERMISSIONS, type ModuleKey } from "@/config/modules";
 import { SCOPE_INFO, type Role } from "../types";
 import RoleRowActions from "./role-row-actions";
 
@@ -24,8 +25,8 @@ const STATUS_OPTIONS = [
     { label: "Disabled", value: "disabled" },
 ];
 
-// Column definitions — outside the component so they are created once
-const columns = col.columns([
+// Column definitions (the ⋯ menu needs the company's modules for the Edit / Duplicate form)
+const buildColumns = (enabledModules: ModuleKey[]) => col.columns([
     // Role name + description (lock icon for system roles)
     col.accessor("name", {
         header: ({ column }) => <ColumnHeader column={column} title="Role" />,
@@ -97,11 +98,12 @@ const columns = col.columns([
     col.display({
         id: "actions",
         header: () => <span>Actions</span>,
-        cell: ({ row }) => <RoleRowActions role={row.original} />,
+        cell: ({ row }) => <RoleRowActions role={row.original} enabledModules={enabledModules} />,
         meta: { className: "w-20" },
     }),
 ]);
 
-export default function RolesTable({ data }: { data: RoleRow[] }) {
+export default function RolesTable({ data, enabledModules }: { data: RoleRow[]; enabledModules: ModuleKey[] }) {
+    const columns = useMemo(() => buildColumns(enabledModules), [enabledModules]);
     return <DataTable columns={columns} data={data} getRowId={(r) => r.id} showTips={false} />;
 }

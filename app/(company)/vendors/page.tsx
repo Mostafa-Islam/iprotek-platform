@@ -14,7 +14,6 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import AddVendorButton from "@/features/maintenance/vendors/components/add-vendor-button";
 import VendorsTable from "@/features/maintenance/vendors/components/vendors-table";
 import { getVendors, getVendorServices } from "@/features/maintenance/vendors/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
@@ -27,10 +26,10 @@ export default function VendorsPage() {
 }
 
 async function VendorsContent() {
-    if (!hasModule(mockSession, "maintenance")) {
+    const user = await getCurrentUser();
+    if (!hasModule(user, "maintenance")) {
         return <EmptyState icon={Truck} title="Module not enabled" description="Vendors come with the Asset & Maintenance module." />;
     }
-    const user = await getCurrentUser();
     const can = { create: userCan(user, "vendors.create"), edit: userCan(user, "vendors.edit"), delete: userCan(user, "vendors.delete") };
     const [vendors, services] = await Promise.all([getVendors(), getVendorServices()]);
 

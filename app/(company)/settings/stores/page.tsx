@@ -11,7 +11,6 @@ import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import StoresTable from "@/features/maintenance/stores/components/stores-table";
 import { getStoreFormOptions, getStores } from "@/features/maintenance/stores/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 export default function StoresSettingsPage() {
@@ -26,10 +25,10 @@ export default function StoresSettingsPage() {
 }
 
 async function StoresContent() {
-    if (!hasModule(mockSession, "maintenance")) {
+    const user = await getCurrentUser();
+    if (!hasModule(user, "maintenance")) {
         return <EmptyState icon={Warehouse} title="Module not enabled" description="Stores come with the Asset & Maintenance module." />;
     }
-    const user = await getCurrentUser();
     const canEdit = userCan(user, "spare-parts.edit");
     const [stores, options] = await Promise.all([getStores(), canEdit ? getStoreFormOptions() : { buildings: [], levels: [], units: [] }]);
     return <StoresTable data={stores} options={options} canEdit={canEdit} />;

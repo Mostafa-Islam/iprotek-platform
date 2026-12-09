@@ -12,10 +12,10 @@ import PageHeader from "@/components/ui/page-header";
 import SectionCard from "@/components/ui/section-card";
 import ImportHistory from "@/features/import/components/import-history";
 import ImportWizard from "@/features/import/components/import-wizard";
+import { getCurrentUser } from "@/features/auth/data";
 import { getImportEntities, getImportJob, getImportJobs } from "@/features/import/data";
 import { IMPORT_ENTITY_INFO } from "@/features/import/entities";
 import { IMPORT_ENTITY_KEYS, type ImportEntityKey } from "@/features/import/types";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 export default function ImportPage({ searchParams }: PageProps<"/settings/import">) {
@@ -37,9 +37,10 @@ const asEntity = (value: unknown): ImportEntityKey | undefined =>
 
 async function ImportContent({ searchParams }: Pick<PageProps<"/settings/import">, "searchParams">) {
     const params = await searchParams;
-    const [all, jobs] = await Promise.all([getImportEntities(), getImportJobs()]);
-    // The API gives the entities with the create permission; the company plan decides the modules
-    const entities = all.filter((e) => hasModule(mockSession, IMPORT_ENTITY_INFO[e.key].module));
+    const [all, jobs, user] = await Promise.all([getImportEntities(), getImportJobs(), getCurrentUser()]);
+    // The API already lists only the entities with the create permission and the module in the subscription;
+    // the same module check here keeps the page right if they ever differ
+    const entities = all.filter((e) => hasModule(user, IMPORT_ENTITY_INFO[e.key].module));
 
     if (entities.length === 0) {
         return <EmptyState icon={FileSpreadsheet} title="Nothing to import" description="Your role can't add any of the data that can be imported." />;

@@ -17,7 +17,6 @@ import AddPartButton from "@/features/maintenance/parts/components/add-part-butt
 import PartStats from "@/features/maintenance/parts/components/part-stats";
 import PartsTable from "@/features/maintenance/parts/components/parts-table";
 import { getPartFormOptions, getParts } from "@/features/maintenance/parts/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
@@ -30,10 +29,10 @@ export default function PartsPage() {
 }
 
 async function PartsContent() {
-    if (!hasModule(mockSession, "maintenance")) {
+    const user = await getCurrentUser();
+    if (!hasModule(user, "maintenance")) {
         return <EmptyState icon={Package} title="Module not enabled" description="Spare parts come with the Asset & Maintenance module." />;
     }
-    const user = await getCurrentUser();
     const can = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
     const [{ stats, parts }, options] = await Promise.all([getParts(), getPartFormOptions()]);
 

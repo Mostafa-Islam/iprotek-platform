@@ -12,7 +12,6 @@ import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import WorkOrderSettingsForm from "@/features/settings/components/work-order-settings-form";
 import { getSetting } from "@/features/settings/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 export default function WorkOrderSettingsPage() {
@@ -29,11 +28,12 @@ export default function WorkOrderSettingsPage() {
 
 async function WorkOrderSettings() {
     // Module page: only when the company has Asset & Maintenance
-    if (!hasModule(mockSession, "maintenance")) {
+    const user = await getCurrentUser();
+    if (!hasModule(user, "maintenance")) {
         return <EmptyState icon={Wrench} title="Module not enabled" description="Work order settings come with the Asset & Maintenance module." />;
     }
 
-    const [setting, user] = await Promise.all([getSetting("work-orders"), getCurrentUser()]);
+    const setting = await getSetting("work-orders");
     if (!setting) notFound();
 
     return <WorkOrderSettingsForm initial={setting} canEdit={userCan(user, "settings.edit")} />;

@@ -7,6 +7,9 @@
  * One module key = one folder (src/<key>/, features/<key>/) = one subscription later.
  * ⚠ The API keeps a MIRROR of this list in src/auth/permission-list.ts: when adding or renaming
  *   a permission, update BOTH files in the same step (CLAUDE.md §6.8).
+ * ⚠ Core vs sellable modules are mirrored too: API src/subscriptions/module-list.ts (CORE_MODULES,
+ *   SELLABLE_MODULES) and config/platform.ts (SELLABLE_MODULES). Which modules a company has comes from
+ *   /auth/me (company.modules), set in the Super Admin portal.
  */
 
 // ---------- Modules (key: label) ----------
@@ -26,8 +29,9 @@ export const MODULES = {
 export type ModuleKey = keyof typeof MODULES;
 
 // Core modules: every company always has them (the Super Admin portal never sells / removes them).
+// Reports and Audit Log are core too (cross-cutting, every company needs them).
 // Other modules may only import core, never each other.
-export const CORE_MODULES: readonly ModuleKey[] = ["locations", "users", "settings"];
+export const CORE_MODULES: readonly ModuleKey[] = ["locations", "users", "settings", "reports", "audit"];
 
 // ---------- Actions (columns of the permission matrix) ----------
 export const ACTIONS = ["view", "create", "edit", "delete", "approve", "export"] as const;

@@ -1,22 +1,39 @@
 /**
  * File: proxy.ts
  * Purpose: Runs before every page request (Next.js 16 "proxy", was "middleware").
- *          Quick check: no session cookie → send the user to /login.
- *          The real check is done by the API, which verifies the token.
+ *          Quick checks (routing only — the API verifies every token and is the real lock):
+ *          - no session cookie → /login
+ *          - iProtek staff (platform token) → the Super Admin portal (/platform), unless they entered a company
+ *            (support cookie) — then the company pages work too
+ *          - company users never see /platform (→ /dashboard; the API answers 403 anyway)
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE } from "@/lib/session";
+import { SESSION_COOKIE, SUPPORT_COOKIE } from "@/lib/session";
+import { readToken } from "@/lib/token";
 
 // Pages anyone can open without logging in
 const PUBLIC_PATHS = ["/login", "/activate"];
 
 export default function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;
-    const isPublic = PUBLIC_PATHS.includes(pathname);
-    const hasSession = req.cookies.has(SESSION_COOKIE);
+    if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
 
-    if (!isPublic && !hasSession) {
-        return NextResponse.redirect(new URL("/login", req.nextUrl));
+    const session = readToken(req.cookies.get(SESSION_COOKIE)?.value);
+    if (!session) return NextResponse.redirect(new URL("/login", req.nextUrl));
+
+    // API routes of the front end (file proxies, support exit) decide for themselves
+    if (pathname.startsWith("/api/")) return NextResponse.next();
+
+    const platformPage = pathname === "/platform" || pathname.startsWith("/platform/");
+    const supporting = req.cookies.has(SUPPORT_COOKIE);
+
+    // iProtek staff: company pages only during a support visit
+    if (session.kind === "platform" && !platformPage && !supporting) {
+        return NextResponse.redirect(new URL("/platform", req.nextUrl));
+    }
+    // Company users: no Super Admin portal
+    if (session.kind !== "platform" && platformPage) {
+        return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
     }
 
     return NextResponse.next();
@@ -24,5 +41,5 @@ export default function proxy(req: NextRequest) {
 
 // Skip Next.js files, images and the favicon
 export const config = {
-    matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|svg|ico)$).*)"],
+    matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\.(?:png|jpg|svg|ico)$).*)"],
 };

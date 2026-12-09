@@ -25,7 +25,6 @@ import ResidentsTable from "@/features/users/components/residents-table";
 import AssetsTable from "@/features/maintenance/components/assets-table";
 import { getAssets } from "@/features/maintenance/data";
 import { getResidents } from "@/features/users/data";
-import { mockSession } from "@/lib/mock-session";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
@@ -47,7 +46,7 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
 
   // Assets only with the Maintenance module + "assets.view"
   const user = await getCurrentUser();
-  const showAssets = hasModule(mockSession, "maintenance") && userCan(user, "assets.view");
+  const showAssets = hasModule(user, "maintenance") && userCan(user, "assets.view");
 
   // This unit's residents and assets + the location lists for the Add / Edit User form
   // (all buildings: Edit can move a resident to another building's unit)

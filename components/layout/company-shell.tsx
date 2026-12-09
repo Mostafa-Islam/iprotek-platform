@@ -1,17 +1,19 @@
 "use client";
 /**
  * File: components/layout/company-shell.tsx
- * Purpose: Company portal frame — sidebar (filtered by the user's permissions),
+ * Purpose: Company portal frame — sidebar (filtered by the user's permissions and the company's modules),
  *          topbar and the page content. Also provides the company time zone to client components
- *          (TimeZoneProvider, read by <FormattedDate>).
+ *          (TimeZoneProvider, read by <FormattedDate>). During a support visit (iProtek staff inside the
+ *          company) a SupportBanner sits above everything.
  */
 import { Suspense, use, useState } from "react";
 import Sidebar from "./sidebar";
+import SupportBanner from "./support-banner";
 import Topbar from "./topbar";
 import { COMPANY_NAV } from "@/config/navigation";
 import type { CurrentUser } from "@/features/auth/types";
+import { DEFAULT_TIME_ZONE } from "@/lib/format";
 import { filterNav } from "@/lib/permissions";
-import { mockSession } from "@/lib/mock-session";
 import { TimeZoneProvider } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
 
@@ -31,8 +33,12 @@ export default function CompanyShell({ children, userMenu, userPromise }: Compan
                 <PermittedSidebar userPromise={userPromise} collapsed={collapsed} />
             </Suspense>
             <div className={cn("transition-[padding] duration-200", collapsed ? "ps-sidebar-mini" : "ps-sidebar")}>
+                {/* iProtek support visit → banner with Exit */}
+                <Suspense fallback={null}>
+                    <VisitBanner userPromise={userPromise} />
+                </Suspense>
                 <Suspense fallback={<header className="sticky top-0 z-20 h-topbar border-b border-border bg-surface" />}>
-                    <Topbar session={mockSession} userMenu={userMenu} onToggle={() => setCollapsed((c) => !c)} />
+                    <Topbar userMenu={userMenu} onToggle={() => setCollapsed((c) => !c)} />
                 </Suspense>
                 <main className="p-6">
                     <TimeZoneProvider userPromise={userPromise}>{children}</TimeZoneProvider>
@@ -42,19 +48,23 @@ export default function CompanyShell({ children, userMenu, userPromise }: Compan
     );
 }
 
-// Waits for the user (use() + Suspense), then shows only the pages their role allows
+// Waits for the user (use() + Suspense), then shows only the pages their role and the company's modules allow
 function PermittedSidebar({ userPromise, collapsed }: { userPromise: Promise<CurrentUser | undefined>; collapsed: boolean }) {
     const user = use(userPromise);
-
-    // Real permissions; modules still come from the mock plan until the Super Admin portal exists
-    const session = { ...mockSession, permissions: user?.role?.permissions ?? [] };
-    const nav = filterNav(COMPANY_NAV, session);
+    const nav = filterNav(COMPANY_NAV, user);
 
     return (
         <Sidebar
             sections={nav}
             collapsed={collapsed}
-            footer={<div className="m-3 rounded-control border p-3"><p>{user?.company?.name ?? session.company.name}</p></div>}
+            footer={<div className="m-3 rounded-control border p-3"><p>{user?.company?.name ?? "iProtek Platform"}</p></div>}
         />
     );
+}
+
+// The support banner, only during a support visit
+function VisitBanner({ userPromise }: { userPromise: Promise<CurrentUser | undefined> }) {
+    const user = use(userPromise);
+    if (!user?.support || !user.company) return null;
+    return <SupportBanner companyName={user.company.name} timeZone={user.company.timeZone ?? DEFAULT_TIME_ZONE} visit={user.support} />;
 }

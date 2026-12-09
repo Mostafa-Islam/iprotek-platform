@@ -4,12 +4,15 @@
  * Purpose: Login and logout Server Actions.
  *          Login asks the API for a token and keeps it in an httpOnly cookie
  *          (JavaScript in the browser can't read it → safer against XSS).
+ *          iProtek staff land on the Super Admin portal (/platform), company users on their portal.
+ *          Logout also ends a support visit that is still open.
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { API_URL } from "@/lib/api";
-import { SESSION_COOKIE } from "@/lib/session";
+import { API_URL, apiSend } from "@/lib/api";
+import { SESSION_COOKIE, SUPPORT_COOKIE } from "@/lib/session";
+import { readToken } from "@/lib/token";
 
 // What the login form shows after a failed attempt
 export type LoginState = { error?: string; email?: string };
@@ -36,14 +39,20 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         body: JSON.stringify(parsed.data),
     });
 
-    // 401 = wrong email or password
+    // 401 = wrong email or password; 403 = the company is suspended (the API's message)
     if (res.status === 401) return { error: "Wrong email or password", email };
+    if (res.status === 403) {
+        const json = (await res.json().catch(() => null)) as { message?: string } | null;
+        return { error: json?.message ?? "This account can't log in", email };
+    }
     if (!res.ok) return { error: "Server error, please try again", email };
 
-    const { accessToken } = (await res.json()) as { accessToken: string };
+    const { accessToken, kind } = (await res.json()) as { accessToken: string; kind: "company" | "platform" };
 
-    // Save the token in a cookie the browser sends back on every request
-    (await cookies()).set(SESSION_COOKIE, accessToken, {
+    // Save the token in a cookie the browser sends back on every request (and drop an old support visit)
+    const jar = await cookies();
+    jar.delete(SUPPORT_COOKIE);
+    jar.set(SESSION_COOKIE, accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production", // HTTPS only in production
         sameSite: "lax",
@@ -51,12 +60,17 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         maxAge: EIGHT_HOURS,
     });
 
-    redirect("/locations/buildings");
+    // iProtek staff → Super Admin portal; company users → their portal
+    redirect(kind === "platform" ? "/platform" : "/locations/buildings");
 }
 
-// Removes the cookie and goes back to the login page
+// Ends an open support visit (if any), removes the cookies and goes back to the login page
 export async function logout() {
-    (await cookies()).delete(SESSION_COOKIE);
+    const jar = await cookies();
+    const visit = readToken(jar.get(SUPPORT_COOKIE)?.value);
+    if (visit?.sessionId) await apiSend("POST", `/platform/support-sessions/${visit.sessionId}/end`).catch(() => null);
+    jar.delete(SUPPORT_COOKIE);
+    jar.delete(SESSION_COOKIE);
     redirect("/login");
 }
 // ---------- Account activation (pending admins set their password) ----------

@@ -1,11 +1,13 @@
 /**
  * File: config/navigation.ts
- * Purpose: Company portal sidebar menu defined as data — edit here to add/remove/reorder items.
- *          Every "permission" must exist in config/modules.ts (ALL_PERMISSIONS).
+ * Purpose: Sidebar menus defined as data — edit here to add/remove/reorder items.
+ *          COMPANY_NAV: company portal; every "permission" must exist in config/modules.ts (ALL_PERMISSIONS).
+ *          PLATFORM_NAV: iProtek Super Admin portal (platform permissions, config/platform.ts).
  */
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
+    Building, Gauge,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -86,4 +88,9 @@ export const COMPANY_NAV: NavSection[] = [
             },
         ],
     },
+];
+// iProtek Super Admin portal (dark sidebar). "/platform/super-admins" (platform users) comes later — no link yet.
+export const PLATFORM_NAV: { label: string; href: string; icon: typeof Gauge; exact?: boolean }[] = [
+    { label: "Overview", href: "/platform", icon: Gauge, exact: true },
+    { label: "Companies", href: "/platform/companies", icon: Building },
 ];
