@@ -5,6 +5,7 @@
  *          topbar and the page content. Also provides the company time zone to client components
  *          (TimeZoneProvider, read by <FormattedDate>). During a support visit (iProtek staff inside the
  *          company) a SupportBanner sits above everything.
+ *          Print (e.g. a report → "Save as PDF"): sidebar, banner and topbar are hidden, only the page content prints.
  */
 import { Suspense, use, useState } from "react";
 import Sidebar from "./sidebar";
@@ -28,19 +29,23 @@ export default function CompanyShell({ children, userMenu, userPromise }: Compan
 
     return (
         <div className="min-h-screen">
-            {/* Empty sidebar of the same width while the user loads */}
-            <Suspense fallback={<aside className={cn("fixed inset-y-0 start-0 z-30 border-e border-border bg-surface", collapsed ? "w-sidebar-mini" : "w-sidebar")} />}>
-                <PermittedSidebar userPromise={userPromise} collapsed={collapsed} />
-            </Suspense>
-            <div className={cn("transition-[padding] duration-200", collapsed ? "ps-sidebar-mini" : "ps-sidebar")}>
-                {/* iProtek support visit → banner with Exit */}
-                <Suspense fallback={null}>
-                    <VisitBanner userPromise={userPromise} />
+            {/* Empty sidebar of the same width while the user loads (not printed) */}
+            <div className="print:hidden">
+                <Suspense fallback={<aside className={cn("fixed inset-y-0 start-0 z-30 border-e border-border bg-surface", collapsed ? "w-sidebar-mini" : "w-sidebar")} />}>
+                    <PermittedSidebar userPromise={userPromise} collapsed={collapsed} />
                 </Suspense>
-                <Suspense fallback={<header className="sticky top-0 z-20 h-topbar border-b border-border bg-surface" />}>
-                    <Topbar userMenu={userMenu} onToggle={() => setCollapsed((c) => !c)} />
-                </Suspense>
-                <main className="p-6">
+            </div>
+            <div className={cn("transition-[padding] duration-200 print:ps-0", collapsed ? "ps-sidebar-mini" : "ps-sidebar")}>
+                {/* iProtek support visit → banner with Exit; topbar (neither is printed) */}
+                <div className="print:hidden">
+                    <Suspense fallback={null}>
+                        <VisitBanner userPromise={userPromise} />
+                    </Suspense>
+                    <Suspense fallback={<header className="sticky top-0 z-20 h-topbar border-b border-border bg-surface" />}>
+                        <Topbar userMenu={userMenu} onToggle={() => setCollapsed((c) => !c)} />
+                    </Suspense>
+                </div>
+                <main className="p-6 print:p-0">
                     <TimeZoneProvider userPromise={userPromise}>{children}</TimeZoneProvider>
                 </main>
             </div>

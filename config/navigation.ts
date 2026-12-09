@@ -73,8 +73,19 @@ export const COMPANY_NAV: NavSection[] = [
     {
         title: "System",
         items: [
-            // Not built yet → greyed out "Soon" (not links). When a page is built: remove `soon`, add its permission
-            { label: "Reports", href: "/reports", icon: FileBarChart, module: "reports", soon: true }, // reports.view
+            {
+                // Core landing page; the reports themselves belong to their module (Step 27b)
+                label: "Reports", href: "/reports", icon: FileBarChart, module: "reports",
+                children: [
+                    { label: "Overview", href: "/reports", permission: "reports.view" },
+                    { label: "Work Orders", href: "/reports/work-orders", permission: "reports.view", module: "maintenance" },
+                    { label: "Technicians", href: "/reports/technicians", permission: "reports.view", module: "maintenance" },
+                    { label: "PPM Compliance", href: "/reports/ppm", permission: "reports.view", module: "maintenance" },
+                    { label: "Assets", href: "/reports/assets", permission: "reports.view", module: "maintenance" },
+                    { label: "Spare Parts", href: "/reports/parts", permission: "reports.view", module: "maintenance" },
+                    { label: "Work Requests", href: "/reports/work-requests", permission: "reports.view", module: "maintenance" },
+                ],
+            },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27
             {
                 // Core settings; module pages show only when the company has that module

@@ -1,0 +1,79 @@
+/**
+ * File: app/(company)/reports/[report]/page.tsx
+ * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests>
+ *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
+ * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
+ *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
+ *          Unknown report → 404; without the module / permission the API's 403 shows the "No access" page.
+ */
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { CircleAlert } from "lucide-react";
+import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
+import ReportActions from "@/features/maintenance/reports/components/report-actions";
+import ReportFiltersBar from "@/features/maintenance/reports/components/report-filters";
+import ReportView from "@/features/maintenance/reports/components/report-view";
+import { getReport, getReportFormOptions, reportQuery } from "@/features/maintenance/reports/data";
+import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
+import { reportInfo } from "@/features/reports/catalog";
+
+// Page shell: params, searchParams and API calls are read inside <Suspense> (Cache Components)
+export default function ReportPage({ params, searchParams }: PageProps<"/reports/[report]">) {
+    return (
+        <Suspense fallback={<p className="text-ink-3">Loading report…</p>}>
+            <ReportContent params={params} searchParams={searchParams} />
+        </Suspense>
+    );
+}
+
+// "YYYY-MM-DD" of today in the company time zone, and n days before
+const todayIn = (tz: string) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+function daysBefore(iso: string, n: number) {
+    const d = new Date(`${iso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - n);
+    return d.toISOString().slice(0, 10);
+}
+
+async function ReportContent({ params, searchParams }: { params: Promise<{ report: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+    const { report } = await params;
+    const info = reportInfo(report);
+    if (!info) notFound();
+    const key = report as ReportKey;
+
+    // Filters from the URL (dates default to the last 30 days in the company time zone)
+    const raw = await searchParams;
+    const text = (k: string) => (typeof raw[k] === "string" && raw[k] ? (raw[k] as string) : undefined);
+    const today = todayIn(await getTimeZone());
+    const filters: ReportFilters = {
+        from: text("from") ?? daysBefore(today, 29),
+        to: text("to") ?? today,
+        buildingId: text("buildingId"),
+        categoryId: text("categoryId"),
+        status: text("status"),
+        staffId: text("staffId"),
+        period: text("period") === "week" ? "week" : key === "ppm" ? "month" : undefined,
+    };
+
+    const [result, options, user] = await Promise.all([getReport(key, filters), getReportFormOptions(), getCurrentUser()]);
+
+    return (
+        <>
+            <PageHeader
+                title={info.title}
+                description={info.description}
+                actions={<ReportActions exportHref={userCan(user, "reports.export") ? `/api/reports/${key}/export?${reportQuery(filters)}` : undefined} />}
+            />
+
+            <ReportFiltersBar reportKey={key} filters={filters} options={options} today={today} />
+
+            {/* The API refused the filters (e.g. more than 366 days) */}
+            {result ? (
+                <ReportView report={result} />
+            ) : (
+                <EmptyState icon={CircleAlert} title="These filters can't be used" description="Choose an end date on or after the start date, at most 366 days apart." />
+            )}
+        </>
+    );
+}
