@@ -10,11 +10,17 @@
  *          also as the header thumbnail).
  *          Work orders load only with "work-orders.view", PPM plans only with "ppm.view", parts only with
  *          "spare-parts.view" (the API scopes the work orders).
+ *          Step 30 (QR scan view — also opened from /a/<code>, works on a phone): header quick buttons by permission —
+ *          "Report an issue" (work-requests.create: new request with the asset's place + name pre-filled), "New work order"
+ *          (work-orders.create, pre-filled), "Print QR label" (one 50 × 30 mm label); the Cost card = maintenance cost
+ *          (labor + parts of its work orders) + purchase cost, from GET /assets/:id/costs — only for work-orders.view
+ *          with scope all / assigned (otherwise the Purchase Cost card as before).
  */
 import FormattedDate from "@/components/ui/formatted-date";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CalendarClock, CalendarRange, FileText, History, MapPin, Package, ScrollText, ShieldCheck, Wallet, Wrench } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, CalendarRange, FileText, History, MapPin, Package, QrCode, ScrollText, ShieldCheck, Wallet, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -29,7 +35,7 @@ import AssetOverview from "@/features/maintenance/components/asset-overview";
 import EditAssetButton from "@/features/maintenance/components/edit-asset-button";
 import AssetFiles from "@/features/maintenance/components/asset-files";
 import AssetThumb from "@/features/maintenance/components/asset-thumb";
-import { categoriesFromAssets, getAsset, getAssetFiles, getCategories } from "@/features/maintenance/data";
+import { categoriesFromAssets, getAsset, getAssetCosts, getAssetFiles, getCategories } from "@/features/maintenance/data";
 import { ASSET_STATUS_LABEL, ASSET_STATUS_TONE, CRITICALITY_LABEL, CRITICALITY_TONE } from "@/features/maintenance/tones";
 import AddPartButton from "@/features/maintenance/parts/components/add-part-button";
 import PartUsageTable from "@/features/maintenance/parts/components/part-usage-table";
@@ -42,6 +48,9 @@ import AddWorkOrderButton from "@/features/maintenance/work-orders/components/ad
 import WorkOrdersTable from "@/features/maintenance/work-orders/components/work-orders-table";
 import { getWorkOrderFormOptions, getWorkOrders } from "@/features/maintenance/work-orders/data";
 import { OPEN_STATUSES } from "@/features/maintenance/work-orders/status";
+import AddWorkRequestButton from "@/features/maintenance/work-requests/components/add-work-request-button";
+import { getWorkRequestFormOptions } from "@/features/maintenance/work-requests/data";
+import { workRequestPresetFor } from "@/features/maintenance/work-requests/payload";
 import { formatDate, formatMoney } from "@/lib/format";
 
 // Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
@@ -77,7 +86,9 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
     const partCan = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
     // Audit log of the asset only with audit-log.view (otherwise the API's 403 would break the page)
     const canSeeAudit = userCan(user, "audit-log.view");
-    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions, auditRows, files] = await Promise.all([
+    // "Report an issue" needs work-requests.create (its own form-options route: the places this requester may use)
+    const canRequest = userCan(user, "work-requests.create");
+    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions, auditRows, files, costs, wrOptions] = await Promise.all([
         canEdit ? getBuildings() : [],
         canEdit ? getLevels() : [],
         canEdit ? getUnits() : [],
@@ -91,7 +102,13 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
         canSeeParts && (partCan.create || partCan.edit || partCan.delete) ? getPartFormOptions() : undefined,
         canSeeAudit ? getEntityHistory("asset", asset.id) : undefined,
         getAssetFiles(asset.id), // assets.view is enough; undefined = outside the user's buildings
+        getAssetCosts(asset.id), // null = not for this user (the API decides: work-orders.view + scope all / assigned)
+        canRequest ? getWorkRequestFormOptions() : undefined,
     ]);
+    // Quick buttons need the form lists and an asset still in use
+    const inUse = asset.status !== "DISPOSED";
+    const quickWorkOrder = woCan.create && woOptions && inUse;
+    const quickRequest = wrOptions && inUse;
     // Not finished vs done (history)
     const openOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status));
     const doneOrders = workOrders.filter((w) => w.status === "COMPLETED" || w.status === "CLOSED");
@@ -116,11 +133,25 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                         <Badge tone={CRITICALITY_TONE[asset.criticality]}>{CRITICALITY_LABEL[asset.criticality]} criticality</Badge>
                     </>
                 }
-                // Hidden without "assets.edit"
+                // Quick buttons by permission (scan view), then Edit (hidden without "assets.edit"); they wrap on a phone
                 actions={
-                    <Can permission="assets.edit">
-                        <EditAssetButton asset={asset} buildings={buildings} levels={levels} units={units} categories={categories ?? categoriesFromAssets([asset])} />
-                    </Can>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {quickRequest && <AddWorkRequestButton options={wrOptions} preset={workRequestPresetFor(asset, wrOptions)} label="Report an issue" />}
+                        {quickWorkOrder && (
+                            <AddWorkOrderButton options={woOptions} preset={{ buildingId: asset.buildingId, levelId: asset.levelId, unitId: asset.unitId, assetId: asset.id }} label="New work order" />
+                        )}
+                        {/* One 50 × 30 mm label (the print page can switch to the A4 sheet) */}
+                        <Link
+                            href={`/assets/labels?codes=${encodeURIComponent(asset.assetCode)}&layout=single`}
+                            className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-4 font-medium text-ink-2 hover:bg-bg"
+                        >
+                            <QrCode className="size-4" />
+                            Print QR label
+                        </Link>
+                        <Can permission="assets.edit">
+                            <EditAssetButton asset={asset} buildings={buildings} levels={levels} units={units} categories={categories ?? categoriesFromAssets([asset])} />
+                        </Can>
+                    </div>
                 }
             />
 
@@ -134,13 +165,24 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                     caption={asset.warrantyExpiry ? `Until ${formatDate(asset.warrantyExpiry)}` : "No warranty date"}
                     tone={warrantyTone}
                 />
-                <StatCard
-                    icon={Wallet}
-                    label="Purchase Cost"
-                    value={asset.purchaseCost === undefined ? "-" : formatMoney(asset.purchaseCost)}
-                    caption={asset.purchaseDate ? `Bought ${formatDate(asset.purchaseDate)}` : "Purchase date unknown"}
-                    tone="primary"
-                />
+                {/* Cost: maintenance (labor + parts) + purchase when the API gives the numbers; else the purchase cost only */}
+                {costs ? (
+                    <StatCard
+                        icon={Wallet}
+                        label="Maintenance Cost"
+                        value={formatMoney(costs.maintenanceCost)}
+                        caption={`Purchase ${costs.purchaseCost === null ? "-" : formatMoney(costs.purchaseCost)} • ${costs.workOrders} work order${costs.workOrders === 1 ? "" : "s"}`}
+                        tone="primary"
+                    />
+                ) : (
+                    <StatCard
+                        icon={Wallet}
+                        label="Purchase Cost"
+                        value={asset.purchaseCost === undefined ? "-" : formatMoney(asset.purchaseCost)}
+                        caption={asset.purchaseDate ? `Bought ${formatDate(asset.purchaseDate)}` : "Purchase date unknown"}
+                        tone="primary"
+                    />
+                )}
                 <StatCard
                     icon={Wrench}
                     label="Open Work Orders"
@@ -161,7 +203,7 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                         content: canSeeWorkOrders ? (
                             <div className="space-y-4">
                                 {/* Add, preset to this asset (its building / level / unit) */}
-                                {woCan.create && woOptions && asset.status !== "DISPOSED" && (
+                                {quickWorkOrder && (
                                     <div className="flex justify-end">
                                         <AddWorkOrderButton options={woOptions} preset={{ buildingId: asset.buildingId, levelId: asset.levelId, unitId: asset.unitId, assetId: asset.id }} />
                                     </div>

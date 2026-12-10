@@ -89,5 +89,33 @@ export type AssetFile = {
     createdAt: string;
 };
 
+// ---------- QR labels (Step 30) ----------
+
+// Same limit as the API (asset.schema.ts MAX_LABELS): more → 400
+export const MAX_LABELS = 200;
+
+// GET /assets/labels → one label (no cost on labels)
+export type AssetLabel = {
+    id: string;
+    assetCode: string;
+    name: string;
+    buildingName: string;
+    levelName: string | null;
+    unitNumber: string | null;
+};
+
+// Label print layouts: A4 sheet 3 × 8 (63.5 × 33.9 mm) or one 50 × 30 mm label per page (label printers)
+export const LABEL_LAYOUTS = ["sheet", "single"] as const;
+export type LabelLayout = (typeof LABEL_LAYOUTS)[number];
+
+// GET /assets/:id/costs → QAR; null = not for this user (needs work-orders.view and scope all / assigned)
+export type AssetCosts = {
+    purchaseCost: number | null;
+    laborCost: number;
+    partsCost: number;
+    maintenanceCost: number; // labor + parts of its work orders (cancelled left out)
+    workOrders: number;
+};
+
 // Warranty state sent by the API (the only copy of the rule is the API's asset-rules.ts)
 export type WarrantyState = "none" | "expired" | "soon" | "ok";

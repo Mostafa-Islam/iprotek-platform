@@ -2,7 +2,8 @@
 /**
  * File: features/auth/components/login-form.tsx
  * Purpose: Email + password form. Sends to the login Server Action
- *          and shows its error message.
+ *          and shows its error message. "next" (from /login?next=…) goes along in a hidden field;
+ *          the action follows it only when it is a safe same-site path.
  */
 import { useActionState } from "react";
 import { Loader2, LogIn } from "lucide-react";
@@ -10,12 +11,15 @@ import Field, { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
 import { login, type LoginState } from "../actions";
 
-export default function LoginForm() {
+export default function LoginForm({ next }: { next?: string }) {
     // state = last result of login(); pending = request in progress
     const [state, formAction, pending] = useActionState<LoginState, FormData>(login, {});
 
     return (
         <form action={formAction} className="space-y-4">
+            {/* Page to open after login (checked by the action) */}
+            {next && <input type="hidden" name="next" value={next} />}
+
             {/* Error from the last attempt */}
             {state.error && (
                 <p role="alert" className="rounded-control border border-danger-line bg-danger-soft px-3 py-2 text-small font-medium text-danger-ink">

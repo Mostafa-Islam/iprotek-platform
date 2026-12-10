@@ -1,12 +1,13 @@
 /**
  * File: features/maintenance/work-requests/payload.ts
  * Purpose: Work-request form values ↔ API body, and request → Add Work Order form values (Convert).
+ *          workRequestPresetFor(): "Report an issue" on an asset page (Step 30) → place + text pre-filled.
  */
 import type { WorkOrderFormValues } from "../work-orders/schema";
 import { emptyWorkOrderValues } from "../work-orders/payload";
 import type { WorkOrderPriority } from "../work-orders/types";
 import type { WorkRequestFormValues } from "./schema";
-import type { WorkRequest } from "./types";
+import type { WorkRequest, WorkRequestFormOptions } from "./types";
 
 // What POST / PATCH /work-requests receive
 export type WorkRequestPayload = {
@@ -32,15 +33,39 @@ export function toWorkRequestPayload(v: WorkRequestFormValues): WorkRequestPaylo
 }
 
 // Start values of the Send form (a resident: their own unit)
-export function emptyWorkRequestValues(defaults?: { buildingId: string; levelId: string; unitId: string } | null): WorkRequestFormValues {
+export function emptyWorkRequestValues(defaults?: { buildingId: string; levelId: string; unitId: string } | null, preset?: WorkRequestPreset): WorkRequestFormValues {
     return {
-        title: "",
-        description: "",
+        title: preset?.title ?? "",
+        description: preset?.description ?? "",
         categoryId: "",
         priority: "",
-        buildingId: defaults?.buildingId ?? "",
-        levelId: defaults?.levelId ?? "",
-        unitId: defaults?.unitId ?? "",
+        buildingId: preset?.place?.buildingId ?? defaults?.buildingId ?? "",
+        levelId: preset?.place ? (preset.place.levelId ?? "") : (defaults?.levelId ?? ""),
+        unitId: preset?.place ? (preset.place.unitId ?? "") : (defaults?.unitId ?? ""),
+    };
+}
+
+// "Report an issue" on an asset (Step 30): its place + a first line naming the asset.
+// The place is kept only when the requester's own place lists (form-options) contain it — otherwise their default.
+export type WorkRequestPreset = {
+    title?: string;
+    description?: string;
+    place?: { buildingId: string; levelId?: string; unitId?: string };
+};
+
+// Asset → preset, checked against the places this requester may use
+export function workRequestPresetFor(
+    asset: { assetCode: string; name: string; buildingId: string; levelId?: string; unitId?: string },
+    options: WorkRequestFormOptions,
+): WorkRequestPreset {
+    const placeOk =
+        options.buildings.some((b) => b.id === asset.buildingId) &&
+        (!asset.levelId || options.levels.some((l) => l.id === asset.levelId)) &&
+        (!asset.unitId || options.units.some((u) => u.id === asset.unitId));
+    return {
+        title: `Issue with ${asset.name}`.slice(0, 150),
+        description: `Asset ${asset.assetCode} – ${asset.name}\n`,
+        place: placeOk ? { buildingId: asset.buildingId, levelId: asset.levelId, unitId: asset.unitId } : undefined,
     };
 }
 

@@ -4,7 +4,9 @@
  * Purpose: Login and logout Server Actions.
  *          Login asks the API for a token and keeps it in an httpOnly cookie
  *          (JavaScript in the browser can't read it → safer against XSS).
- *          iProtek staff land on the Super Admin portal (/platform), company users on their portal.
+ *          iProtek staff land on the Super Admin portal (/platform), company users on their portal — or on the
+ *          "next" page from the login form (a scanned QR link), only when safeNextPath() accepts it (same-site path;
+ *          iProtek staff only follow a /platform… path).
  *          Logout also ends a support visit that is still open.
  */
 import { cookies } from "next/headers";
@@ -12,6 +14,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { API_URL, apiSend, forwardedFor } from "@/lib/api";
 import { SESSION_COOKIE, SUPPORT_COOKIE } from "@/lib/session";
+import { safeNextPath } from "@/lib/safe-next";
 import { readToken } from "@/lib/token";
 
 // What the login form shows after a failed attempt
@@ -61,7 +64,12 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         maxAge: EIGHT_HOURS,
     });
 
-    // iProtek staff → Super Admin portal; company users → their portal
+    // The page asked for before login, if safe (never another website); iProtek staff only inside their portal
+    const next = safeNextPath(formData.get("next"));
+    const isPlatformPath = (p: string) => p === "/platform" || p.startsWith("/platform/") || p.startsWith("/platform?");
+    if (next && (kind === "platform" ? isPlatformPath(next) : !isPlatformPath(next))) redirect(next);
+
+    // Otherwise: iProtek staff → Super Admin portal; company users → their portal
     redirect(kind === "platform" ? "/platform" : "/locations/buildings");
 }
 

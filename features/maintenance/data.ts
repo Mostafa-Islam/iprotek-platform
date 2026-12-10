@@ -3,12 +3,13 @@
  * Purpose: Data access for categories (4 types) and assets from the NestJS API,
  *          with the adapters API row → front-end types.
  *          Warranty days / state / alert come from the API (asset-rules.ts, the company's "today") — no rule here.
+ *          QR labels (Step 30): code → id (scan link), label rows, cost summary.
  */
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
-import type { Asset, AssetCriticality, AssetFile, AssetStatus, Category, CategoryColor, CategoryType, WarrantyState } from "./types";
+import type { Asset, AssetCosts, AssetCriticality, AssetFile, AssetLabel, AssetStatus, Category, CategoryColor, CategoryType, WarrantyState } from "./types";
 
 // GET /categories → one row
 type ApiCategory = {
@@ -143,4 +144,22 @@ export function categoriesFromAssets(assets: Asset[]): Category[] {
 // page then shows "No access" in the Files tab instead of failing.
 export async function getAssetFiles(assetId: string): Promise<AssetFile[] | undefined> {
     return apiGet<AssetFile[]>(`/assets/${assetId}/files`);
+}
+
+// ---------- QR labels (Step 30) ----------
+
+// Scan link /a/<code> → the asset id; undefined = unknown / another company's / outside the user's buildings (404)
+export async function getAssetIdByCode(code: string): Promise<string | undefined> {
+    return (await apiGet<{ id: string }>(`/assets/by-code/${encodeURIComponent(code)}`))?.id;
+}
+
+// Label rows in the order asked + how many codes were skipped (not found / outside the scope).
+// undefined = the API refused the list (400: no code, a bad code or more than 200)
+export async function getAssetLabels(codes: string[]): Promise<{ labels: AssetLabel[]; skipped: number } | undefined> {
+    return apiGet<{ labels: AssetLabel[]; skipped: number }>(`/assets/labels?codes=${encodeURIComponent(codes.join(","))}`);
+}
+
+// Purchase + maintenance cost of one asset; null = not for this user (the API decides)
+export async function getAssetCosts(assetId: string): Promise<AssetCosts | null> {
+    return (await apiGet<{ costs: AssetCosts | null }>(`/assets/${assetId}/costs`))?.costs ?? null;
 }

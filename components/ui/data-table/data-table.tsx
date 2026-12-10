@@ -7,6 +7,8 @@
  * paginate={false} = the server pages the rows (e.g. the audit log): EVERY row received is shown (the rows are read
  * before the pagination step, no page size / page index is kept in the browser) and there is no footer here —
  * the page uses ServerPagination instead.
+ * bulkBar = optional bar above the rows for bulk actions; it gets the selected rows and the rows shown after
+ * every filter / sort (all pages), e.g. the Asset Register's "Print labels" / "Print all in this filter".
  */
 import { useState } from "react";
 import { Lightbulb, X } from "lucide-react";
@@ -24,6 +26,14 @@ type DataTableProps<TData extends RowData> = {
     rowClassName?: (row: TData) => string | undefined; // e.g. red rows with errors (import review)
     pageSize?: number;                  // rows per page (default 10)
     paginate?: boolean;                 // false = rows are already one server page (no footer, no client paging)
+    bulkBar?: (state: BulkBarState<TData>) => React.ReactNode; // bulk actions above the rows
+};
+
+// What a bulk-action bar receives
+export type BulkBarState<TData> = {
+    selected: TData[];          // ticked rows
+    shown: TData[];             // rows left after the column filters, in the sorted order (every page)
+    clearSelection: () => void;
 };
 
 export default function DataTable<TData extends RowData>({
@@ -35,6 +45,7 @@ export default function DataTable<TData extends RowData>({
     rowClassName,
     pageSize = 10,
     paginate = true,
+    bulkBar,
 }: DataTableProps<TData>) {
     // Tips bar can be closed by the user
     const [tipsOpen, setTipsOpen] = useState(showTips);
@@ -69,6 +80,13 @@ export default function DataTable<TData extends RowData>({
                     </button>
                 </div>
             )}
+
+            {/* ---------- Bulk actions (optional) ---------- */}
+            {bulkBar?.({
+                selected: table.getSelectedRowModel().rows.map((r) => r.original),
+                shown: table.getPrePaginatedRowModel().rows.map((r) => r.original),
+                clearSelection: () => table.resetRowSelection(),
+            })}
 
             <div className="overflow-x-auto">
                 <table className="w-full text-start">

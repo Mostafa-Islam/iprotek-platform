@@ -4,7 +4,8 @@
  * Purpose: Assets list — filter bar (building, category, status, criticality) above the shared
  *          DataTable: code, main photo thumbnail + name + category, location (building / level / unit), status,
  *          criticality, warranty ("Expired" / "Expires in X days"), view + ⋯ actions.
- *          compact = building / unit detail pages: no filter bar.
+ *          compact = building / unit detail pages: no filter bar, no QR label bar.
+ *          Asset Register: QR label bar above the rows (selected rows / every row in the filter → /assets/labels).
  *          Without "editLists" the rows only get the View link (no ⋯ menu) — the core pages
  *          don't load the form lists; editing happens on the asset page.
  */
@@ -21,6 +22,7 @@ import { ASSET_STATUS_LABEL, ASSET_STATUS_OPTIONS, ASSET_STATUS_TONE, CRITICALIT
 import type { Asset } from "../types";
 import type { AssetFormLists } from "./asset-form";
 import AssetRowActions from "./asset-row-actions";
+import AssetLabelBar from "./asset-label-bar";
 import AssetThumb from "./asset-thumb";
 import WarrantyBadge from "./warranty-badge";
 
@@ -160,6 +162,8 @@ export default function AssetsTable({ data, editLists, compact = false, emptyTex
             data={filtered}
             getRowId={(a) => a.id}
             showTips={!compact}
+            // Asset Register only: print QR labels of the ticked rows / of every row in the filter
+            bulkBar={compact ? undefined : (state) => <AssetLabelBar {...state} />}
             emptyState={
                 <div className="flex flex-col items-center gap-2">
                     <Boxes className="size-8 text-ink-3" />

@@ -13,9 +13,9 @@ import type { WorkOrderPreset } from "../payload";
 import type { WorkOrderFormOptions } from "../types";
 import WorkOrderForm from "./work-order-form";
 
-type AddWorkOrderButtonProps = { options: WorkOrderFormOptions; preset?: WorkOrderPreset; defaultOpen?: boolean };
+type AddWorkOrderButtonProps = { options: WorkOrderFormOptions; preset?: WorkOrderPreset; defaultOpen?: boolean; label?: string }; // label: asset page "New work order"
 
-export default function AddWorkOrderButton({ options, preset, defaultOpen = false }: AddWorkOrderButtonProps) {
+export default function AddWorkOrderButton({ options, preset, defaultOpen = false, label = "Add Work Order" }: AddWorkOrderButtonProps) {
     // defaultOpen = "?new=1" (dashboard quick action); closing removes it from the URL
     const { open, show, close } = useOpenFromUrl(defaultOpen);
     const [message, setMessage] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export default function AddWorkOrderButton({ options, preset, defaultOpen = fals
                 className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700"
             >
                 <Plus className="size-4" />
-                Add Work Order
+                {label}
             </button>
 
             {/* The form mounts only while open → it always starts empty */}

@@ -2,7 +2,8 @@
  * File: proxy.ts
  * Purpose: Runs before every page request (Next.js 16 "proxy", was "middleware").
  *          Quick checks (routing only — the API verifies every token and is the real lock):
- *          - no session cookie → /login
+ *          - no session cookie → /login?next=<the page asked for> (e.g. a scanned QR link /a/AST-00003); the login
+ *            action only follows a SAFE same-site path (lib/safe-next.ts)
  *          - iProtek staff (platform token) → the Super Admin portal (/platform), unless they entered a company
  *            (support cookie) — then the company pages work too
  *          - company users never see /platform (→ /dashboard; the API answers 403 anyway)
@@ -19,7 +20,12 @@ export default function proxy(req: NextRequest) {
     if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
 
     const session = readToken(req.cookies.get(SESSION_COOKIE)?.value);
-    if (!session) return NextResponse.redirect(new URL("/login", req.nextUrl));
+    if (!session) {
+        // Remember the page (path + query only) so the login can come back to it; "/" needs no "next"
+        const login = new URL("/login", req.nextUrl);
+        if (pathname !== "/" && !pathname.startsWith("/api/")) login.searchParams.set("next", `${pathname}${req.nextUrl.search}`);
+        return NextResponse.redirect(login);
+    }
 
     // API routes of the front end (file proxies, support exit) decide for themselves
     if (pathname.startsWith("/api/")) return NextResponse.next();

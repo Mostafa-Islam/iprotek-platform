@@ -184,3 +184,27 @@
     print-color-adjust: exact;
   }
 }
+
+/* ---------- Asset QR labels (Step 30, /assets/labels) ---------- */
+/* Named pages, so the labels get their own paper without changing the reports' A4 page above.
+   label-sheet  = A4, 3 × 8 labels of 63.5 × 33.9 mm (the common "24 per sheet" label paper: 13.1 mm top,
+                  6.5 mm side margins, 2.5 mm between columns)
+   label-single = one 50 × 30 mm label per page (label printers)
+   Print at 100 % ("Actual size"), never "Fit to page", or the labels won't line up with the paper. */
+@page label-sheet {
+  size: A4;
+  margin: 13.1mm 6.5mm 0;
+}
+@page label-single {
+  size: 50mm 30mm;
+  margin: 0;
+}
+@media print {
+  .label-sheet {
+    page: label-sheet;
+  }
+  .label-single {
+    page: label-single;
+  }
+}
+

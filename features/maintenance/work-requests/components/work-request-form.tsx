@@ -5,7 +5,8 @@
  *          priority), where (LocationPicker limited to the places this requester may use: a resident sees
  *          their own unit and the common areas of their building) and photos (up to 5, 5 MB each).
  *          Photos are checked here by count / size / type for a quick message; the API checks the real
- *          type by magic bytes. Pass "request" to edit (requester only, while Submitted).
+ *          type by magic bytes. Pass "request" to edit (requester only, while Submitted); "preset" pre-fills a new
+ *          request (asset page "Report an issue").
  */
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -19,18 +20,19 @@ import { uploadProblem } from "@/lib/upload-checks";
 import { cn } from "@/lib/utils";
 import { WO_PRIORITY_OPTIONS } from "../../work-orders/tones";
 import { createWorkRequest, updateWorkRequest } from "../actions";
-import { emptyWorkRequestValues, toWorkRequestFormValues, toWorkRequestPayload } from "../payload";
+import { emptyWorkRequestValues, toWorkRequestFormValues, toWorkRequestPayload, type WorkRequestPreset } from "../payload";
 import { workRequestFormSchema, type WorkRequestFormValues } from "../schema";
 import { MAX_PHOTO_MB, MAX_PHOTOS, type WorkRequest, type WorkRequestFormOptions } from "../types";
 
 type WorkRequestFormProps = {
     options: WorkRequestFormOptions;
     request?: WorkRequest;  // given → Edit mode
+    preset?: WorkRequestPreset; // Add mode: "Report an issue" on an asset (place + text)
     onCancel: () => void;
     onSaved: (message: string) => void;
 };
 
-export default function WorkRequestForm({ options, request, onCancel, onSaved }: WorkRequestFormProps) {
+export default function WorkRequestForm({ options, request, preset, onCancel, onSaved }: WorkRequestFormProps) {
     const [photos, setPhotos] = useState<File[]>([]);
     const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export default function WorkRequestForm({ options, request, onCancel, onSaved }:
     } = useForm<WorkRequestFormValues>({
         resolver: zodResolver(workRequestFormSchema),
         mode: "onTouched",
-        defaultValues: request ? toWorkRequestFormValues(request) : emptyWorkRequestValues(options.defaults),
+        defaultValues: request ? toWorkRequestFormValues(request) : emptyWorkRequestValues(options.defaults, preset),
     });
 
     const [buildingId, levelId, unitId] = useWatch({ control, name: ["buildingId", "levelId", "unitId"] });
