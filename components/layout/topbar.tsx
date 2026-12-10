@@ -50,12 +50,9 @@ export default function Topbar({ userMenu, onToggle, homeHref = "/dashboard" }: 
 
             {/* Right side — ms-auto pushes it to the end */}
             <div className="ms-auto flex items-center gap-4">
-                {/* Notifications with count badge (real data later) */}
-                <button type="button" aria-label="Notifications" className="relative rounded-control p-2 text-ink-2 hover:bg-primary-50">
+                {/* Notifications: no count until real notifications exist (both portals use this topbar) */}
+                <button type="button" aria-label="Notifications (coming soon)" title="Notifications (coming soon)" className="relative rounded-control p-2 text-ink-2 hover:bg-primary-50">
                     <Bell className="size-5" />
-                    <span className="absolute -end-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-danger text-[10px] font-bold text-white">
-                        5
-                    </span>
                 </button>
 
                 {/* Logged-in user: avatar, name, company, logout */}

@@ -3,15 +3,18 @@
  * File: features/maintenance/work-requests/components/add-work-request-button.tsx
  * Purpose: "New Request" button — opens the Send Work Request form and shows the result
  *          ("WR-000012 sent") as a toast.
+ *          "defaultOpen" (from "?new=1") opens the form at once; closing it removes "new" from the URL.
  */
 import { useEffect, useState } from "react";
 import { CheckCircle2, ClipboardList, Plus } from "lucide-react";
 import Modal from "@/components/ui/modal";
+import { useOpenFromUrl } from "@/lib/use-open-from-url";
 import type { WorkRequestFormOptions } from "../types";
 import WorkRequestForm from "./work-request-form";
 
-export default function AddWorkRequestButton({ options }: { options: WorkRequestFormOptions }) {
-    const [open, setOpen] = useState(false);
+export default function AddWorkRequestButton({ options, defaultOpen = false }: { options: WorkRequestFormOptions; defaultOpen?: boolean }) {
+    // defaultOpen = "?new=1" (dashboard quick action); closing removes it from the URL
+    const { open, show, close } = useOpenFromUrl(defaultOpen);
     const [message, setMessage] = useState<string | null>(null);
 
     // Hide the message after 5 seconds
@@ -25,7 +28,7 @@ export default function AddWorkRequestButton({ options }: { options: WorkRequest
         <>
             <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={show}
                 className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700"
             >
                 <Plus className="size-4" />
@@ -33,13 +36,13 @@ export default function AddWorkRequestButton({ options }: { options: WorkRequest
             </button>
 
             {/* Mounts only while open → always starts empty */}
-            <Modal open={open} onClose={() => setOpen(false)} className="max-w-3xl" icon={ClipboardList} title="New Work Request" description="Tell us what needs fixing — we'll review it and send a technician">
+            <Modal open={open} onClose={close} className="max-w-3xl" icon={ClipboardList} title="New Work Request" description="Tell us what needs fixing — we'll review it and send a technician">
                 {open && (
                     <WorkRequestForm
                         options={options}
-                        onCancel={() => setOpen(false)}
+                        onCancel={close}
                         onSaved={(text) => {
-                            setOpen(false);
+                            close();
                             setMessage(text);
                         }}
                     />

@@ -1,17 +1,15 @@
 /**
  * File: features/maintenance/components/warranty-badge.tsx
- * Purpose: Warranty cell: "Expired" (red), "Expires in X days" (amber, ≤ 30 days),
- *          otherwise the expiry date; "-" when there is no warranty date.
- *          warrantyDays comes from data.ts (computed on the server).
+ * Purpose: Warranty cell: "Expired" (red), "Expires in X days" (amber, "soon"), otherwise the expiry date;
+ *          "-" when there is no warranty date. State and days come from the API (asset-rules.ts) — no rule here.
  */
 import Badge from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
-import { warrantyState } from "../tones";
+import type { WarrantyState } from "../types";
 
-type WarrantyBadgeProps = { expiry?: string; days?: number };
+type WarrantyBadgeProps = { expiry?: string; days?: number; state: WarrantyState };
 
-export default function WarrantyBadge({ expiry, days }: WarrantyBadgeProps) {
-    const state = warrantyState(days);
+export default function WarrantyBadge({ expiry, days, state }: WarrantyBadgeProps) {
     if (state === "none" || !expiry) return <span className="text-ink-3">-</span>;
 
     return (

@@ -8,6 +8,7 @@ import "server-only";
 import type { IdType } from "@/config/qatar";
 import { toPortalStatus } from "@/features/auth/portal";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import type { Resident, ResidentStatus, ResidentType } from "./types";
 
 // GET /residents → one row
@@ -66,11 +67,9 @@ function toResident(r: ApiResident): Resident {
 }
 
 // Residents of the company, optionally of one building or one unit (unit detail page)
-export async function getResidents(filter: { buildingId?: string; unitId?: string } = {}): Promise<Resident[]> {
-    const params = new URLSearchParams();
-    if (filter.buildingId) params.set("buildingId", filter.buildingId);
-    if (filter.unitId) params.set("unitId", filter.unitId);
-    const query = params.size ? `?${params}` : "";
+// status (API value): the dashboard's "active residents" link (filtered by the API)
+export async function getResidents(filter: { buildingId?: string; unitId?: string; status?: "ACTIVE" | "INACTIVE" | "PENDING" } = {}): Promise<Resident[]> {
+    const query = apiQuery(filter);
 
     const rows = (await apiGet<ApiResident[]>(`/residents${query}`)) ?? [];
     return rows.map(toResident);

@@ -1,0 +1,64 @@
+/**
+ * File: features/dashboard/catalog.ts
+ * Purpose: The home dashboard's widgets as plain DATA (core, client-safe — no module code imported), like the
+ *          reports catalog: key, title, the module it belongs to, the permissions that unlock it (any of them),
+ *          which data scope sees it ("company" = scope all / assigned, "own" = technicians and requesters) and its
+ *          size in the grid. The page maps each key to its component (module widgets live in their module).
+ *          visibleWidgets() = the widgets a user may see (module in the plan + permission + scope); the API returns
+ *          only the sections they may see too, so a widget never causes a 403.
+ */
+import type { ModuleKey } from "@/config/modules";
+import { SELLABLE_MODULES } from "@/config/platform";
+import type { CurrentUser } from "@/features/auth/types";
+import { can, hasModule } from "@/lib/permissions";
+
+export type WidgetSize = "full" | "wide" | "half" | "third"; // 12 / 8 / 6 / 4 of 12 columns
+export type WidgetSkeletonKind = "kpis" | "chart" | "list" | "tiles"; // skeleton in the widget's final shape
+
+export type WidgetInfo = {
+    key: string;
+    title: string;
+    module?: ModuleKey; // hidden without this module
+    anyOf?: string[]; // at least one of these permissions
+    scope?: "company" | "own"; // company = scope all / assigned; own = scope own
+    size: WidgetSize;
+    skeleton?: WidgetSkeletonKind; // default "list"
+    missingModules?: boolean; // only when the company lacks a sellable module ("Modules" card)
+};
+
+// Order = order on the page
+export const DASHBOARD_WIDGETS: WidgetInfo[] = [
+    // ---------- Asset & Maintenance: company view ----------
+    { key: "maintenance-kpis", title: "Asset & Maintenance today", module: "maintenance", scope: "company", size: "full", skeleton: "kpis", anyOf: ["work-orders.view", "ppm.view", "work-requests.approve", "assets.view", "spare-parts.view"] },
+    { key: "work-trend", title: "Work orders — last 30 days", module: "maintenance", scope: "company", size: "wide", skeleton: "chart", anyOf: ["work-orders.view"] },
+    { key: "overdue-work-orders", title: "Needs attention", module: "maintenance", scope: "company", size: "third", anyOf: ["work-orders.view"] },
+    // ---------- Asset & Maintenance: own view ----------
+    { key: "my-work", title: "My work", module: "maintenance", scope: "own", size: "half", anyOf: ["work-orders.view"] },
+    { key: "my-requests", title: "My requests", module: "maintenance", scope: "own", size: "half", anyOf: ["work-requests.view"] },
+    // ---------- Asset & Maintenance: top-5 lists (2 × 2) ----------
+    { key: "requests-to-review", title: "Requests waiting for review", module: "maintenance", scope: "company", size: "half", anyOf: ["work-requests.approve"] },
+    { key: "ppm-due", title: "PPM due in the next 7 days", module: "maintenance", scope: "company", size: "half", anyOf: ["ppm.view"] },
+    { key: "low-stock", title: "Low-stock parts", module: "maintenance", scope: "company", size: "half", anyOf: ["spare-parts.view"] },
+    { key: "warranties", title: "Warranties expiring soon", module: "maintenance", scope: "company", size: "half", anyOf: ["assets.view"] },
+    // ---------- Core (buildings, units and occupancy are in the hero) ----------
+    { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
+    { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },
+    { key: "modules", title: "Modules", size: "third", anyOf: ["settings.view"], missingModules: true },
+];
+
+// Sellable modules that are ready but not in the company's plan ("Modules" card)
+export function missingModules(user: CurrentUser | undefined) {
+    return SELLABLE_MODULES.filter((m) => m.built && !hasModule(user, m.key));
+}
+
+// The widgets this user may see
+export function visibleWidgets(user: CurrentUser | undefined): WidgetInfo[] {
+    const scope = user?.role?.scope === "own" ? "own" : "company";
+    return DASHBOARD_WIDGETS.filter(
+        (w) =>
+            hasModule(user, w.module) &&
+            (!w.anyOf || w.anyOf.some((p) => can(user, p))) &&
+            (!w.scope || w.scope === scope) &&
+            (!w.missingModules || missingModules(user).length > 0),
+    );
+}

@@ -139,6 +139,19 @@
   --shadow-pop: 0 12px 32px rgb(15 23 42 / 0.12);
   --shadow-drawer: -12px 0 40px rgb(15 23 42 / 0.18);
 
+  /* motion: dashboard widgets fade in as they load (use with motion-safe:) */
+  --animate-fade-in: fade-in 280ms ease-out both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   /* layout */
   --spacing-sidebar: 260px;
   --spacing-sidebar-mini: 76px;

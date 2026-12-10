@@ -1,10 +1,13 @@
 /**
  * File: app/(company)/users/page.tsx
- * URL: /users
+ * URL: /users  (?status=ACTIVE from the dashboard — filtered by the API, unknown values ignored)
  * Purpose: Users (residents) page — header with "Import" (Excel wizard) and "Add User" + residents table
  *          (Members / Non-members tabs, building → level → unit filters).
  */
 import { Suspense } from "react";
+import { z } from "zod";
+import UrlFilterNote from "@/components/ui/url-filter-note";
+import { pickOne } from "@/lib/url-filters";
 import PageHeader from "@/components/ui/page-header";
 import ImportLink from "@/features/import/components/import-link";
 import Can from "@/features/auth/components/can";
@@ -16,19 +19,21 @@ import ResidentsTable from "@/features/users/components/residents-table";
 import { getResidents } from "@/features/users/data";
 
 // Page shell: data is loaded inside <Suspense> (required by Next.js Cache Components)
-export default function UsersPage() {
+export default function UsersPage({ searchParams }: PageProps<"/users">) {
     return (
         <Suspense fallback={<p className="text-ink-3">Loading users…</p>}>
-            <UsersContent />
+            <UsersContent searchParams={searchParams} />
         </Suspense>
     );
 }
 
 // Loads residents + the location lists (unit picker and filters) + roles (portal access), then renders header + table
-async function UsersContent() {
+async function UsersContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+    // Dashboard link: ?status=ACTIVE (API filter)
+    const status = pickOne((await searchParams).status, z.enum(["ACTIVE", "INACTIVE"]));
     const user = await getCurrentUser();
     const canGrant = userCan(user, "admins.create") && userCan(user, "roles.view");
-    const [residents, buildings, levels, units, roles] = await Promise.all([getResidents(), getBuildings(), getLevels(), getUnits(), canGrant ? getRoles() : undefined]);
+    const [residents, buildings, levels, units, roles] = await Promise.all([getResidents({ status }), getBuildings(), getLevels(), getUnits(), canGrant ? getRoles() : undefined]);
     // Only enabled roles can be given to a login
     const roleOptions = roles?.filter((r) => r.enabled).map((r) => ({ id: r.id, name: r.name }));
 
@@ -45,6 +50,8 @@ async function UsersContent() {
                     </Can>
                 }
             />
+
+            <UrlFilterNote labels={status ? [status === "ACTIVE" ? "Active" : "Inactive"] : []} clearHref="/users" />
 
             <ResidentsTable data={residents} buildings={buildings} levels={levels} units={units} roles={roleOptions} />
         </>

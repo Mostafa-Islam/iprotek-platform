@@ -34,16 +34,6 @@ export const CRITICALITY_TONE: Record<AssetCriticality, BadgeTone> = {
     CRITICAL: "danger",
 };
 
-// Warranty ending within this many days counts as "expiring soon"
-export const WARRANTY_SOON_DAYS = 30;
-
-// none = no warranty date, expired, soon (≤ 30 days), ok
-export function warrantyState(days?: number): "none" | "expired" | "soon" | "ok" {
-    if (days === undefined) return "none";
-    if (days < 0) return "expired";
-    return days <= WARRANTY_SOON_DAYS ? "soon" : "ok";
-}
-
 // Dropdown options (filters and forms)
 export const ASSET_STATUS_OPTIONS = ASSET_STATUSES.map((s) => ({ label: ASSET_STATUS_LABEL[s], value: s }));
 export const CRITICALITY_OPTIONS = ASSET_CRITICALITIES.map((c) => ({ label: CRITICALITY_LABEL[c], value: c }));

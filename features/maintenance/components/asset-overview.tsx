@@ -72,7 +72,7 @@ export default function AssetOverview({ asset }: { asset: Asset }) {
                     <InfoItem label="Purchase Date" value={date(asset.purchaseDate)} />
                     <InfoItem label="Purchase Cost" value={asset.purchaseCost === undefined ? undefined : formatMoney(asset.purchaseCost)} />
                     <InfoItem label="Install Date" value={date(asset.installDate)} />
-                    <InfoItem label="Warranty" value={asset.warrantyExpiry ? <WarrantyBadge expiry={asset.warrantyExpiry} days={asset.warrantyDays} /> : undefined} />
+                    <InfoItem label="Warranty" value={asset.warrantyExpiry ? <WarrantyBadge expiry={asset.warrantyExpiry} days={asset.warrantyDays} state={asset.warrantyState} /> : undefined} />
                 </InfoGrid>
             </SectionCard>
 

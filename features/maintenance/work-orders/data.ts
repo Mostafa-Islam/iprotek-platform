@@ -6,6 +6,7 @@
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
 import type { IssuablePart, WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPartLine, WorkOrderPriority, WorkOrderStatus } from "./types";
@@ -137,8 +138,19 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
 }
 
 // Work orders in the user's scope; optionally of one asset (asset detail page)
-export async function getWorkOrders(filter: { assetId?: string } = {}): Promise<WorkOrder[]> {
-    const query = filter.assetId ? `?assetId=${filter.assetId}` : "";
+// Filters the API applies with its own rules (overdue / due today / completed this month in the company time zone)
+export type WorkOrderListFilter = {
+    assetId?: string;
+    status?: WorkOrderStatus[];
+    overdue?: boolean;
+    due?: "today";
+    completed?: "month";
+    checklist?: "open";
+    source?: "ppm" | "manual";
+};
+
+export async function getWorkOrders(filter: WorkOrderListFilter = {}): Promise<WorkOrder[]> {
+    const query = apiQuery({ ...filter, overdue: filter.overdue ? "true" : undefined });
     const rows = (await apiGet<ApiWorkOrder[]>(`/work-orders${query}`)) ?? [];
     return rows.map(toWorkOrder);
 }

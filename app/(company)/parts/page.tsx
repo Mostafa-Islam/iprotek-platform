@@ -1,12 +1,18 @@
 /**
  * File: app/(company)/parts/page.tsx
- * URL: /parts
+ * URL: /parts  (?stock=LOW,OUT from the dashboard — filtered by the API's stock status, unknown values ignored)
  * Purpose: Spare Parts (Maintenance module) — header with "Stores" (→ Settings → Stores), "Import" and "Add Part"
  *          (spare-parts.create), 4 stat cards (Total parts, Low stock, Out of stock, Stock value) and the
  *          parts table with filters (category, store, stock level, search). Parts belong to the whole company
  *          (no data scope).
  */
 import { Suspense } from "react";
+import { z } from "zod";
+import UrlFilterNote from "@/components/ui/url-filter-note";
+import { pickList } from "@/lib/url-filters";
+
+// Labels of the ?stock= filter
+const STOCK_LABEL = { IN_STOCK: "In stock", LOW: "Low stock", OUT: "Out of stock" } as const;
 import Link from "next/link";
 import { Package, Warehouse } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
@@ -20,21 +26,23 @@ import { getPartFormOptions, getParts } from "@/features/maintenance/parts/data"
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
-export default function PartsPage() {
+export default function PartsPage({ searchParams }: PageProps<"/parts">) {
     return (
         <Suspense fallback={<p className="text-ink-3">Loading spare parts…</p>}>
-            <PartsContent />
+            <PartsContent searchParams={searchParams} />
         </Suspense>
     );
 }
 
-async function PartsContent() {
+async function PartsContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+    // Dashboard link: stock states the API filters (stockStatus)
+    const stock = pickList((await searchParams).stock, z.enum(["IN_STOCK", "LOW", "OUT"]));
     const user = await getCurrentUser();
     if (!hasModule(user, "maintenance")) {
         return <EmptyState icon={Package} title="Module not enabled" description="Spare parts come with the Asset & Maintenance module." />;
     }
     const can = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
-    const [{ stats, parts }, options] = await Promise.all([getParts(), getPartFormOptions()]);
+    const [{ stats, parts }, options] = await Promise.all([getParts({ stock }), getPartFormOptions()]);
 
     return (
         <>
@@ -53,6 +61,8 @@ async function PartsContent() {
                 }
             />
             <PartStats stats={stats} />
+
+            <UrlFilterNote labels={stock ? [stock.map((s) => STOCK_LABEL[s]).join(", ")] : []} clearHref="/parts" />
             <PartsTable data={parts} options={options} can={can} />
         </>
     );

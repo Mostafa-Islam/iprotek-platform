@@ -6,6 +6,7 @@
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import type { CategoryColor } from "../types";
 import type { WorkOrderPriority, WorkOrderStatus } from "../work-orders/types";
 import type { FrequencyUnit, PpmAssignmentMode, PpmFormOptions, PpmHistoryRow, PpmList, PpmPlan, PpmPlanDetail, PpmStatus, PpmWorkOrderMode } from "./types";
@@ -121,8 +122,8 @@ function toPlan(p: ApiPlan): PpmPlan {
 }
 
 // Plans in the user's scope (optionally of one asset: asset detail page)
-export async function getPpmPlans(filter: { assetId?: string } = {}): Promise<PpmList> {
-    const query = filter.assetId ? `?assetId=${filter.assetId}` : "";
+export async function getPpmPlans(filter: { assetId?: string; due?: "week" } = {}): Promise<PpmList> {
+    const query = apiQuery(filter);
     const res = await apiGet<{ today: string; allowAsOf: boolean; plans: ApiPlan[] }>(`/ppm${query}`);
     return { today: res?.today ?? "", allowAsOf: res?.allowAsOf ?? false, plans: (res?.plans ?? []).map(toPlan) };
 }

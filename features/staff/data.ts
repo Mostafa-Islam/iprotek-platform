@@ -6,6 +6,7 @@
 import "server-only";
 import type { IdType } from "@/config/qatar";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import { toPortalStatus } from "@/features/auth/portal";
 import type { Staff, StaffSkill, StaffStatus } from "./types";
 
@@ -49,7 +50,8 @@ function toStaff(s: ApiStaff): Staff {
 }
 
 // All staff of the company (the page filters in the browser)
-export async function getStaff(): Promise<Staff[]> {
-    const rows = (await apiGet<ApiStaff[]>("/staff")) ?? [];
+// status: the dashboard's "active staff" link (filtered by the API)
+export async function getStaff(filter: { status?: "ACTIVE" | "INACTIVE" } = {}): Promise<Staff[]> {
+    const rows = (await apiGet<ApiStaff[]>(`/staff${apiQuery(filter)}`)) ?? [];
     return rows.map(toStaff);
 }

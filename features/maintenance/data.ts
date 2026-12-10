@@ -2,13 +2,13 @@
  * File: features/maintenance/data.ts
  * Purpose: Data access for categories (4 types) and assets from the NestJS API,
  *          with the adapters API row → front-end types.
- *          warrantyDays is computed here (on the server), so the page and the browser agree.
+ *          Warranty days / state / alert come from the API (asset-rules.ts, the company's "today") — no rule here.
  */
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
-import { daysUntil } from "@/lib/format";
-import type { Asset, AssetCriticality, AssetStatus, Category, CategoryColor, CategoryType } from "./types";
+import { apiQuery } from "@/lib/url-filters";
+import type { Asset, AssetCriticality, AssetStatus, Category, CategoryColor, CategoryType, WarrantyState } from "./types";
 
 // GET /categories → one row
 type ApiCategory = {
@@ -43,6 +43,9 @@ type ApiAsset = {
     purchaseCost: string | null; // Decimal arrives as a string
     installDate: string | null;
     warrantyExpiry: string | null;
+    warrantyDays: number | null;
+    warrantyState: WarrantyState;
+    warrantyAlert: "soon" | "expired" | null;
     status: AssetStatus;
     criticality: AssetCriticality;
     notes: string | null;
@@ -90,7 +93,9 @@ function toAsset(a: ApiAsset): Asset {
         purchaseCost: a.purchaseCost === null ? undefined : Number(a.purchaseCost),
         installDate: day(a.installDate),
         warrantyExpiry,
-        warrantyDays: warrantyExpiry ? daysUntil(warrantyExpiry) : undefined,
+        warrantyDays: a.warrantyDays ?? undefined,
+        warrantyState: a.warrantyState,
+        warrantyAlert: a.warrantyAlert ?? undefined,
         status: a.status,
         criticality: a.criticality,
         notes: a.notes ?? undefined,
@@ -106,11 +111,9 @@ export async function getCategories(type?: CategoryType): Promise<Category[]> {
 }
 
 // Assets of the company, optionally of one building / unit (building and unit detail pages)
-export async function getAssets(filter: { buildingId?: string; unitId?: string } = {}): Promise<Asset[]> {
-    const params = new URLSearchParams();
-    if (filter.buildingId) params.set("buildingId", filter.buildingId);
-    if (filter.unitId) params.set("unitId", filter.unitId);
-    const query = params.size ? `?${params}` : "";
+// status / warranty: dashboard links (warranty = the API's warrantyAlert)
+export async function getAssets(filter: { buildingId?: string; unitId?: string; status?: AssetStatus; warranty?: "soon" | "expired" } = {}): Promise<Asset[]> {
+    const query = apiQuery(filter);
 
     const rows = (await apiGet<ApiAsset[]>(`/assets${query}`)) ?? [];
     return rows.map(toAsset);

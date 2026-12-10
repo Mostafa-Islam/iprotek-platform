@@ -9,6 +9,7 @@
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // Used until the company's own time zone is known (and for companies that never set one)
 export const DEFAULT_TIME_ZONE = "Asia/Qatar";
@@ -42,6 +43,52 @@ export function formatDate(iso: string, tz: string = DEFAULT_TIME_ZONE): string 
 export function formatDateTime(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
     const { y, m, d, hh, mm } = zonedParts(iso, tz);
     return `${d} ${MONTHS[m - 1]} ${y}, ${hh}:${mm}`;
+}
+
+// "2026-12-02T05:15:00Z" → "08:15" (time only, company time zone — e.g. the weather reading)
+export function formatTime(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    const { hh, mm } = zonedParts(iso, tz);
+    return `${hh}:${mm}`;
+}
+
+// "2026-12-10T11:05:00Z" → "Thursday, 10 Dec 2026" (company time zone — dashboard hero)
+export function formatLongDate(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    const { y, m, d } = zonedParts(iso, tz);
+    return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+// "2026-12-10T11:05:00Z" → "02:05 PM" (12-hour clock, company time zone — dashboard hero)
+export function formatTime12(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    const { hh, mm } = zonedParts(iso, tz);
+    const h = Number(hh);
+    return `${String(h % 12 || 12).padStart(2, "0")}:${mm} ${h < 12 ? "AM" : "PM"}`;
+}
+
+// Whole days from one plain date to another ("2026-12-07" → "2026-12-10" = 3) — e.g. "3 days late"
+export function daysBetween(from: string, to: string): number {
+    return Math.round((Date.parse(`${to.slice(0, 10)}T00:00:00Z`) - Date.parse(`${from.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
+}
+
+// Two plain dates → "13–19 Nov", "28 Nov–4 Dec", "30 Dec 2026–5 Jan 2027"; one day → "13 Nov" (weekly chart bars)
+export function formatDayRange(from: string, to: string): string {
+    const [fy, fm, fd] = from.split("-").map(Number);
+    const [ty, tm, td] = to.split("-").map(Number);
+    if (from === to) return `${fd} ${MONTHS[fm - 1]}`;
+    if (fy !== ty) return `${fd} ${MONTHS[fm - 1]} ${fy}–${td} ${MONTHS[tm - 1]} ${ty}`;
+    if (fm !== tm) return `${fd} ${MONTHS[fm - 1]}–${td} ${MONTHS[tm - 1]}`;
+    return `${fd}–${td} ${MONTHS[tm - 1]}`;
+}
+
+// A timestamp → "just now", "5 min ago", "3 h ago", "Yesterday", "4 days ago", then the date (recent activity)
+export function timeAgo(iso: string, now: Date, tz: string = DEFAULT_TIME_ZONE): string {
+    const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
+    const days = Math.floor(minutes / (24 * 60));
+    if (days === 1) return "Yesterday";
+    if (days < 7) return `${days} days ago`;
+    return formatDate(iso, tz);
 }
 
 // "2026-12" — the current month in the company time zone ("Completed this month")

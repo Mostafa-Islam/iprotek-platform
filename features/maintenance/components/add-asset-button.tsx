@@ -3,17 +3,20 @@
  * File: features/maintenance/components/add-asset-button.tsx
  * Purpose: "Add Asset" button — opens the Add Asset modal and shows a success message
  *          with the asset code the API gave. "preset" pre-fills the place.
+ *          "defaultOpen" (from "?new=1") opens the form at once; closing it removes "new" from the URL.
  */
 import { useEffect, useState } from "react";
 import { Boxes, CheckCircle2, Plus } from "lucide-react";
 import Modal from "@/components/ui/modal";
+import { useOpenFromUrl } from "@/lib/use-open-from-url";
 import type { PresetPlace } from "../payload";
 import AssetForm, { type AssetFormLists } from "./asset-form";
 
-type AddAssetButtonProps = AssetFormLists & { preset?: PresetPlace };
+type AddAssetButtonProps = AssetFormLists & { preset?: PresetPlace; defaultOpen?: boolean };
 
-export default function AddAssetButton({ preset, ...lists }: AddAssetButtonProps) {
-    const [open, setOpen] = useState(false);
+export default function AddAssetButton({ preset, defaultOpen = false, ...lists }: AddAssetButtonProps) {
+    // defaultOpen = "?new=1" (dashboard quick action); closing removes it from the URL
+    const { open, show, close } = useOpenFromUrl(defaultOpen);
     const [message, setMessage] = useState<string | null>(null);
 
     // Hide the success message after 4 seconds
@@ -27,7 +30,7 @@ export default function AddAssetButton({ preset, ...lists }: AddAssetButtonProps
         <>
             <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={show}
                 className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700"
             >
                 <Plus className="size-4" />
@@ -35,14 +38,14 @@ export default function AddAssetButton({ preset, ...lists }: AddAssetButtonProps
             </button>
 
             {/* The form mounts only while open → it always starts empty */}
-            <Modal open={open} onClose={() => setOpen(false)} className="max-w-4xl" icon={Boxes} title="Add Asset" description="Register equipment to maintain (AC, pumps, elevators, generators…)">
+            <Modal open={open} onClose={close} className="max-w-4xl" icon={Boxes} title="Add Asset" description="Register equipment to maintain (AC, pumps, elevators, generators…)">
                 {open && (
                     <AssetForm
                         {...lists}
                         preset={preset}
-                        onCancel={() => setOpen(false)}
+                        onCancel={close}
                         onSaved={(values, assetCode) => {
-                            setOpen(false);
+                            close();
                             setMessage(`${values.name} added as ${assetCode ?? "a new asset"}`);
                         }}
                     />

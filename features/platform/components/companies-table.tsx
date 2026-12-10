@@ -40,8 +40,9 @@ const columns = col.columns([
             <Link href={`/platform/companies/${row.original.id}`} className="block max-w-72 hover:text-primary-700">
                 <p className="truncate font-semibold text-ink">{row.original.name}</p>
                 {row.original.nameAr && (
-                    <p dir="rtl" className="truncate text-start text-caption text-ink-3">
-                        {row.original.nameAr}
+                    // Aligned to the start under the English name; the Arabic text itself runs right-to-left
+                    <p className="truncate text-start text-caption text-ink-3">
+                        <bdi dir="rtl">{row.original.nameAr}</bdi>
                     </p>
                 )}
             </Link>

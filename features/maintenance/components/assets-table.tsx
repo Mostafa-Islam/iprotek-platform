@@ -124,7 +124,7 @@ export default function AssetsTable({ data, editLists, compact = false, emptyTex
                 col.accessor((a) => a.warrantyDays ?? Number.MAX_SAFE_INTEGER, {
                     id: "warranty",
                     header: ({ column }) => <ColumnHeader column={column} title="Warranty" />,
-                    cell: ({ row }) => <WarrantyBadge expiry={row.original.warrantyExpiry} days={row.original.warrantyDays} />,
+                    cell: ({ row }) => <WarrantyBadge expiry={row.original.warrantyExpiry} days={row.original.warrantyDays} state={row.original.warrantyState} />,
                     meta: { className: "w-40" },
                 }),
 

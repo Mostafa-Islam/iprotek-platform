@@ -60,10 +60,15 @@ export type Asset = {
     purchaseCost?: number;  // QAR
     installDate?: string;
     warrantyExpiry?: string;
-    warrantyDays?: number;  // days left (negative = expired), computed on the server
+    warrantyDays?: number;  // days left (negative = expired) — computed by the API with the company's "today"
+    warrantyState: WarrantyState; // API rule (asset-rules.ts): none / expired / soon (≤ 30 days) / ok
+    warrantyAlert?: "soon" | "expired"; // assets in use only (a disposed asset never alerts) → stats, ?warranty= filter
     status: AssetStatus;
     criticality: AssetCriticality;
     notes?: string;
     createdAt: string;
     updatedAt: string;
 };
+
+// Warranty state sent by the API (the only copy of the rule is the API's asset-rules.ts)
+export type WarrantyState = "none" | "expired" | "soon" | "ok";

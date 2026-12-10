@@ -1,0 +1,24 @@
+/**
+ * File: features/dashboard/quick-actions.ts
+ * Purpose: Quick actions under the dashboard hero, as plain DATA (core, client-safe — links only, no module code):
+ *          each needs its module (if any) and its permission. "?new=1" opens the list page's Add form there (the page
+ *          checks the permission again and removes "new" from the URL when the form closes).
+ */
+import { BarChart3, ClipboardList, Package, Wrench, type LucideIcon } from "lucide-react";
+import type { ModuleKey } from "@/config/modules";
+import type { CurrentUser } from "@/features/auth/types";
+import { can, hasModule } from "@/lib/permissions";
+
+export type QuickAction = { key: string; label: string; href: string; icon: LucideIcon; module?: ModuleKey; permission: string };
+
+export const QUICK_ACTIONS: QuickAction[] = [
+    { key: "new-work-order", label: "New work order", href: "/work-orders?new=1", icon: Wrench, module: "maintenance", permission: "work-orders.create" },
+    { key: "new-request", label: "New request", href: "/work-requests?new=1", icon: ClipboardList, module: "maintenance", permission: "work-requests.create" },
+    { key: "add-asset", label: "Add asset", href: "/assets?new=1", icon: Package, module: "maintenance", permission: "assets.create" },
+    { key: "reports", label: "Reports", href: "/reports", icon: BarChart3, permission: "reports.view" },
+];
+
+// The quick actions this user may use
+export function visibleQuickActions(user: CurrentUser | undefined): QuickAction[] {
+    return QUICK_ACTIONS.filter((a) => hasModule(user, a.module) && can(user, a.permission));
+}

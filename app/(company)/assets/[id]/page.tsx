@@ -27,7 +27,7 @@ import { getBuildings, getLevels, getUnits } from "@/features/locations/data";
 import AssetOverview from "@/features/maintenance/components/asset-overview";
 import EditAssetButton from "@/features/maintenance/components/edit-asset-button";
 import { categoriesFromAssets, getAsset, getCategories } from "@/features/maintenance/data";
-import { ASSET_STATUS_LABEL, ASSET_STATUS_TONE, CRITICALITY_LABEL, CRITICALITY_TONE, warrantyState } from "@/features/maintenance/tones";
+import { ASSET_STATUS_LABEL, ASSET_STATUS_TONE, CRITICALITY_LABEL, CRITICALITY_TONE } from "@/features/maintenance/tones";
 import AddPartButton from "@/features/maintenance/parts/components/add-part-button";
 import PartUsageTable from "@/features/maintenance/parts/components/part-usage-table";
 import PartsTable from "@/features/maintenance/parts/components/parts-table";
@@ -92,8 +92,8 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
     const openOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status));
     const doneOrders = workOrders.filter((w) => w.status === "COMPLETED" || w.status === "CLOSED");
 
-    // Warranty card text + color
-    const warranty = warrantyState(asset.warrantyDays);
+    // Warranty card text + color (state from the API)
+    const warranty = asset.warrantyState;
     const warrantyValue = warranty === "none" ? "-" : warranty === "expired" ? "Expired" : `${asset.warrantyDays} days`;
     const warrantyTone = warranty === "expired" ? "danger" : warranty === "soon" ? "warning" : "success";
 

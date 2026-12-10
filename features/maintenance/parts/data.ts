@@ -7,8 +7,9 @@
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import type { CategoryColor } from "../types";
-import type { Part, PartDetail, PartFormOptions, PartMovement, PartStats, PartUsageLine } from "./types";
+import type { Part, PartDetail, PartFormOptions, PartMovement, PartStats, PartUsageLine, StockStatus } from "./types";
 
 // GET /parts → one row (same field names as Part, with nulls)
 type ApiPart = Omit<Part, "partNumber" | "brand" | "notes" | "defaultVendor" | "categoryColor"> & {
@@ -41,8 +42,8 @@ function toPart(p: ApiPart): Part {
 }
 
 // All parts + the 4 stats; optionally only those compatible with one asset (asset page)
-export async function getParts(filter: { assetId?: string } = {}): Promise<{ stats: PartStats; parts: Part[] }> {
-    const query = filter.assetId ? `?assetId=${filter.assetId}` : "";
+export async function getParts(filter: { assetId?: string; stock?: StockStatus[] } = {}): Promise<{ stats: PartStats; parts: Part[] }> {
+    const query = apiQuery(filter);
     const res = await apiGet<{ stats: PartStats; parts: ApiPart[] }>(`/parts${query}`);
     return { stats: res?.stats ?? { total: 0, inactive: 0, low: 0, out: 0, stockValue: 0 }, parts: (res?.parts ?? []).map(toPart) };
 }

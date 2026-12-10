@@ -6,6 +6,7 @@
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
 import "server-only";
 import { apiGet } from "@/lib/api";
+import { apiQuery } from "@/lib/url-filters";
 import type { CategoryColor } from "../types";
 import type { WorkOrderPriority, WorkOrderStatus } from "../work-orders/types";
 import type { LinkedWorkOrder, WorkRequest, WorkRequestFormOptions, WorkRequestPhoto, WorkRequestStatus } from "./types";
@@ -110,8 +111,9 @@ function toWorkRequest(r: ApiWorkRequest): WorkRequest {
 }
 
 // Requests in the user's scope (a requester: only their own)
-export async function getWorkRequests(): Promise<WorkRequest[]> {
-    const rows = (await apiGet<ApiWorkRequest[]>("/work-requests")) ?? [];
+// status = several statuses (the dashboard's "waiting for review" = SUBMITTED, APPROVED)
+export async function getWorkRequests(filter: { status?: WorkRequestStatus[] } = {}): Promise<WorkRequest[]> {
+    const rows = (await apiGet<ApiWorkRequest[]>(`/work-requests${apiQuery(filter)}`)) ?? [];
     return rows.map(toWorkRequest);
 }
 
