@@ -2,14 +2,14 @@
 /**
  * File: features/maintenance/work-orders/actions.ts
  * Purpose: Server Actions for work orders — create, edit, status change, checklist tick, comment, delete,
- *          and parts used (issue / return — they change stock, so the parts pages are reloaded too).
+ *          photos (before / after / other — FormData, checked by the API's magic bytes), and parts used (issue / return — they change stock, so the parts pages are reloaded too).
  *          A status change can flip an asset to / from Under Maintenance, so the asset and
  *          location pages are reloaded too.
  */
 import { revalidatePath } from "next/cache";
-import { type ApiResult, apiSend } from "@/lib/api";
+import { type ApiResult, apiSend, apiSendForm } from "@/lib/api";
 import type { WorkOrderPayload } from "./payload";
-import type { WorkOrderStatus } from "./types";
+import type { WorkOrderPhotoKind, WorkOrderStatus } from "./types";
 
 // Pages that show work orders or asset statuses
 function refresh() {
@@ -74,6 +74,23 @@ export async function issueWorkOrderPart(id: string, payload: { partId: string; 
 export async function returnWorkOrderPart(id: string, lineId: string, quantity: number): Promise<ApiResult<unknown>> {
     const result = await apiSend("POST", `/work-orders/${id}/parts/${lineId}/return`, { quantity });
     if (result.ok) refresh();
+    return result;
+}
+
+// Adds photos of one kind ("photos" entries of the form); finished work order → 409, wrong file → 400
+export async function uploadWorkOrderPhotos(id: string, kind: WorkOrderPhotoKind, form: FormData): Promise<ApiResult<{ count: number }>> {
+    const body = new FormData();
+    body.append("kind", kind);
+    for (const f of form.getAll("photos")) if (f instanceof File && f.size > 0) body.append("photos", f, f.name);
+    const result = await apiSendForm<{ count: number }>(`/work-orders/${id}/photos`, body);
+    if (result.ok) revalidatePath(`/work-orders/${id}`);
+    return result;
+}
+
+// Removes a photo (the uploader or work-orders.edit; only while open → 409)
+export async function deleteWorkOrderPhoto(id: string, photoId: string): Promise<ApiResult<unknown>> {
+    const result = await apiSend("DELETE", `/work-orders/${id}/photos/${photoId}`);
+    if (result.ok) revalidatePath(`/work-orders/${id}`);
     return result;
 }
 

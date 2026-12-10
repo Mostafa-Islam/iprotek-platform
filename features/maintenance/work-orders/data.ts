@@ -9,7 +9,8 @@ import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
-import type { IssuablePart, WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPartLine, WorkOrderPriority, WorkOrderStatus } from "./types";
+import type { WorkRequestPhoto } from "../work-requests/types";
+import type { IssuablePart, WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPartLine, WorkOrderPhoto, WorkOrderPriority, WorkOrderStatus } from "./types";
 
 // Checklist item as the API sends it
 type ApiTask = { id: string; title: string; done: boolean; doneAt: string | null; doneByName: string | null };
@@ -52,7 +53,8 @@ type ApiWorkOrder = {
     createdAt: string;
     updatedAt: string;
     activity?: WorkOrderActivity[];
-    request: { id: string; requestNumber: string } | null;
+    request: { id: string; requestNumber: string; photos?: WorkRequestPhoto[] } | null; // photos: detail only
+    photos?: (Omit<WorkOrderPhoto, "uploadedById"> & { uploadedById: string | null })[]; // detail only
     ppmPlan: { id: string; planNumber: string; title: string } | null;
     ppmPreviousOpen: boolean;
     ppmAssets: { id: string; assetCode: string; name: string }[];
@@ -124,6 +126,7 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
         updatedAt: w.updatedAt,
         activity: w.activity,
         request: w.request ?? undefined,
+        photos: w.photos?.map((p) => ({ ...p, uploadedById: opt(p.uploadedById) })),
         ppmPlan: w.ppmPlan ?? undefined,
         ppmPreviousOpen: w.ppmPreviousOpen,
         ppmAssets: w.ppmAssets,

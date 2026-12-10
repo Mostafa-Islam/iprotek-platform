@@ -1,7 +1,7 @@
 /**
  * File: components/ui/detail-header.tsx
  * Purpose: Header for detail pages — back button, blue title, sub-line (IDs),
- * badges and an Edit button on the right.
+ * badges and an Edit button on the right. Optional "media" (e.g. the asset's main photo) sits before the title.
  */
 import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
@@ -12,9 +12,10 @@ type DetailHeaderProps = {
   subtitle?: string;          // e.g. "BLD-002 • PRL"
   badges?: React.ReactNode;   // status badges next to the subtitle
   actions?: React.ReactNode;  // replaces the default Edit button if given
+  media?: React.ReactNode;    // small picture before the title (asset main photo)
 };
 
-export default function DetailHeader({ backHref, title, subtitle, badges, actions }: DetailHeaderProps) {
+export default function DetailHeader({ backHref, title, subtitle, badges, actions, media }: DetailHeaderProps) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="flex items-start gap-3">
@@ -26,6 +27,8 @@ export default function DetailHeader({ backHref, title, subtitle, badges, action
         >
           <ArrowLeft className="size-4 rtl:rotate-180" />
         </Link>
+
+        {media}
 
         {/* Title + sub-line + badges */}
         <div>

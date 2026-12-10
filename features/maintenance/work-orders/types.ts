@@ -7,6 +7,7 @@
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
 import type { PartUnit } from "../parts/types";
+import type { WorkRequestPhoto } from "../work-requests/types";
 
 export const WO_STATUSES = ["OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED"] as const;
 export type WorkOrderStatus = (typeof WO_STATUSES)[number];
@@ -38,10 +39,27 @@ export type WorkOrderPartLine = {
     issuedByName: string;
 };
 
+// Photos (Step 29): same kinds as the API enum; limits same as the API (it checks the real bytes)
+export const WO_PHOTO_KINDS = ["BEFORE", "AFTER", "OTHER"] as const;
+export type WorkOrderPhotoKind = (typeof WO_PHOTO_KINDS)[number];
+export const MAX_WO_PHOTOS = 10;
+export const MAX_WO_PHOTO_MB = 5;
+
+export type WorkOrderPhoto = {
+    id: string;
+    kind: WorkOrderPhotoKind;
+    fileName: string;
+    mimeType: string;
+    size: number;
+    uploadedById?: string;  // the uploader may delete it while the work order is open
+    uploadedByName: string;
+    createdAt: string;
+};
+
 // One row of the timeline
 export type WorkOrderActivity = {
     id: string;
-    type: "CREATED" | "UPDATED" | "STATUS_CHANGED" | "ASSIGNED" | "COMMENT";
+    type: "CREATED" | "UPDATED" | "STATUS_CHANGED" | "ASSIGNED" | "COMMENT" | "PHOTO";
     message: string;
     actorName: string;      // "System" for automation (asset status)
     createdAt: string;
@@ -87,7 +105,8 @@ export type WorkOrder = {
     createdAt: string;
     updatedAt: string;
     activity?: WorkOrderActivity[]; // detail page only
-    request?: { id: string; requestNumber: string }; // converted from this work request
+    request?: { id: string; requestNumber: string; photos?: WorkRequestPhoto[] }; // converted from this work request (photos: detail only)
+    photos?: WorkOrderPhoto[];  // detail page only
     // PPM
     ppmPlan?: { id: string; planNumber: string; title: string }; // generated from this plan
     ppmPreviousOpen: boolean;   // the plan's previous work order was still open when this one was made

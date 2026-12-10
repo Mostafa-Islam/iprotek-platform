@@ -6,7 +6,8 @@
  *          PPM (plans covering the asset + next due date, "Add PPM Plan" preset to this asset),
  *          Parts (compatible parts + parts used on its work orders, "Add Part" preset to this asset),
  *          Maintenance History (completed / closed work orders), Change History (audit log of the asset: who changed
- *          what, before → after; only with "audit-log.view"), Documents.
+ *          what, before → after; only with "audit-log.view"), Files (photos + PDF documents, Step 29; main photo
+ *          also as the header thumbnail).
  *          Work orders load only with "work-orders.view", PPM plans only with "ppm.view", parts only with
  *          "spare-parts.view" (the API scopes the work orders).
  */
@@ -26,7 +27,9 @@ import { getEntityHistory } from "@/features/audit-log/data";
 import { getBuildings, getLevels, getUnits } from "@/features/locations/data";
 import AssetOverview from "@/features/maintenance/components/asset-overview";
 import EditAssetButton from "@/features/maintenance/components/edit-asset-button";
-import { categoriesFromAssets, getAsset, getCategories } from "@/features/maintenance/data";
+import AssetFiles from "@/features/maintenance/components/asset-files";
+import AssetThumb from "@/features/maintenance/components/asset-thumb";
+import { categoriesFromAssets, getAsset, getAssetFiles, getCategories } from "@/features/maintenance/data";
 import { ASSET_STATUS_LABEL, ASSET_STATUS_TONE, CRITICALITY_LABEL, CRITICALITY_TONE } from "@/features/maintenance/tones";
 import AddPartButton from "@/features/maintenance/parts/components/add-part-button";
 import PartUsageTable from "@/features/maintenance/parts/components/part-usage-table";
@@ -74,7 +77,7 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
     const partCan = { create: userCan(user, "spare-parts.create"), edit: userCan(user, "spare-parts.edit"), delete: userCan(user, "spare-parts.delete") };
     // Audit log of the asset only with audit-log.view (otherwise the API's 403 would break the page)
     const canSeeAudit = userCan(user, "audit-log.view");
-    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions, auditRows] = await Promise.all([
+    const [buildings, levels, units, categories, workOrders, woOptions, ppm, ppmOptions, parts, partUsage, partOptions, auditRows, files] = await Promise.all([
         canEdit ? getBuildings() : [],
         canEdit ? getLevels() : [],
         canEdit ? getUnits() : [],
@@ -87,6 +90,7 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
         canSeeParts ? getPartUsage(asset.id) : [],
         canSeeParts && (partCan.create || partCan.edit || partCan.delete) ? getPartFormOptions() : undefined,
         canSeeAudit ? getEntityHistory("asset", asset.id) : undefined,
+        getAssetFiles(asset.id), // assets.view is enough; undefined = outside the user's buildings
     ]);
     // Not finished vs done (history)
     const openOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status));
@@ -103,6 +107,7 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                 backHref="/assets"
                 title={asset.name}
                 subtitle={`${asset.assetCode} • ${asset.categoryName}`}
+                media={<AssetThumb assetId={asset.id} mainPhotoId={asset.mainPhotoId} name={asset.name} size="lg" />}
                 badges={
                     <>
                         <Badge tone={ASSET_STATUS_TONE[asset.status]} dot>
@@ -230,9 +235,14 @@ async function AssetDetail({ params }: { params: Promise<{ id: string }> }) {
                         ),
                     },
                     {
-                        id: "documents",
-                        label: "Documents",
-                        content: <EmptyState icon={FileText} title="No documents" description="Manuals, warranty cards and photos will be uploaded here later." />,
+                        id: "files",
+                        label: "Files",
+                        count: files?.length,
+                        content: files ? (
+                            <AssetFiles assetId={asset.id} files={files} canEdit={canEdit} />
+                        ) : (
+                            <EmptyState icon={FileText} title="No access" description="This asset is outside your buildings." />
+                        ),
                     },
                 ]}
             />

@@ -8,7 +8,7 @@
 import "server-only";
 import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
-import type { Asset, AssetCriticality, AssetStatus, Category, CategoryColor, CategoryType, WarrantyState } from "./types";
+import type { Asset, AssetCriticality, AssetFile, AssetStatus, Category, CategoryColor, CategoryType, WarrantyState } from "./types";
 
 // GET /categories → one row
 type ApiCategory = {
@@ -49,6 +49,7 @@ type ApiAsset = {
     status: AssetStatus;
     criticality: AssetCriticality;
     notes: string | null;
+    mainPhotoId: string | null;
     createdAt: string;
     updatedAt: string;
 };
@@ -99,6 +100,7 @@ function toAsset(a: ApiAsset): Asset {
         status: a.status,
         criticality: a.criticality,
         notes: a.notes ?? undefined,
+        mainPhotoId: a.mainPhotoId ?? undefined,
         createdAt: a.createdAt,
         updatedAt: a.updatedAt,
     };
@@ -135,4 +137,10 @@ export function categoriesFromAssets(assets: Asset[]): Category[] {
         }
     }
     return [...byId.values()].sort((x, y) => x.name.localeCompare(y.name));
+}
+
+// Photos + PDF documents of one asset (Step 29). undefined = outside the user's buildings (API 404) — the asset
+// page then shows "No access" in the Files tab instead of failing.
+export async function getAssetFiles(assetId: string): Promise<AssetFile[] | undefined> {
+    return apiGet<AssetFile[]>(`/assets/${assetId}/files`);
 }

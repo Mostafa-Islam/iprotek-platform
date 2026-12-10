@@ -45,6 +45,7 @@ export const workOrderSettingsSchema = z.object({
     includeLaborCosts: z.boolean(),
     notifyRequesterOnComplete: z.boolean(),
     requireSignatureOnClose: z.boolean(),
+    requireAfterPhotoOnComplete: z.boolean(), // Step 29 (same as the API registry)
 });
 export type WorkOrderSettings = z.infer<typeof workOrderSettingsSchema>;
 

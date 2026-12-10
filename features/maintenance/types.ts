@@ -66,8 +66,27 @@ export type Asset = {
     status: AssetStatus;
     criticality: AssetCriticality;
     notes?: string;
+    mainPhotoId?: string;   // main photo → thumbnail (Step 29; /api/files/assets/<id>/<mainPhotoId>)
     createdAt: string;
     updatedAt: string;
+};
+
+// ---------- Asset files (Step 29): photos + PDF documents ----------
+
+// Limits: same as the API (src/maintenance/assets/asset.schema.ts), which decides the kind by the file's bytes
+export const MAX_ASSET_FILES = 20;
+export const MAX_ASSET_PHOTO_MB = 5;
+export const MAX_ASSET_DOCUMENT_MB = 10;
+
+export type AssetFile = {
+    id: string;
+    kind: "PHOTO" | "DOCUMENT";
+    fileName: string;
+    mimeType: string;
+    size: number;
+    isMain: boolean;        // the asset's main photo (one at most)
+    uploadedByName: string;
+    createdAt: string;
 };
 
 // Warranty state sent by the API (the only copy of the rule is the API's asset-rules.ts)

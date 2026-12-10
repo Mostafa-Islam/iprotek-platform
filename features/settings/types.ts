@@ -58,5 +58,6 @@ export const WORK_ORDER_TOGGLES = [
     { key: "includeLaborCosts", label: "Include labor costs", description: "Labor time × hourly rate is added to the work-order cost" },
     { key: "notifyRequesterOnComplete", label: "Notify the requester on completion", description: "The requester gets a message when the work is done" },
     { key: "requireSignatureOnClose", label: "Require a signature to close", description: "The technician must collect a signature before closing" },
+    { key: "requireAfterPhotoOnComplete", label: "Require an after photo to complete", description: "A work order can be completed only with at least one After photo" },
 ] as const;
 export type WorkOrderToggleKey = (typeof WORK_ORDER_TOGGLES)[number]["key"];

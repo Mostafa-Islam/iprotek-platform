@@ -4,7 +4,8 @@
  * Purpose: Status buttons of the work-order detail header — Start, Hold, Resume, Complete,
  *          Close / Approve, Reopen, Cancel — shown by the current status and the user's permissions
  *          (edit; Close also needs approve). Start / Resume run at once; the others open StatusDialog.
- *          Complete is disabled while checklist items are unticked. Cancel warns that issued parts go back to stock.
+ *          Complete is disabled while checklist items are unticked, or — setting "Require an after photo to
+ *          complete" — while there is no After photo. Cancel warns that issued parts go back to stock.
  */
 import { useState, useTransition } from "react";
 import { CheckCheck, CircleCheck, Loader2, Pause, Play, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
@@ -35,9 +36,10 @@ type StatusActionsProps = {
     can: WorkOrderPermissions;
     openTasks?: number; // unticked checklist items → "Complete" disabled
     partsToReturn?: number; // part lines still issued (shown in the Cancel dialog)
+    afterPhotos?: number; // AFTER photos (setting requireAfterPhotoOnComplete)
 };
 
-export default function StatusActions({ workOrderId, woNumber, status, settings, can, openTasks = 0, partsToReturn = 0 }: StatusActionsProps) {
+export default function StatusActions({ workOrderId, woNumber, status, settings, can, openTasks = 0, partsToReturn = 0, afterPhotos = 0 }: StatusActionsProps) {
     const [dialog, setDialog] = useState<StatusAction | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
@@ -61,13 +63,18 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
                     const Icon = ICON[a.key];
                     // The main move of each status is the blue button; cancel is red; others outlined
                     const main = a.key === "start" || a.key === "resume" || a.key === "complete" || a.key === "close";
-                    // Checklist not finished → can't complete (the API checks it too)
-                    const blocked = a.key === "complete" && openTasks > 0;
+                    // Checklist not finished / no after photo (setting) → can't complete (the API checks it too)
+                    const blockReason =
+                        a.key !== "complete" ? null
+                        : openTasks > 0 ? `Tick all checklist items first (${openTasks} left)`
+                        : settings.requireAfterPhotoOnComplete && afterPhotos === 0 ? "Add an after photo first (Photos → Add photos)"
+                        : null;
+                    const blocked = !!blockReason;
                     return (
                         <button
                             key={a.key}
                             type="button"
-                            title={blocked ? `Tick all checklist items first (${openTasks} left)` : undefined}
+                            title={blockReason ?? undefined}
                             disabled={pending || blocked}
                             onClick={() => (a.dialog ? setDialog(a) : runNow(a))}
                             className={cn(

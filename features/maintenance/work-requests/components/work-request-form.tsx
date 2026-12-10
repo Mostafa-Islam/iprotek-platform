@@ -15,6 +15,7 @@ import Field, { inputClass } from "@/components/ui/form/field";
 import FileDrop from "@/components/ui/form/file-drop";
 import FormSection from "@/components/ui/form/form-section";
 import LocationPicker, { type LocationValue } from "@/features/locations/components/location-picker";
+import { uploadProblem } from "@/lib/upload-checks";
 import { cn } from "@/lib/utils";
 import { WO_PRIORITY_OPTIONS } from "../../work-orders/tones";
 import { createWorkRequest, updateWorkRequest } from "../actions";
@@ -28,9 +29,6 @@ type WorkRequestFormProps = {
     onCancel: () => void;
     onSaved: (message: string) => void;
 };
-
-// Types the browser says it is (quick check only — the API reads the bytes)
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function WorkRequestForm({ options, request, onCancel, onSaved }: WorkRequestFormProps) {
     const [photos, setPhotos] = useState<File[]>([]);
@@ -59,13 +57,9 @@ export default function WorkRequestForm({ options, request, onCancel, onSaved }:
     // Quick photo checks (count with the ones already saved, size, type)
     const already = request?.photoCount ?? 0;
     const choosePhotos = (files: File[]) => {
-        setPhotoError(null);
-        if (already + files.length > MAX_PHOTOS) return setPhotoError(`At most ${MAX_PHOTOS} photos per request${already ? ` (${already} already added)` : ""}`);
-        const big = files.find((f) => f.size > MAX_PHOTO_MB * 1024 * 1024);
-        if (big) return setPhotoError(`"${big.name}" is larger than ${MAX_PHOTO_MB} MB`);
-        const wrong = files.find((f) => !IMAGE_TYPES.includes(f.type));
-        if (wrong) return setPhotoError(`"${wrong.name}" is not a JPG, PNG or WebP image`);
-        setPhotos(files);
+        const problem = uploadProblem(files, { kinds: ["image"], maxMb: { image: MAX_PHOTO_MB }, maxCount: MAX_PHOTOS, already, countLabel: "photos per request" });
+        setPhotoError(problem);
+        if (!problem) setPhotos(files);
     };
 
     // Send / save; photos go in the same Server Action call as FormData

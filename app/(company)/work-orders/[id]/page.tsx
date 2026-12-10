@@ -6,6 +6,8 @@
  *          the left, and the Activity timeline with a comment box on the right.
  *          Parts Used card (issue / return while open, labor + parts = total cost); the issuable parts load only
  *          when the user may edit this work order.
+ *          Photos card (Step 29): Before / After / Other tabs + "From request" (the converted request's photos),
+ *          upload / delete while open; the "after photo required" setting also disables Complete.
  *          Change history (audit log: edits with before → after, assignees, status, stock moves of its parts are on
  *          the part) below the parts — only with "audit-log.view" (the API's 403 would break the page otherwise).
  *          Outside the user's data scope the API answers 404 → "not found" page.
@@ -25,6 +27,7 @@ import StatusActions from "@/features/maintenance/work-orders/components/status-
 import WorkOrderChecklist from "@/features/maintenance/work-orders/components/work-order-checklist";
 import WorkOrderDetails from "@/features/maintenance/work-orders/components/work-order-details";
 import WorkOrderParts from "@/features/maintenance/work-orders/components/work-order-parts";
+import WorkOrderPhotos from "@/features/maintenance/work-orders/components/work-order-photos";
 import { getWorkOrder, getWorkOrderFormOptions, getWorkOrderPartsOptions } from "@/features/maintenance/work-orders/data";
 import { FINAL_STATUSES, OPEN_STATUSES } from "@/features/maintenance/work-orders/status";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE, WO_STATUS_LABEL, WO_STATUS_TONE } from "@/features/maintenance/work-orders/tones";
@@ -58,6 +61,7 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
     const partsEditable = can.edit && OPEN_STATUSES.includes(workOrder.status);
     const partsOptions = partsEditable ? await getWorkOrderPartsOptions(workOrder.id) : [];
     const lines = workOrder.parts ?? [];
+    const photos = workOrder.photos ?? [];
     // Audit rows of this work order (only with audit-log.view)
     const auditRows = userCan(user, "audit-log.view") ? await getEntityHistory("work-order", workOrder.id) : undefined;
 
@@ -80,7 +84,7 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                 actions={
                     options && (
                         <div className="flex flex-wrap items-center gap-2">
-                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} openTasks={openTasks} partsToReturn={lines.filter((l) => l.returnable > 0).length} />
+                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} openTasks={openTasks} partsToReturn={lines.filter((l) => l.returnable > 0).length} afterPhotos={photos.filter((p) => p.kind === "AFTER").length} />
                             {editable && <EditWorkOrderButton workOrder={workOrder} options={options} />}
                         </div>
                     )
@@ -93,6 +97,15 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                     {/* Checklist first: it's what the technician works through */}
                     {tasks.length > 0 && <WorkOrderChecklist workOrderId={workOrder.id} tasks={tasks} editable={can.edit && OPEN_STATUSES.includes(workOrder.status)} />}
                     <WorkOrderDetails workOrder={workOrder} />
+                    <WorkOrderPhotos
+                        workOrderId={workOrder.id}
+                        photos={photos}
+                        request={workOrder.request?.photos ? { requestNumber: workOrder.request.requestNumber, photos: workOrder.request.photos } : undefined}
+                        open={OPEN_STATUSES.includes(workOrder.status)}
+                        canEdit={can.edit}
+                        userId={user?.id ?? ""}
+                        afterPhotoRequired={!!options?.settings.requireAfterPhotoOnComplete}
+                    />
                     <WorkOrderParts
                         workOrderId={workOrder.id}
                         lines={lines}

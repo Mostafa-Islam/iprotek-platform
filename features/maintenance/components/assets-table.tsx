@@ -2,7 +2,7 @@
 /**
  * File: features/maintenance/components/assets-table.tsx
  * Purpose: Assets list — filter bar (building, category, status, criticality) above the shared
- *          DataTable: code, name + category, location (building / level / unit), status,
+ *          DataTable: code, main photo thumbnail + name + category, location (building / level / unit), status,
  *          criticality, warranty ("Expired" / "Expires in X days"), view + ⋯ actions.
  *          compact = building / unit detail pages: no filter bar.
  *          Without "editLists" the rows only get the View link (no ⋯ menu) — the core pages
@@ -21,6 +21,7 @@ import { ASSET_STATUS_LABEL, ASSET_STATUS_OPTIONS, ASSET_STATUS_TONE, CRITICALIT
 import type { Asset } from "../types";
 import type { AssetFormLists } from "./asset-form";
 import AssetRowActions from "./asset-row-actions";
+import AssetThumb from "./asset-thumb";
 import WarrantyBadge from "./warranty-badge";
 
 const col = columnHelper<Asset>();
@@ -78,9 +79,12 @@ export default function AssetsTable({ data, editLists, compact = false, emptyTex
                 col.accessor("name", {
                     header: ({ column }) => <ColumnHeader column={column} title="Asset" />,
                     cell: ({ row }) => (
-                        <div>
-                            <p className="font-semibold text-ink">{row.original.name}</p>
-                            <Badge tone={row.original.categoryColor}>{row.original.categoryName}</Badge>
+                        <div className="flex items-center gap-3">
+                            <AssetThumb assetId={row.original.id} mainPhotoId={row.original.mainPhotoId} name={row.original.name} />
+                            <div>
+                                <p className="font-semibold text-ink">{row.original.name}</p>
+                                <Badge tone={row.original.categoryColor}>{row.original.categoryName}</Badge>
+                            </div>
                         </div>
                     ),
                     filterFn: "includesString",

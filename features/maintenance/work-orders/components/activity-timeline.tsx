@@ -7,7 +7,7 @@
  */
 import FormattedDate from "@/components/ui/formatted-date";
 import { useState, useTransition } from "react";
-import { ArrowRightLeft, History, Loader2, MessageSquare, Pencil, PlusCircle, Send, Users, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, Camera, History, Loader2, MessageSquare, Pencil, PlusCircle, Send, Users, type LucideIcon } from "lucide-react";
 import { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
 import { addWorkOrderComment } from "../actions";
@@ -20,6 +20,7 @@ const LOOK: Record<WorkOrderActivity["type"], { icon: LucideIcon; className: str
     STATUS_CHANGED: { icon: ArrowRightLeft, className: "bg-warning-soft text-warning-ink" },
     ASSIGNED: { icon: Users, className: "bg-indigo-soft text-indigo" },
     COMMENT: { icon: MessageSquare, className: "bg-teal-soft text-teal" },
+    PHOTO: { icon: Camera, className: "bg-purple-soft text-purple" }, // photos added / removed (Step 29)
 };
 
 type ActivityTimelineProps = { workOrderId: string; activity: WorkOrderActivity[] };

@@ -108,8 +108,9 @@ export async function apiSendForm<T>(path: string, form: FormData, tooLarge = "A
     const json = await res.json().catch(() => null);
     if (!res.ok) {
         const message = json?.message;
-        // 413 = a file over the size limit (multer)
-        if (res.status === 413) return { ok: false, error: tooLarge };
+        // 413 = a file over the size limit: the API's own message names the file ("x.jpg" is larger than 5 MB);
+        // multer's ("File too large") is replaced by the caller's text
+        if (res.status === 413) return { ok: false, error: typeof message === "string" && message.includes("larger than") ? message : tooLarge };
         return { ok: false, error: Array.isArray(message) ? message.join(" • ") : (message ?? `API error ${res.status}`) };
     }
     return { ok: true, data: json as T };
