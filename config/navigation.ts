@@ -91,6 +91,7 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Assets", href: "/reports/assets", permission: "reports.view", module: "maintenance" },
                     { label: "Spare Parts", href: "/reports/parts", permission: "reports.view", module: "maintenance" },
                     { label: "Work Requests", href: "/reports/work-requests", permission: "reports.view", module: "maintenance" },
+                    { label: "Contractor Defects", href: "/reports/defects", permission: "reports.view", module: "maintenance" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27

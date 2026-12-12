@@ -1,7 +1,7 @@
 /**
  * File: features/maintenance/reports/filters-config.ts
  * Purpose: Which filters each report shows (client-safe): building, category (of which type), status (which list),
- *          technician, period. The API checks the status per report (400) — keep these lists equal to its labels.
+ *          technician, contractor (defects, Step 36), period. The API checks the status per report (400) — keep these lists equal to its labels.
  */
 import type { ReportKey } from "./types";
 
@@ -29,9 +29,24 @@ const REQUEST_STATUSES: Option[] = [
     { value: "CANCELLED", label: "Withdrawn" },
 ];
 
+// DLP defects (Step 36) — same labels as the API's DEFECT_STATUS_LABEL
+const DEFECT_STATUSES: Option[] = [
+    { value: "REPORTED", label: "Reported" },
+    { value: "ELIGIBLE", label: "Eligible" },
+    { value: "NOT_ELIGIBLE", label: "Not eligible" },
+    { value: "SENT", label: "Sent to contractor" },
+    { value: "INSPECTED", label: "Inspected" },
+    { value: "RECTIFIED", label: "Rectified" },
+    { value: "REOPENED", label: "Reopened" },
+    { value: "CLOSED", label: "Closed" },
+    { value: "CONVERTED", label: "Converted to work order" },
+    { value: "CANCELLED", label: "Cancelled" },
+];
+
 export type ReportFilterConfig = {
     building: boolean;
-    categoryType?: "ASSET" | "PART" | "WORK_ORDER" | "PM"; // category filter of this type
+    categoryType?: "ASSET" | "PART" | "WORK_ORDER" | "PM" | "DEFECT"; // category filter of this type
+    contractor?: boolean; // DLP contractor (defects report)
     statuses?: Option[];
     technician: boolean;
     period: boolean; // PPM: month / week buckets
@@ -45,4 +60,5 @@ export const REPORT_FILTERS: Record<ReportKey, ReportFilterConfig> = {
     assets: { building: true, categoryType: "ASSET", statuses: ASSET_STATUSES, technician: false, period: false, dateHint: "Work orders and parts cost in" },
     parts: { building: false, categoryType: "PART", technician: false, period: false, dateHint: "Movements and parts used in" },
     "work-requests": { building: true, categoryType: "WORK_ORDER", statuses: REQUEST_STATUSES, technician: false, period: false, dateHint: "Requests sent in" },
+    defects: { building: true, categoryType: "DEFECT", statuses: DEFECT_STATUSES, contractor: true, technician: false, period: false, dateHint: "Defects reported in" },
 };

@@ -20,7 +20,7 @@ export async function getReport(key: ReportKey, filters: ReportFilters): Promise
     return apiGet<ReportResult>(`/reports/${key}?${reportQuery(filters)}`);
 }
 
-// Buildings / categories / technicians for the filter bar
+// Buildings / categories / technicians / contractors for the filter bar
 export async function getReportFormOptions(): Promise<ReportFormOptions> {
-    return (await apiGet<ReportFormOptions>("/reports/form-options")) ?? { buildings: [], categories: [], technicians: [] };
+    return (await apiGet<ReportFormOptions>("/reports/form-options")) ?? { buildings: [], categories: [], technicians: [], contractors: [] };
 }

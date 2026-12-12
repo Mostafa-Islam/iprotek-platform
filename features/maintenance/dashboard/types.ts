@@ -61,6 +61,12 @@ export type CompanyDashboard = {
     };
     // "to book" only with work-orders.edit; the whole section only with work-orders.view
     visits?: { toBook?: Top<DashboardVisit>; today?: Top<DashboardVisit> };
+    // DLP (Step 36): defects parts with defects.view, periods with dlp-periods.view
+    dlp?: {
+        overdueDefects?: Top<{ id: string; defectNumber: string; title: string; targetDate: string | null; vendorName: string | null; buildingName: string; unitNumber: string | null }>;
+        byContractor?: Top<{ vendorId: string; vendorName: string; open: number; overdue: number }> & { statuses: string[] };
+        periods?: Top<{ id: string; code: string; buildingName: string; vendorName: string; endDate: string; daysLeft: number | null; openDefects: number }> & { ended: number };
+    };
 };
 
 export type OwnDashboard = {

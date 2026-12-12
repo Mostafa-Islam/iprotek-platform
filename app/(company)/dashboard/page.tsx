@@ -21,7 +21,10 @@ import DashboardHero from "@/features/dashboard/components/dashboard-hero";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
 import {
+    DefectsByContractorWidget,
+    DlpEndingWidget,
     LowStockWidget,
+    OverdueDefectsWidget,
     MaintenanceKpisWidget,
     MyRequestsWidget,
     MyWorkWidget,
@@ -48,6 +51,9 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     warranties: WarrantyWidget,
     "visits-to-book": VisitsToBookWidget,
     "visits-today": TodaysVisitsWidget,
+    "defects-overdue": OverdueDefectsWidget,
+    "defects-by-contractor": DefectsByContractorWidget,
+    "dlp-ending": DlpEndingWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

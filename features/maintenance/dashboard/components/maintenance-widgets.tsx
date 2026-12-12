@@ -8,9 +8,14 @@
  *          good zero turns calm ("All on time"). Uses the core widget parts (module → core imports are allowed).
  *          Tenant visits (Step 35): "Visits to book" and "Today's visits" (= /appointments?view=to-book / today), and
  *          today's visits first in "My work".
+ *          DLP (Step 36): "Overdue defects" (= /defects?overdue=1), "Defects with contractors" per contractor (the links use the
+ *          API's own status list) and "DLP ending soon" (= /dlp-periods?alert=ending, + the ended ones not closed yet).
  */
 import {
     AlarmClock,
+    BadgeCheck,
+    Bug,
+    HardHat,
     BarChart3,
     CalendarClock,
     CalendarRange,
@@ -374,6 +379,89 @@ export async function TodaysVisitsWidget() {
     return (
         <WidgetCard title="Today's visits" icon={DoorOpen} iconTone="success" viewAll={viewAll("/appointments?view=today", list.total)}>
             <TopList accent="success" empty="No tenant visits today." rows={list.rows.map((v) => visitRow(v, tz, true))} />
+        </WidgetCard>
+    );
+}
+
+// ---------- DLP (Step 36) ----------
+export async function OverdueDefectsWidget() {
+    const d = await company();
+    const list = d?.dlp?.overdueDefects;
+    if (!d || !list) return null;
+    return (
+        <WidgetCard title="Overdue defects" icon={Bug} iconTone="danger" viewAll={viewAll("/defects?overdue=1", list.total)}>
+            <TopList
+                accent="danger"
+                rows={list.rows.map((x): TopRow => {
+                    // "3 days late" = the API's today − the fix-by date
+                    const late = x.targetDate ? daysBetween(x.targetDate, d.today) : 0;
+                    return {
+                        key: x.id,
+                        href: `/defects/${x.id}`,
+                        primary: `${x.defectNumber} · ${x.title}`,
+                        secondary: [x.vendorName, [x.buildingName, x.unitNumber].filter(Boolean).join(" / ")].filter(Boolean).join(" · "),
+                        right: late > 0 ? `${late} day${late === 1 ? "" : "s"} late` : "Overdue",
+                        rightTone: "danger",
+                    };
+                })}
+                empty={
+                    <WidgetEmpty icon={CircleCheck} tone="success">
+                        Contractors are on time
+                    </WidgetEmpty>
+                }
+            />
+        </WidgetCard>
+    );
+}
+
+export async function DefectsByContractorWidget() {
+    const list = (await company())?.dlp?.byContractor;
+    if (!list) return null;
+    const statuses = list.statuses.join(",");
+    return (
+        <WidgetCard title="Defects with contractors" icon={HardHat} iconTone="indigo" viewAll={viewAll(`/defects?status=${statuses}`, list.total)}>
+            <TopList
+                accent="indigo"
+                empty="No defects waiting on contractors."
+                rows={list.rows.map(
+                    (c): TopRow => ({
+                        key: c.vendorId,
+                        href: `/defects?vendorId=${c.vendorId}&status=${statuses}`,
+                        primary: c.vendorName,
+                        secondary: `${c.open} open`,
+                        badge: c.overdue ? { label: `${c.overdue} overdue`, tone: "danger" } : { label: "On time", tone: "success" },
+                        accent: c.overdue ? "danger" : undefined,
+                    }),
+                )}
+            />
+        </WidgetCard>
+    );
+}
+
+export async function DlpEndingWidget() {
+    const list = (await company())?.dlp?.periods;
+    if (!list) return null;
+    return (
+        <WidgetCard title="DLP ending soon" icon={BadgeCheck} iconTone="warning" viewAll={viewAll("/dlp-periods?alert=ending", list.total)}>
+            {/* Ended but not closed: its own link (another filter → never mixed into the total above) */}
+            {list.ended > 0 && (
+                <div className="mb-3">
+                    <KpiTile size="slim" label="Ended, not closed" value={list.ended} caption="Close them once their defects are done" href="/dlp-periods?alert=ended" tone="danger" icon={AlarmClock} />
+                </div>
+            )}
+            <TopList
+                accent="warning"
+                empty="No DLP period ends in the next 60 days."
+                rows={list.rows.map(
+                    (p): TopRow => ({
+                        key: p.id,
+                        href: `/dlp-periods/${p.id}`,
+                        primary: `${p.code} · ${p.buildingName}`,
+                        secondary: `${p.vendorName} · ${p.openDefects} open defect(s)`,
+                        right: p.daysLeft === 0 ? "Ends today" : `In ${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"}`,
+                    }),
+                )}
+            />
         </WidgetCard>
     );
 }

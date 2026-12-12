@@ -43,6 +43,10 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     // ---------- Asset & Maintenance: tenant visits (Step 35) — the API sends "to book" only with work-orders.edit ----------
     { key: "visits-to-book", title: "Visits to book", module: "maintenance", scope: "company", size: "half", anyOf: ["work-orders.edit"] },
     { key: "visits-today", title: "Today's visits", module: "maintenance", scope: "company", size: "half", anyOf: ["work-orders.view"] },
+    // ---------- Asset & Maintenance: DLP tracking (Step 36) ----------
+    { key: "defects-overdue", title: "Overdue defects", module: "maintenance", scope: "company", size: "third", anyOf: ["defects.view"] },
+    { key: "defects-by-contractor", title: "Defects with contractors", module: "maintenance", scope: "company", size: "third", anyOf: ["defects.view"] },
+    { key: "dlp-ending", title: "DLP ending soon", module: "maintenance", scope: "company", size: "third", anyOf: ["dlp-periods.view"] },
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },

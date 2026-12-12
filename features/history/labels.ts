@@ -3,11 +3,12 @@
  * Purpose: Labels, icons and colours of the history timeline (client-safe, CORE). Colours mean the same as on the
  *          dashboard activity: created = success, status = warning, deleted / disposed = danger, moves = indigo.
  *          The status labels are a small copy (core never imports module code): work-order and request statuses
- *          are plain strings here; an unknown one is shown as it is.
+ *          are plain strings here; an unknown one is shown as it is. Step 36: DLP defects (type "defect", their own statuses).
  */
 import {
     ArrowRightLeft,
     Boxes,
+    Bug,
     CalendarCheck,
     ClipboardList,
     DoorClosed,
@@ -31,6 +32,7 @@ export const HISTORY_TYPE_LABEL: Record<HistoryEventType, string> = {
     ppm: "PPM",
     "work-request": "Work requests",
     appointment: "Tenant visits",
+    defect: "Defects (DLP)",
     asset: "Assets",
     parts: "Parts used",
     resident: "Residents",
@@ -45,6 +47,7 @@ const TYPE_STYLE: Record<HistoryEventType, { icon: LucideIcon; tone: string }> =
     ppm: { icon: CalendarCheck, tone: "bg-teal-soft text-teal" },
     "work-request": { icon: ClipboardList, tone: "bg-purple-soft text-purple" },
     appointment: { icon: DoorOpen, tone: "bg-indigo-soft text-indigo" },
+    defect: { icon: Bug, tone: "bg-warning-soft text-warning" },
     asset: { icon: Boxes, tone: "bg-indigo-soft text-indigo" },
     parts: { icon: Package, tone: "bg-teal-soft text-teal" },
     resident: { icon: LogIn, tone: "bg-success-soft text-success" },
@@ -71,7 +74,7 @@ const KIND_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
 
 export function eventStyle(e: Pick<HistoryEvent, "type" | "kind">) {
     // Work orders keep their type icon; for other types the kind (moved out, deleted…) says more
-    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request") return TYPE_STYLE[e.type];
+    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request" || e.type === "defect") return TYPE_STYLE[e.type];
     return KIND_STYLE[e.kind] ?? TYPE_STYLE[e.type];
 }
 
@@ -99,9 +102,11 @@ export const KIND_LABEL: Record<string, string> = {
     done: "Done",
     "no-access": "No access",
     cancelled: "Cancelled",
+    // DLP defects (Step 36)
+    reported: "Reported",
 };
 
-// ---------- Statuses (work orders + requests) ----------
+// ---------- Statuses (work orders + requests + DLP defects) ----------
 
 export const HISTORY_STATUS_LABEL: Record<string, string> = {
     OPEN: "Open",
@@ -114,6 +119,14 @@ export const HISTORY_STATUS_LABEL: Record<string, string> = {
     APPROVED: "Approved",
     REJECTED: "Rejected",
     CONVERTED: "Converted",
+    // DLP defects only (CLOSED / CONVERTED / CANCELLED are shared)
+    REPORTED: "Reported",
+    ELIGIBLE: "Eligible",
+    NOT_ELIGIBLE: "Not eligible",
+    SENT: "Sent to contractor",
+    INSPECTED: "Inspected",
+    RECTIFIED: "Rectified",
+    REOPENED: "Reopened",
 };
 
 export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
@@ -127,10 +140,20 @@ export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
     APPROVED: "indigo",
     REJECTED: "danger",
     CONVERTED: "success",
+    REPORTED: "primary",
+    ELIGIBLE: "teal",
+    NOT_ELIGIBLE: "neutral",
+    SENT: "indigo",
+    INSPECTED: "purple",
+    RECTIFIED: "warning",
+    REOPENED: "danger",
 };
 
-// Status filter: work-order statuses, then request-only ones (CANCELLED is shared)
-export const HISTORY_STATUS_OPTIONS = ["OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED", "SUBMITTED", "APPROVED", "REJECTED", "CONVERTED"].map((value) => ({
+// Status filter: work-order statuses, then request-only ones, then defect-only ones (CANCELLED / CLOSED / CONVERTED are shared)
+export const HISTORY_STATUS_OPTIONS = [
+    "OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED", "SUBMITTED", "APPROVED", "REJECTED", "CONVERTED",
+    "REPORTED", "ELIGIBLE", "NOT_ELIGIBLE", "SENT", "INSPECTED", "RECTIFIED", "REOPENED",
+].map((value) => ({
     value,
     label: HISTORY_STATUS_LABEL[value],
 }));

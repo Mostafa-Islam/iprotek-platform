@@ -4,7 +4,7 @@
  *          each needs its module (if any) and its permission. "?new=1" opens the list page's Add form there (the page
  *          checks the permission again and removes "new" from the URL when the form closes).
  */
-import { BarChart3, ClipboardList, Package, Wrench, type LucideIcon } from "lucide-react";
+import { BarChart3, Bug, ClipboardList, Package, Wrench, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 import type { CurrentUser } from "@/features/auth/types";
 import { can, hasModule } from "@/lib/permissions";
@@ -15,6 +15,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
     { key: "new-work-order", label: "New work order", href: "/work-orders?new=1", icon: Wrench, module: "maintenance", permission: "work-orders.create" },
     { key: "new-request", label: "New request", href: "/work-requests?new=1", icon: ClipboardList, module: "maintenance", permission: "work-requests.create" },
     { key: "add-asset", label: "Add asset", href: "/assets?new=1", icon: Package, module: "maintenance", permission: "assets.create" },
+    { key: "report-defect", label: "Report a defect", href: "/defects?new=1", icon: Bug, module: "maintenance", permission: "defects.create" }, // Step 36
     { key: "reports", label: "Reports", href: "/reports", icon: BarChart3, permission: "reports.view" },
 ];
 

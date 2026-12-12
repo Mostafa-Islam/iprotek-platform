@@ -1,6 +1,6 @@
 /**
  * File: app/(company)/reports/[report]/page.tsx
- * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests>
+ * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects>
  *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
  * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
  *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
@@ -53,6 +53,7 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
         categoryId: text("categoryId"),
         status: text("status"),
         staffId: text("staffId"),
+        vendorId: text("vendorId"),
         period: text("period") === "week" ? "week" : key === "ppm" ? "month" : undefined,
     };
 

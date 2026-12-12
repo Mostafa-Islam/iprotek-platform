@@ -92,6 +92,9 @@ export default function ReportFiltersBar({ reportKey, filters, options, today }:
                 {config.technician && (
                     <FilterSelect label="Technicians" value={filters.staffId ?? ""} options={options.technicians.map((t) => ({ value: t.id, label: `${t.name} (${t.employeeId})` }))} onChange={(v) => apply({ staffId: v })} />
                 )}
+                {config.contractor && (
+                    <FilterSelect label="Contractors" value={filters.vendorId ?? ""} options={options.contractors.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => apply({ vendorId: v })} />
+                )}
                 {config.period && (
                     <select aria-label="Group by" value={filters.period ?? "month"} onChange={(e) => apply({ period: e.target.value as "week" | "month" })} className={cn(inputClass, "h-9 w-auto")}>
                         <option value="month">Per month</option>

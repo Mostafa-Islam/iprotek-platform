@@ -5,7 +5,7 @@
  */
 
 // Event types = the "Type" filter (same order as the API)
-export const HISTORY_TYPES = ["work-order", "ppm", "work-request", "appointment", "asset", "parts", "resident", "change"] as const; // "appointment" = tenant visits (Step 35)
+export const HISTORY_TYPES = ["work-order", "ppm", "work-request", "appointment", "defect", "asset", "parts", "resident", "change"] as const; // "appointment" = tenant visits (Step 35), "defect" = DLP defects (Step 36)
 export type HistoryEventType = (typeof HISTORY_TYPES)[number];
 
 // One thing that happened in the place
