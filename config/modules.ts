@@ -62,6 +62,9 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
     ],
     users: [
         { key: "residents", label: "Users (Residents)", actions: ALL },
+        // Personal documents of residents (QID, passport, lease…): apart from residents.view on purpose —
+        // the Auditor role does NOT get them; Edit = upload, change details, delete
+        { key: "resident-documents", label: "Resident Documents", actions: ["view", "edit"] },
         { key: "staff", label: "Staff", actions: CRUD }, // core: used by Maintenance and TimeTec TA
         { key: "admins", label: "Admins", actions: CRUD },
         { key: "roles", label: "Roles & Permissions", actions: ["view", "create", "edit", "delete"] },

@@ -1,0 +1,117 @@
+/**
+ * File: features/history/labels.ts
+ * Purpose: Labels, icons and colours of the history timeline (client-safe, CORE). Colours mean the same as on the
+ *          dashboard activity: created = success, status = warning, deleted / disposed = danger, moves = indigo.
+ *          The status labels are a small copy (core never imports module code): work-order and request statuses
+ *          are plain strings here; an unknown one is shown as it is.
+ */
+import {
+    ArrowRightLeft,
+    Boxes,
+    CalendarCheck,
+    ClipboardList,
+    LogIn,
+    LogOut,
+    Package,
+    Pencil,
+    Plus,
+    Trash2,
+    Wrench,
+    type LucideIcon,
+} from "lucide-react";
+import type { BadgeTone } from "@/components/ui/badge";
+import type { HistoryEvent, HistoryEventType } from "./types";
+
+// ---------- Types ----------
+
+export const HISTORY_TYPE_LABEL: Record<HistoryEventType, string> = {
+    "work-order": "Work orders",
+    ppm: "PPM",
+    "work-request": "Work requests",
+    asset: "Assets",
+    parts: "Parts used",
+    resident: "Residents",
+    change: "Record changes",
+};
+
+export const HISTORY_TYPE_OPTIONS = (Object.keys(HISTORY_TYPE_LABEL) as HistoryEventType[]).map((value) => ({ value, label: HISTORY_TYPE_LABEL[value] }));
+
+// Icon + soft circle colour of one event (by type, some kinds have their own)
+const TYPE_STYLE: Record<HistoryEventType, { icon: LucideIcon; tone: string }> = {
+    "work-order": { icon: Wrench, tone: "bg-primary-50 text-primary-600" },
+    ppm: { icon: CalendarCheck, tone: "bg-teal-soft text-teal" },
+    "work-request": { icon: ClipboardList, tone: "bg-purple-soft text-purple" },
+    asset: { icon: Boxes, tone: "bg-indigo-soft text-indigo" },
+    parts: { icon: Package, tone: "bg-teal-soft text-teal" },
+    resident: { icon: LogIn, tone: "bg-success-soft text-success" },
+    change: { icon: Pencil, tone: "bg-primary-50 text-primary-600" },
+};
+
+const KIND_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
+    "moved-in": { icon: LogIn, tone: "bg-success-soft text-success" },
+    "moved-out": { icon: LogOut, tone: "bg-warning-soft text-warning" },
+    moved: { icon: ArrowRightLeft, tone: "bg-indigo-soft text-indigo" },
+    status: { icon: ArrowRightLeft, tone: "bg-warning-soft text-warning" },
+    status_change: { icon: ArrowRightLeft, tone: "bg-warning-soft text-warning" },
+    disposed: { icon: Trash2, tone: "bg-danger-soft text-danger" },
+    deleted: { icon: Trash2, tone: "bg-danger-soft text-danger" },
+    delete: { icon: Trash2, tone: "bg-danger-soft text-danger" },
+    create: { icon: Plus, tone: "bg-success-soft text-success" },
+};
+
+export function eventStyle(e: Pick<HistoryEvent, "type" | "kind">) {
+    // Work orders keep their type icon; for other types the kind (moved out, deleted…) says more
+    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request") return TYPE_STYLE[e.type];
+    return KIND_STYLE[e.kind] ?? TYPE_STYLE[e.type];
+}
+
+// Short words for a kind next to the type (timeline meta line)
+export const KIND_LABEL: Record<string, string> = {
+    "moved-in": "Moved in",
+    "moved-out": "Moved out",
+    installed: "Installed",
+    moved: "Moved",
+    status: "Status",
+    disposed: "Disposed",
+    deleted: "Deleted",
+    issue: "Issued",
+    return: "Returned",
+    create: "Created",
+    update: "Edited",
+    delete: "Deleted",
+    export: "Exported",
+};
+
+// ---------- Statuses (work orders + requests) ----------
+
+export const HISTORY_STATUS_LABEL: Record<string, string> = {
+    OPEN: "Open",
+    IN_PROGRESS: "In Progress",
+    ON_HOLD: "On Hold",
+    COMPLETED: "Completed",
+    CLOSED: "Closed",
+    CANCELLED: "Cancelled",
+    SUBMITTED: "Submitted",
+    APPROVED: "Approved",
+    REJECTED: "Rejected",
+    CONVERTED: "Converted",
+};
+
+export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
+    OPEN: "primary",
+    IN_PROGRESS: "warning",
+    ON_HOLD: "purple",
+    COMPLETED: "teal",
+    CLOSED: "success",
+    CANCELLED: "neutral",
+    SUBMITTED: "primary",
+    APPROVED: "indigo",
+    REJECTED: "danger",
+    CONVERTED: "success",
+};
+
+// Status filter: work-order statuses, then request-only ones (CANCELLED is shared)
+export const HISTORY_STATUS_OPTIONS = ["OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED", "SUBMITTED", "APPROVED", "REJECTED", "CONVERTED"].map((value) => ({
+    value,
+    label: HISTORY_STATUS_LABEL[value],
+}));

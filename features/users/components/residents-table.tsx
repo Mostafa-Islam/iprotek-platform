@@ -4,11 +4,13 @@
  * Purpose: Residents list — "Members" / "Non-members" tabs (has the mobile app or not),
  *          a filter bar above the table (building → level → unit cascade, type, status),
  *          and the shared DataTable: name + type, unit / level / building, masked contact,
- *          tags, status, ⋯ actions.
+ *          tags, status, ⋯ actions. The name opens the resident page (/users/<id>, Step 34); a "Documents: 1 expired"
+ *          badge shows when the API sent document counts (resident-documents.view).
  *          The filter bar filters the rows before the table (DataTable column filters can't cascade).
  *          compact = unit detail page: no tabs and no filter bar (all rows are one unit's).
  */
 import FormattedDate from "@/components/ui/formatted-date";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
@@ -22,6 +24,8 @@ import { cn } from "@/lib/utils";
 import { RESIDENT_STATUS_LABEL, RESIDENT_STATUS_OPTIONS, RESIDENT_STATUS_TONE, RESIDENT_TYPE_OPTIONS, RESIDENT_TYPE_TONE } from "../tones";
 import { RESIDENT_TYPE_INFO, type Resident } from "../types";
 import type { LocationLists } from "./resident-form";
+import { residentHref } from "../paths";
+import DocumentAlertBadge from "./document-alert-badge";
 import ResidentRowActions from "./resident-row-actions";
 import PortalBadge from "@/features/auth/components/portal-badge";
 import type { PortalRoleOption } from "@/features/auth/portal";
@@ -87,10 +91,15 @@ export default function ResidentsTable({ data, buildings, levels, units, roles, 
                             </span>
                             <div>
                                 <p className="flex items-center gap-2 font-semibold text-ink">
-                                    {row.original.name}
+                                    <Link href={residentHref(row.original.id)} className="hover:text-primary-600 hover:underline">
+                                        {row.original.name}
+                                    </Link>
                                     <PortalBadge status={row.original.portal} />
                                 </p>
-                                <Badge tone={RESIDENT_TYPE_TONE[row.original.type]}>{RESIDENT_TYPE_INFO[row.original.type].label}</Badge>
+                                <div className="flex flex-wrap items-center gap-1">
+                                    <Badge tone={RESIDENT_TYPE_TONE[row.original.type]}>{RESIDENT_TYPE_INFO[row.original.type].label}</Badge>
+                                    <DocumentAlertBadge summary={row.original.documents} />
+                                </div>
                             </div>
                         </div>
                     ),

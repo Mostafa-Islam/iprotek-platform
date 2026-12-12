@@ -43,6 +43,8 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },
+    // Personal documents: the API sends the section only with residents.view too (the numbers link to the residents list)
+    { key: "documents", title: "Documents expiring", size: "half", anyOf: ["resident-documents.view"] },
     { key: "modules", title: "Modules", size: "third", anyOf: ["settings.view"], missingModules: true },
 ];
 

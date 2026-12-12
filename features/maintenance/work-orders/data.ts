@@ -144,6 +144,8 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
 // Filters the API applies with its own rules (overdue / due today / completed this month in the company time zone)
 export type WorkOrderListFilter = {
     assetId?: string;
+    buildingId?: string; // building / unit pages ("Work Orders" tab, "View all")
+    unitId?: string;
     status?: WorkOrderStatus[];
     overdue?: boolean;
     due?: "today";

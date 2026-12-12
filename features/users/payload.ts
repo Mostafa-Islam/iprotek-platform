@@ -1,7 +1,8 @@
 /**
  * File: features/users/payload.ts
  * Purpose: Resident form values ↔ API body.
- *          - toResidentPayload: form → POST / PATCH body (phone joined, "" → null, lease only for tenants)
+ *          - toResidentPayload: form → POST / PATCH body (phone joined, "" → null, lease only for tenants; moveDate
+ *            is used by the API only when the unit changes, moveOutDate only for an inactive resident)
  *          - toResidentFormValues: resident → Edit form values
  *          - emptyResidentValues: Add form start values (optionally preset to one unit)
  */
@@ -23,6 +24,8 @@ export type ResidentPayload = {
     moveInDate: string | null;
     leaseStart: string | null;
     leaseEnd: string | null;
+    moveDate: string | null; // edit: a move to another unit (null = today)
+    moveOutDate: string | null; // edit: an inactive resident's move-out day
 };
 
 // A unit chosen in advance (Add User from the unit detail page)
@@ -44,6 +47,8 @@ export function toResidentPayload(v: ResidentFormValues): ResidentPayload {
         moveInDate: v.moveInDate || null,
         leaseStart: isTenant ? v.leaseStart || null : null,
         leaseEnd: isTenant ? v.leaseEnd || null : null,
+        moveDate: v.moveDate || null,
+        moveOutDate: v.moveOutDate || null,
     };
 }
 
@@ -64,6 +69,8 @@ export function emptyResidentValues(preset?: PresetUnit): Partial<ResidentFormVa
         moveInDate: "",
         leaseStart: "",
         leaseEnd: "",
+        moveDate: "",
+        moveOutDate: "",
     };
 }
 
@@ -84,5 +91,7 @@ export function toResidentFormValues(r: Resident): ResidentFormValues {
         moveInDate: r.moveInDate ?? "",
         leaseStart: r.leaseStart ?? "",
         leaseEnd: r.leaseEnd ?? "",
+        moveDate: "",
+        moveOutDate: r.status === "inactive" ? (r.moveOutDate ?? "") : "",
     };
 }

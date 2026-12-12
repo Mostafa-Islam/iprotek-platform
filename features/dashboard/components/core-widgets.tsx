@@ -1,7 +1,8 @@
 /**
  * File: features/dashboard/components/core-widgets.tsx
  * Purpose: The core widgets of the home dashboard (async server components, each inside its own <Suspense>):
- *          People, Recent activity (audit log without logins), Modules (sellable modules not in the plan).
+ *          People, Recent activity (audit log without logins), Documents expiring (resident documents, Step 34),
+ *          Modules (sellable modules not in the plan).
  *          Buildings, units and occupancy are in the hero (dashboard-hero.tsx). They read the cached
  *          GET /dashboard/core; a missing section (no permission) → the widget renders nothing.
  *          Every number links to the list it counts (same filter → same number).
@@ -10,6 +11,8 @@ import Link from "next/link";
 import {
     ArrowRightLeft,
     Boxes,
+    Download,
+    FileWarning,
     FileDown,
     FileUp,
     HardHat,
@@ -34,7 +37,7 @@ import { formatDateTime, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { missingModules } from "../catalog";
 import { getCoreDashboard } from "../data";
-import { KpiTile, WidgetCard, WidgetEmpty } from "./widget-card";
+import { KpiTile, TopList, WidgetCard, WidgetEmpty } from "./widget-card";
 
 // ---------- People (residents.view / staff.view) ----------
 export async function PeopleWidget() {
@@ -48,6 +51,39 @@ export async function PeopleWidget() {
                 )}
                 {people.activeStaff !== null && <KpiTile size="slim" label="Active staff" value={people.activeStaff} href="/staff?status=ACTIVE" tone="teal" icon={HardHat} />}
             </div>
+        </WidgetCard>
+    );
+}
+
+// ---------- Documents expiring (residents.view + resident-documents.view) ----------
+
+// Same labels as features/users/types.ts DOCUMENT_KIND_LABEL (core features never import each other — a small copy)
+const DOCUMENT_KIND: Record<string, string> = { QID: "QID", PASSPORT: "Passport", LEASE_CONTRACT: "Lease contract" };
+
+export async function DocumentsWidget() {
+    const { documents } = await getCoreDashboard();
+    if (!documents) return null;
+    const allGood = documents.expired === 0 && documents.expiring === 0;
+    return (
+        <WidgetCard title="Documents expiring" icon={FileWarning} iconTone="warning">
+            {/* Residents with an alert — each number opens the residents list filtered the same way by the API */}
+            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+                <KpiTile size="slim" label="Residents with expired documents" value={documents.expired} calm={documents.expired === 0 ? "None expired" : undefined} href="/users?documents=expired" tone="danger" icon={FileWarning} />
+                <KpiTile size="slim" label="Expiring in 30 days" value={documents.expiring} calm={documents.expiring === 0 ? "Nothing due" : undefined} href="/users?documents=expiring" tone="warning" icon={FileWarning} />
+            </div>
+            <TopList
+                accent="warning"
+                empty={allGood ? <WidgetEmpty tone="success">All QIDs, passports and leases are valid.</WidgetEmpty> : "No documents to show."}
+                rows={documents.top.map((d) => ({
+                    key: d.documentId,
+                    href: `/users/${d.residentId}?tab=documents`,
+                    primary: `${d.residentName} · ${DOCUMENT_KIND[d.kind] ?? d.kind}`,
+                    secondary: d.unitNumber,
+                    right: d.expiryDays < 0 ? `Expired ${-d.expiryDays} day${d.expiryDays === -1 ? "" : "s"} ago` : d.expiryDays === 0 ? "Expires today" : `In ${d.expiryDays} day${d.expiryDays === 1 ? "" : "s"}`,
+                    rightTone: d.alert === "expired" ? ("danger" as const) : undefined,
+                    accent: d.alert === "expired" ? ("danger" as const) : ("warning" as const),
+                }))}
+            />
         </WidgetCard>
     );
 }
@@ -69,6 +105,7 @@ const ACTION_ICON: Record<AuditAction, { icon: LucideIcon; tone: string }> = {
     LOGIN: { icon: LogIn, tone: "bg-bg text-ink-3" },
     PORTAL_ACCESS: { icon: KeyRound, tone: "bg-indigo-soft text-indigo" },
     SUPPORT_VISIT: { icon: LifeBuoy, tone: "bg-support text-support-ink" },
+    DOWNLOAD: { icon: Download, tone: "bg-bg text-ink-3" },
 };
 // Anything done during an iProtek support visit → amber circle
 const SUPPORT_TONE = "bg-support text-support-ink";

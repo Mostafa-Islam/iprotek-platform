@@ -23,6 +23,7 @@ export const ACTION_LABEL: Record<AuditAction, string> = {
     LOGIN: "Login",
     PORTAL_ACCESS: "Portal access",
     SUPPORT_VISIT: "Support visit",
+    DOWNLOAD: "Document opened", // resident documents: every open / download (Step 34)
 };
 
 export const ACTION_TONE: Record<AuditAction, BadgeTone> = {
@@ -39,6 +40,7 @@ export const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     LOGIN: "neutral",
     PORTAL_ACCESS: "indigo",
     SUPPORT_VISIT: "warning",
+    DOWNLOAD: "neutral",
 };
 
 export const ACTION_OPTIONS = (Object.keys(ACTION_LABEL) as AuditAction[]).map((value) => ({ value, label: ACTION_LABEL[value] }));
@@ -117,6 +119,7 @@ export function entityHref(type: string, id: string | null): string | null {
     const pages: Record<string, string> = {
         building: `/locations/buildings/${id}`,
         unit: `/locations/units/${id}`,
+        resident: `/users/${id}`, // resident detail page (Step 34)
         asset: `/assets/${id}`,
         "work-order": `/work-orders/${id}`,
         "work-request": `/work-requests/${id}`,

@@ -1,13 +1,17 @@
 /**
  * File: app/(company)/locations/units/[id]/page.tsx
- * URL: /locations/units/PRL-0101
+ * URL: /locations/units/<unit id>  (?tab=history&hfrom=&hto=&htype=&hstatus= → the History tab and its filters)
  * Purpose: Unit detail page — header, 4 stat cards and tabs
- * (Overview, Residents, Assets, Work Orders, Documents, Notes).
+ * (Overview, Residents, Assets, Work Orders, History, Documents, Notes).
  * Residents tab: the unit's owners / tenants / members + "Add User" preset to this unit.
  * Assets tab: equipment installed in this unit / common area (Maintenance module) — only when
  * the company has the module and the user has "assets.view".
+ * Work Orders tab: this unit's work orders (module + "work-orders.view", scope applied by the API) + "View all".
+ * History tab (core, Step 31): loaded only when opened (?tab=history) — the API merges residents, record changes
+ * and the module's events, each with its own permission and scope.
  */
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Boxes, FileText, NotebookPen, Ruler, UserRound, Users, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
@@ -25,39 +29,53 @@ import ResidentsTable from "@/features/users/components/residents-table";
 import AssetsTable from "@/features/maintenance/components/assets-table";
 import { getAssets } from "@/features/maintenance/data";
 import { getResidents } from "@/features/users/data";
+import HistoryPanel from "@/features/history/components/history-panel";
+import HistorySkeleton from "@/features/history/components/history-skeleton";
+import HistoryTabLoader from "@/features/history/components/history-tab-loader";
+import { readHistoryFilters } from "@/features/history/params";
+import WorkOrdersTable from "@/features/maintenance/work-orders/components/work-orders-table";
+import { getWorkOrders } from "@/features/maintenance/work-orders/data";
+import { OPEN_STATUSES } from "@/features/maintenance/work-orders/status";
 import { hasModule } from "@/lib/permissions";
 
-// Page shell: the URL "id" is read inside <Suspense> (required by Next.js Cache Components)
-export default function UnitDetailPage({ params }: PageProps<"/locations/units/[id]">) {
+// Page shell: the URL "id" and the query are read inside <Suspense> (required by Next.js Cache Components)
+export default function UnitDetailPage({ params, searchParams }: PageProps<"/locations/units/[id]">) {
   return (
     <Suspense fallback={<p className="text-ink-3">Loading unit…</p>}>
-      <UnitDetail params={params} />
+      <UnitDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
+// Read-only work-order table (edit from the Work Orders page)
+const READ_ONLY = { create: false, edit: false, delete: false, approve: false };
+
 // Loads the unit and renders the page
-async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+async function UnitDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const unit = await getUnitById(id);
 
   // Unknown ID → 404 page
   if (!unit) notFound();
 
-  // Assets only with the Maintenance module + "assets.view"
+  // Assets / work orders only with the Maintenance module + their view permission
   const user = await getCurrentUser();
   const showAssets = hasModule(user, "maintenance") && userCan(user, "assets.view");
+  const showWorkOrders = hasModule(user, "maintenance") && userCan(user, "work-orders.view");
+  const historyOpen = query.tab === "history";
 
   // This unit's residents and assets + the location lists for the Add / Edit User form
   // (all buildings: Edit can move a resident to another building's unit)
-  const [residents, buildings, levels, units, assets] = await Promise.all([
+  const [residents, buildings, levels, units, assets, workOrders] = await Promise.all([
     getResidents({ unitId: unit.id }),
     getBuildings(),
     getLevels(),
     getUnits(),
     showAssets ? getAssets({ unitId: unit.id }) : [],
+    showWorkOrders ? getWorkOrders({ unitId: unit.id }) : [],
   ]);
   const activeResidents = residents.filter((r) => r.status === "active").length;
+  const openWorkOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status)).length;
 
   return (
     <>
@@ -79,7 +97,7 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
         }
       />
 
-      {/* ---------- Stat cards (users & work orders filled by later modules) ---------- */}
+      {/* ---------- Stat cards ---------- */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Ruler} label="Area Size" value={`${unit.areaSqm} m²`} caption={unit.type} tone="indigo" />
         <StatCard
@@ -90,11 +108,18 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
           tone={unit.occupancy === "occupied" ? "success" : "warning"}
         />
         <StatCard icon={Users} label="Active Users" value={activeResidents} caption={`${residents.length} owners, tenants & members`} tone="primary" />
-        <StatCard icon={Wrench} label="Open Work Orders" value={0} caption="Maintenance requests" tone="purple" />
+        <StatCard
+          icon={Wrench}
+          label="Open Work Orders"
+          value={showWorkOrders ? openWorkOrders : "—"}
+          caption={showWorkOrders ? `${workOrders.length} work order(s) in total` : "Asset & Maintenance"}
+          tone="purple"
+        />
       </div>
 
       {/* ---------- Tabs ---------- */}
       <Tabs
+        defaultId={historyOpen ? "history" : undefined}
         items={[
           { id: "overview", label: "Overview", content: <UnitOverview unit={unit} /> },
           {
@@ -137,10 +162,39 @@ async function UnitDetail({ params }: { params: Promise<{ id: string }> }) {
                 },
               ]
             : []),
+          // This unit's work orders (read-only; the API applies the data scope) + "View all" on the Work Orders page
+          ...(showWorkOrders
+            ? [
+                {
+                  id: "work-orders",
+                  label: "Work Orders",
+                  count: workOrders.length,
+                  content: workOrders.length ? (
+                    <div className="space-y-3">
+                      <div className="flex justify-end">
+                        <Link href={`/work-orders?unitId=${unit.id}`} className="text-small font-medium text-primary-600 hover:underline">
+                          View all on the Work Orders page
+                        </Link>
+                      </div>
+                      <WorkOrdersTable data={workOrders} can={READ_ONLY} compact />
+                    </div>
+                  ) : (
+                    <EmptyState icon={Wrench} title="No work orders yet" description="Work orders for this unit will appear here." />
+                  ),
+                },
+              ]
+            : []),
+          // Everything that happened here — loaded only when the tab is opened
           {
-            id: "work-orders",
-            label: "Work Orders",
-            content: <EmptyState icon={Wrench} title="No work orders yet" description="Maintenance history of this unit will appear here." />,
+            id: "history",
+            label: "History",
+            content: historyOpen ? (
+              <Suspense fallback={<HistorySkeleton />}>
+                <HistoryPanel kind="units" id={unit.id} filters={readHistoryFilters(query)} canExport={userCan(user, "reports.export")} />
+              </Suspense>
+            ) : (
+              <HistoryTabLoader />
+            ),
           },
           {
             id: "documents",

@@ -74,8 +74,13 @@ export default function ResidentForm({ buildings, levels, units, resident, prese
     });
 
     // Live values for the type cards, the cascading unit picker and the lease fields
-    const [type, buildingId, levelId] = useWatch({ control, name: ["type", "buildingId", "levelId"] });
+    const [type, buildingId, levelId, unitId] = useWatch({ control, name: ["type", "buildingId", "levelId", "unitId"] });
     const isTenant = !!type && TENANT_TYPES.includes(type);
+
+    // Stays (unit history, Step 31): a current resident moving to another unit gets a move date; a moved-out one
+    // shows the day they left (editable)
+    const moving = !!resident && resident.status !== "inactive" && !!unitId && unitId !== resident.unitId;
+    const movedOut = resident?.status === "inactive";
 
     // Cascading lists: levels of the building, real units of the level
     const buildingLevels = levels.filter((l) => l.buildingId === buildingId).sort((a, b) => b.order - a.order);
@@ -295,6 +300,18 @@ export default function ResidentForm({ buildings, levels, units, resident, prese
                                             <input id="leaseEnd" type="date" {...register("leaseEnd")} aria-invalid={!!errors.leaseEnd} className={cn(inputClass, "h-10")} />
                                         </Field>
                                     </>
+                                )}
+                                {/* Move to another unit: closes the stay in the old unit and starts one here (also the new move-in date) */}
+                                {moving && (
+                                    <Field label="Move Date" htmlFor="moveDate" hint={`Leaves ${resident.unitNumber} and moves in here — empty = today`} error={errors.moveDate?.message}>
+                                        <input id="moveDate" type="date" {...register("moveDate")} className={cn(inputClass, "h-10")} />
+                                    </Field>
+                                )}
+                                {/* Moved out: the day they left (shown in the unit history) */}
+                                {movedOut && (
+                                    <Field label="Move-out Date" htmlFor="moveOutDate" hint="Not in the future, not before the move-in" error={errors.moveOutDate?.message}>
+                                        <input id="moveOutDate" type="date" {...register("moveOutDate")} className={cn(inputClass, "h-10")} />
+                                    </Field>
                                 )}
                             </div>
 

@@ -16,7 +16,7 @@ import { LayoutDashboard } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import { getCurrentUser, getTimeZone } from "@/features/auth/data";
 import { visibleWidgets } from "@/features/dashboard/catalog";
-import { ActivityWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
+import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
@@ -46,6 +46,7 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     warranties: WarrantyWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
+    documents: DocumentsWidget,
     modules: ModulesWidget,
 };
 

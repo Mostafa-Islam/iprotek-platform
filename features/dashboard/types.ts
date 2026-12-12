@@ -10,6 +10,21 @@ export type CoreDashboard = {
     locations?: { buildings: number; units: number | null; occupiedUnits: number; rentableUnits: number; occupancyRate: number };
     people?: { activeResidents: number | null; activeStaff: number | null };
     activity?: { rows: AuditRow[]; total: number };
+    // residents.view + resident-documents.view: residents with an expired / expiring document (= /users?documents=…)
+    // and the 5 documents that expire first (expiry rule in the API)
+    documents?: { expired: number; expiring: number; top: DocumentAlertRow[] };
+};
+
+// One row of "Documents expiring" (kind values = the API's ResidentDocumentKind)
+export type DocumentAlertRow = {
+    documentId: string;
+    residentId: string;
+    residentName: string;
+    unitNumber: string;
+    kind: "QID" | "PASSPORT" | "LEASE_CONTRACT" | "OWNERSHIP_DEED" | "TENANCY_REGISTRATION" | "OTHER";
+    expiryDate: string; // "YYYY-MM-DD"
+    expiryDays: number; // negative = expired
+    alert: "soon" | "expired";
 };
 
 // One row of a top-5 list (TopList)

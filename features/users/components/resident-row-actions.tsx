@@ -5,36 +5,44 @@
  *          role, to send work requests), resend activation link, activate / deactivate, delete.
  *          The API checks the unit rules (e.g. an owner with members can't leave) and keeps the unit's
  *          occupancy in sync; deactivating or deleting a resident also locks their login.
+ *          deletedHref (resident detail page): where to go after a delete (the page itself would answer 404).
  */
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { KeyRound, Link2, Pencil, Trash2, UserCheck, UserPen, UserX } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Modal from "@/components/ui/modal";
+import { inputClass } from "@/components/ui/form/field";
 import RowMenu from "@/components/ui/row-menu";
 import ActivationLinkModal, { type ActivationLink } from "@/features/auth/components/activation-link-modal";
 import PortalAccessForm from "@/features/auth/components/portal-access-form";
 import type { PortalRoleOption } from "@/features/auth/portal";
 import { deleteResident, grantResidentPortalAccess, removeResidentPortalAccess, resendResidentPortalLink, setResidentStatus } from "../actions";
 import { RESIDENT_TYPE_INFO, type Resident } from "../types";
+import { cn } from "@/lib/utils";
 import ResidentForm, { type LocationLists } from "./resident-form";
 
 type ResidentRowActionsProps = LocationLists & {
     resident: Resident;
     roles?: PortalRoleOption[]; // given → portal access items (the user may create logins)
+    deletedHref?: string; // detail page: go here after a delete
 };
 
-export default function ResidentRowActions({ resident, buildings, levels, units, roles }: ResidentRowActionsProps) {
+export default function ResidentRowActions({ resident, buildings, levels, units, roles, deletedHref }: ResidentRowActionsProps) {
+    const router = useRouter();
     const [editing, setEditing] = useState(false);
     const [granting, setGranting] = useState(false);
     const [link, setLink] = useState<ActivationLink | null>(null);
     // Which confirm popup is open, null = none
     const [confirm, setConfirm] = useState<"deactivate" | "delete" | "remove-portal" | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [moveOutDate, setMoveOutDate] = useState(""); // deactivate: the day they left ("" = today)
     const [pending, startTransition] = useTransition();
 
     // Open a confirm popup with no old error
     const ask = (kind: "deactivate" | "delete" | "remove-portal") => {
         setError(null);
+        setMoveOutDate("");
         setConfirm(kind);
     };
 
@@ -85,14 +93,27 @@ export default function ResidentRowActions({ resident, buildings, levels, units,
                 title="Deactivate user"
                 message={
                     <>
-                        Mark <span className="font-semibold text-ink">{resident.name}</span> ({typeLabel}) as moved out of {resident.unitNumber}? The unit becomes vacant if
-                        nobody else is active there{hasLogin && ", and their portal login is locked"}.
+                        <p>
+                            Mark <span className="font-semibold text-ink">{resident.name}</span> ({typeLabel}) as moved out of {resident.unitNumber}? The unit becomes vacant
+                            if nobody else is active there{hasLogin && ", and their portal login is locked"}.
+                        </p>
+                        {/* The day they left → the unit history (Step 31) */}
+                        <label className="mt-3 flex flex-col gap-1 text-caption text-ink-3">
+                            Move-out date (empty = today)
+                            <input
+                                type="date"
+                                value={moveOutDate}
+                                min={resident.moveInDate}
+                                onChange={(e) => setMoveOutDate(e.target.value)}
+                                className={cn(inputClass, "h-10")}
+                            />
+                        </label>
                     </>
                 }
                 confirmLabel="Deactivate"
                 pending={pending}
                 error={error}
-                onConfirm={() => run(() => setResidentStatus(resident.id, "INACTIVE"))}
+                onConfirm={() => run(() => setResidentStatus(resident.id, "INACTIVE", moveOutDate || undefined))}
                 onClose={() => setConfirm(null)}
             />
 
@@ -124,7 +145,13 @@ export default function ResidentRowActions({ resident, buildings, levels, units,
                 confirmLabel="Delete"
                 pending={pending}
                 error={error}
-                onConfirm={() => run(() => deleteResident(resident.id))}
+                onConfirm={() =>
+                    run(async () => {
+                        const result = await deleteResident(resident.id);
+                        if (result.ok && deletedHref) router.replace(deletedHref);
+                        return result;
+                    })
+                }
                 onClose={() => setConfirm(null)}
             />
 

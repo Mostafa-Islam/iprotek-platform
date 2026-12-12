@@ -3,6 +3,7 @@
  * File: components/ui/tabs.tsx
  * Purpose: Simple underline tabs. Each tab has a label (+ optional count) and its content.
  * Content can be built on the server and passed in.
+ * defaultId opens another tab first (e.g. ?tab=history from the URL); unknown id → the first tab.
  */
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -14,9 +15,9 @@ export type TabItem = {
   content: React.ReactNode;   // what to show when the tab is active
 };
 
-export default function Tabs({ items }: { items: TabItem[] }) {
-  // First tab is open by default
-  const [active, setActive] = useState(items[0]?.id);
+export default function Tabs({ items, defaultId }: { items: TabItem[]; defaultId?: string }) {
+  // First tab is open by default (or the one named by defaultId)
+  const [active, setActive] = useState(items.some((t) => t.id === defaultId) ? defaultId : items[0]?.id);
   const current = items.find((t) => t.id === active);
 
   return (

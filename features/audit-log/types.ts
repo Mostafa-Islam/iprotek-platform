@@ -21,7 +21,8 @@ export type AuditAction =
     | "EXPORT"
     | "LOGIN"
     | "PORTAL_ACCESS"
-    | "SUPPORT_VISIT";
+    | "SUPPORT_VISIT"
+    | "DOWNLOAD"; // a resident document was opened / downloaded (Step 34) — the only logged read
 
 // One changed field: before → after ("changed" = too big to keep, only the name)
 export type AuditChange = { from: unknown; to: unknown } | "changed";
