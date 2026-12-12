@@ -6,9 +6,12 @@
  *          (edit; Close also needs approve). Start / Resume run at once; the others open StatusDialog.
  *          Complete is disabled while checklist items are unticked, or — setting "Require an after photo to
  *          complete" — while there is no After photo. Cancel warns that issued parts go back to stock.
+ *          Start / Resume with a tenant visit that isn't confirmed (Step 35) → "Start anyway?" first (a warning, never a
+ *          block — the technician may already be inside with the resident).
  */
 import { useState, useTransition } from "react";
 import { CheckCheck, CircleCheck, Loader2, Pause, Play, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Modal from "@/components/ui/modal";
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import { cn } from "@/lib/utils";
@@ -37,10 +40,12 @@ type StatusActionsProps = {
     openTasks?: number; // unticked checklist items → "Complete" disabled
     partsToReturn?: number; // part lines still issued (shown in the Cancel dialog)
     afterPhotos?: number; // AFTER photos (setting requireAfterPhotoOnComplete)
+    visitWarning?: string | null; // the open tenant visit isn't confirmed (startWarning) → asked before Start / Resume
 };
 
-export default function StatusActions({ workOrderId, woNumber, status, settings, can, openTasks = 0, partsToReturn = 0, afterPhotos = 0 }: StatusActionsProps) {
+export default function StatusActions({ workOrderId, woNumber, status, settings, can, openTasks = 0, partsToReturn = 0, afterPhotos = 0, visitWarning = null }: StatusActionsProps) {
     const [dialog, setDialog] = useState<StatusAction | null>(null);
+    const [warnFor, setWarnFor] = useState<StatusAction | null>(null); // Start / Resume waiting for "Start anyway"
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -54,7 +59,11 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
             setError(null);
             const result = await changeWorkOrderStatus(workOrderId, { status: a.to });
             if (!result.ok) setError(result.error);
+            setWarnFor(null);
         });
+
+    // Start / Resume: an unconfirmed tenant visit asks first
+    const start = (a: StatusAction) => (visitWarning && (a.key === "start" || a.key === "resume") ? setWarnFor(a) : runNow(a));
 
     return (
         <>
@@ -76,7 +85,7 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
                             type="button"
                             title={blockReason ?? undefined}
                             disabled={pending || blocked}
-                            onClick={() => (a.dialog ? setDialog(a) : runNow(a))}
+                            onClick={() => (a.dialog ? setDialog(a) : start(a))}
                             className={cn(
                                 "inline-flex h-10 items-center gap-2 rounded-control px-4 font-medium disabled:opacity-60",
                                 main && "bg-primary-600 text-white hover:bg-primary-700",
@@ -98,6 +107,17 @@ export default function StatusActions({ workOrderId, woNumber, status, settings,
                     <button type="button" onClick={() => setError(null)} className="ms-3 underline">Close</button>
                 </p>
             )}
+
+            {/* Unconfirmed tenant visit → "Start anyway?" */}
+            <ConfirmDialog
+                open={!!warnFor}
+                title="Visit not confirmed"
+                message={<p>{visitWarning} Start the work order anyway?</p>}
+                confirmLabel={warnFor?.key === "resume" ? "Resume anyway" : "Start anyway"}
+                pending={pending}
+                onConfirm={() => warnFor && runNow(warnFor)}
+                onClose={() => setWarnFor(null)}
+            />
 
             {/* Notes / labor / signature first — mounts only while open */}
             <Modal open={!!dialog} onClose={() => setDialog(null)} className="max-w-xl" icon={dialog ? ICON[dialog.key] : Play} title={dialog?.label ?? ""} description={woNumber}>

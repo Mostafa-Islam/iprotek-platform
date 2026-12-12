@@ -41,6 +41,7 @@ type ApiPlan = {
     startDate: string;
     endDate: string | null;
     leadDays: number;
+    needsAppointment: boolean;
     nextDueDate: string;
     nextCreateOn: string;
     status: PpmStatus;

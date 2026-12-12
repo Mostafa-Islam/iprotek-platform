@@ -45,6 +45,7 @@ export type PpmPlan = {
     startDate: string;          // "YYYY-MM-DD"
     endDate?: string;
     leadDays: number;
+    needsAppointment: boolean;  // Step 35: each work order gets a visit to book with the unit's resident
     nextDueDate: string;        // next due date not generated yet
     nextCreateOn: string;       // nextDueDate − leadDays
     status: PpmStatus;

@@ -32,6 +32,7 @@ export type PpmPayload = {
     startDate: string;
     endDate: string | null;
     leadDays: number;
+    needsAppointment: boolean;
 };
 
 // Form values → API body
@@ -58,6 +59,7 @@ export function toPpmPayload(v: PpmFormValues): PpmPayload {
         startDate: v.startDate,
         endDate: v.endDate || null,
         leadDays: Number(v.leadDays),
+        needsAppointment: v.needsAppointment && !!v.levelId && !!v.unitId, // unit plans only (the API checks the unit is not a common area)
     };
 }
 
@@ -88,6 +90,7 @@ export function emptyPpmValues(today: string, preset?: PpmPreset): PpmFormValues
         startDate: today,
         endDate: "",
         leadDays: "3",
+        needsAppointment: false,
     };
 }
 
@@ -117,5 +120,6 @@ export function toPpmFormValues(p: PpmPlan): PpmFormValues {
         startDate: p.startDate,
         endDate: p.endDate ?? "",
         leadDays: String(p.leadDays),
+        needsAppointment: p.needsAppointment,
     };
 }

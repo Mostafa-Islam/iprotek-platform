@@ -28,7 +28,9 @@ import {
     OverdueWidget,
     PpmDueWidget,
     ReviewWidget,
+    TodaysVisitsWidget,
     TrendWidget,
+    VisitsToBookWidget,
     WarrantyWidget,
 } from "@/features/maintenance/dashboard/components/maintenance-widgets";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,8 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "ppm-due": PpmDueWidget,
     "low-stock": LowStockWidget,
     warranties: WarrantyWidget,
+    "visits-to-book": VisitsToBookWidget,
+    "visits-today": TodaysVisitsWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

@@ -3,7 +3,7 @@
  * File: features/maintenance/work-orders/components/work-orders-table.tsx
  * Purpose: Work-order list — filter bar (status chips, priority, category, building, assignee, vendor, source
  *          (manual / PPM), search, "My work orders") above the shared DataTable: priority, WO number (+ "PPM"), title + category,
- *          assignee avatars, location, due date (red "Overdue"), status, view + ⋯ actions.
+ *          assignee avatars, location, due date (red "Overdue"), status (+ the open tenant visit, Step 35), view + ⋯ actions.
  *          The rows are already limited to the user's data scope by the API.
  *          compact = asset detail page: no filter bar.
  */
@@ -17,6 +17,9 @@ import { columnHelper } from "@/components/ui/data-table/features";
 import FilterSelect from "@/components/ui/filter-select";
 import { inputClass } from "@/components/ui/form/field";
 import { avatarColor, formatDate, initials } from "@/lib/format";
+import { useTimeZone } from "@/lib/time-zone";
+import { APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_TONE } from "../../appointments/tones";
+import { windowText } from "../../appointments/window";
 import { cn } from "@/lib/utils";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_OPTIONS, WO_PRIORITY_TONE, WO_STATUS_LABEL, WO_STATUS_OPTIONS, WO_STATUS_TONE } from "../tones";
 import type { WorkOrder, WorkOrderFormOptions, WorkOrderPermissions, WorkOrderStatus } from "../types";
@@ -46,6 +49,7 @@ const SOURCE_OPTIONS = [
 export default function WorkOrdersTable({ data, can, options, myStaffId, initialAssignee = "", initialVendor = "", compact = false }: WorkOrdersTableProps) {
     const noFilters: Filters = { statuses: [], priority: "", categoryId: "", buildingId: "", assigneeId: "", vendorId: "", source: "", search: "", mine: false };
     const [filters, setFilters] = useState<Filters>({ ...noFilters, assigneeId: initialAssignee, vendorId: initialVendor });
+    const tz = useTimeZone(); // visit windows in the company time zone
 
     // Filter options from the rows themselves
     const categoryOptions = useMemo(() => unique(data.filter((w) => w.categoryId).map((w) => ({ value: w.categoryId!, label: w.categoryName! }))), [data]);
@@ -175,14 +179,24 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                     meta: { className: "w-32" },
                 }),
 
+                // Status + the open tenant visit (Step 35): "Visit: To book" / the booked window
                 col.accessor("status", {
                     header: ({ column }) => <ColumnHeader column={column} title="Status" />,
-                    cell: ({ getValue }) => (
-                        <Badge tone={WO_STATUS_TONE[getValue()]} dot>
-                            {WO_STATUS_LABEL[getValue()]}
-                        </Badge>
+                    cell: ({ row }) => (
+                        <div className="space-y-1">
+                            <Badge tone={WO_STATUS_TONE[row.original.status]} dot>
+                                {WO_STATUS_LABEL[row.original.status]}
+                            </Badge>
+                            {row.original.visit && (
+                                <p className="text-caption" title={windowText(row.original.visit.startsAt, row.original.visit.endsAt, tz)}>
+                                    <Badge tone={row.original.visit.changeRequested ? "warning" : APPOINTMENT_STATUS_TONE[row.original.visit.status]}>
+                                        Visit: {row.original.visit.changeRequested ? "new time asked" : APPOINTMENT_STATUS_LABEL[row.original.visit.status].toLowerCase()}
+                                    </Badge>
+                                </p>
+                            )}
+                        </div>
                     ),
-                    meta: { className: "w-36" },
+                    meta: { className: "w-40" },
                 }),
 
                 // View + ⋯ (only with the form lists)
@@ -204,7 +218,7 @@ export default function WorkOrdersTable({ data, can, options, myStaffId, initial
                     meta: { className: "w-24" },
                 }),
             ]),
-        [options, can]
+        [options, can, tz]
     );
 
     const table = (

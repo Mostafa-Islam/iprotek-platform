@@ -8,6 +8,7 @@ import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
 import type { PartUnit } from "../parts/types";
 import type { WorkRequestPhoto } from "../work-requests/types";
+import type { AppointmentStatus } from "../appointments/types";
 
 export const WO_STATUSES = ["OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED"] as const;
 export type WorkOrderStatus = (typeof WO_STATUSES)[number];
@@ -119,6 +120,8 @@ export type WorkOrder = {
     partsCost: number;          // QAR: Σ (issued − returned) × cost at issue
     totalCost: number;          // labor cost + parts cost
     parts?: WorkOrderPartLine[]; // detail page only
+    // The open tenant visit (Step 35): "Visit" chip in the list, start warning on the detail page
+    visit?: { id: string; status: AppointmentStatus; startsAt?: string; endsAt?: string; changeRequested: boolean };
 };
 
 // GET /work-orders/:id/parts-options → parts that can be issued now (ACTIVE, stock in ACTIVE stores)

@@ -10,6 +10,8 @@ import {
     Boxes,
     CalendarCheck,
     ClipboardList,
+    DoorClosed,
+    DoorOpen,
     LogIn,
     LogOut,
     Package,
@@ -28,6 +30,7 @@ export const HISTORY_TYPE_LABEL: Record<HistoryEventType, string> = {
     "work-order": "Work orders",
     ppm: "PPM",
     "work-request": "Work requests",
+    appointment: "Tenant visits",
     asset: "Assets",
     parts: "Parts used",
     resident: "Residents",
@@ -41,6 +44,7 @@ const TYPE_STYLE: Record<HistoryEventType, { icon: LucideIcon; tone: string }> =
     "work-order": { icon: Wrench, tone: "bg-primary-50 text-primary-600" },
     ppm: { icon: CalendarCheck, tone: "bg-teal-soft text-teal" },
     "work-request": { icon: ClipboardList, tone: "bg-purple-soft text-purple" },
+    appointment: { icon: DoorOpen, tone: "bg-indigo-soft text-indigo" },
     asset: { icon: Boxes, tone: "bg-indigo-soft text-indigo" },
     parts: { icon: Package, tone: "bg-teal-soft text-teal" },
     resident: { icon: LogIn, tone: "bg-success-soft text-success" },
@@ -57,6 +61,12 @@ const KIND_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
     deleted: { icon: Trash2, tone: "bg-danger-soft text-danger" },
     delete: { icon: Trash2, tone: "bg-danger-soft text-danger" },
     create: { icon: Plus, tone: "bg-success-soft text-success" },
+    // Tenant visits (Step 35): no access = danger, confirmed / done = success
+    "no-access": { icon: DoorClosed, tone: "bg-danger-soft text-danger" },
+    confirmed: { icon: DoorOpen, tone: "bg-success-soft text-success" },
+    done: { icon: DoorOpen, tone: "bg-success-soft text-success" },
+    "change-requested": { icon: ArrowRightLeft, tone: "bg-warning-soft text-warning" },
+    rescheduled: { icon: ArrowRightLeft, tone: "bg-indigo-soft text-indigo" },
 };
 
 export function eventStyle(e: Pick<HistoryEvent, "type" | "kind">) {
@@ -80,6 +90,15 @@ export const KIND_LABEL: Record<string, string> = {
     update: "Edited",
     delete: "Deleted",
     export: "Exported",
+    // Tenant visits (Step 35)
+    "to-book": "To book",
+    proposed: "Proposed",
+    confirmed: "Confirmed",
+    rescheduled: "Moved",
+    "change-requested": "New time asked",
+    done: "Done",
+    "no-access": "No access",
+    cancelled: "Cancelled",
 };
 
 // ---------- Statuses (work orders + requests) ----------

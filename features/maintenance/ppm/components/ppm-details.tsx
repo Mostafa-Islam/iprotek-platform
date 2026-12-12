@@ -49,6 +49,7 @@ export default function PpmDetails({ plan: p }: { plan: PpmPlanDetail }) {
                 <InfoGrid>
                     <InfoItem label="Frequency" value={p.frequencyLabel} />
                     <InfoItem label="Create Work Order" value={p.leadDays ? `${p.leadDays} day(s) before the due date` : "On the due date"} />
+                    <InfoItem label="Tenant Appointment" value={p.needsAppointment ? "Needed — each work order gets a visit to book with the resident" : "Not needed"} />
                     <InfoItem label="Start Date" value={formatDate(p.startDate)} />
                     <InfoItem label="End Date" value={p.endDate ? formatDate(p.endDate) : "No end date"} />
                     {p.status === "PAUSED" && (

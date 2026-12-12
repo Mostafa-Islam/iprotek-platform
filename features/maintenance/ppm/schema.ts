@@ -38,6 +38,7 @@ export const ppmFormSchema = z
         startDate: z.iso.date("Pick a start date"),
         endDate: z.union([z.iso.date("Pick a date"), z.literal("")]),
         leadDays: whole(90, "0 to 90 days"),
+        needsAppointment: z.boolean(), // Step 35: a visit to book with the unit's resident for every work order (unit plans only)
     })
     .superRefine((v, ctx) => {
         const { unit, interval } = frequencyOf(v);

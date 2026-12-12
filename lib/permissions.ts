@@ -26,6 +26,8 @@ function filterItem(item: NavItem, user: CurrentUser | undefined): NavItem | nul
     // "Soon" items always stay (shown disabled)
     if (item.soon) return item;
     if (!hasModule(user, item.module) || !can(user, item.permission)) return null;
+    // A resident-facing page the office doesn't need (they have the full page instead)
+    if (item.hideWith && can(user, item.hideWith)) return null;
 
     // No sub-menu → keep as is
     if (!item.children) return item;

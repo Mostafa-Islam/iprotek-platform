@@ -191,6 +191,20 @@ export default function PpmForm({ options, today, plan, preset, onCancel, onSave
                         )}
                     />
 
+                    {/* Step 35: inside an apartment / office → book a visit with the resident for each work order */}
+                    {unitId && options.units.find((u) => u.id === unitId)?.category === "unit" && (
+                        <label className="flex items-start gap-2 rounded-control border border-border p-3 text-small text-ink-2">
+                            <input type="checkbox" {...register("needsAppointment")} className="mt-0.5 size-4 accent-primary-600" />
+                            <span>
+                                <span className="font-medium text-ink">Needs a tenant appointment</span>
+                                <span className="block text-caption text-ink-3">
+                                    Each work order gets a visit to book with the unit&apos;s current resident (Appointments → To book). An empty unit gets none.
+                                    {assetIds.length > 1 && workOrderMode === "PER_ASSET" ? " Tip: choose “One work order for all assets” so the resident gets one visit." : ""}
+                                </span>
+                            </span>
+                        </label>
+                    )}
+
                     {/* Several assets → one work order each, or one for all */}
                     {assetIds.length > 1 && (
                         <div className="space-y-2">

@@ -7,7 +7,7 @@
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
-    Building, Gauge,
+    Building, Gauge, CalendarDays, CalendarCheck,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -52,6 +52,10 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Assets", href: "/assets", icon: Boxes, module: "maintenance", permission: "assets.view" },
             { label: "Work Orders", href: "/work-orders", icon: Wrench, module: "maintenance", permission: "work-orders.view" },
             { label: "Work Requests", href: "/work-requests", icon: ClipboardList, module: "maintenance", permission: "work-requests.view" },
+            // Tenant visits (Step 35): the office page (work-orders.view) and the residents' own page (appointments.view —
+            // hidden for staff who have the office page, e.g. admins and Auditors who get appointments.view through "*" / every view)
+            { label: "Appointments", href: "/appointments", icon: CalendarDays, module: "maintenance", permission: "work-orders.view" },
+            { label: "My Appointments", href: "/my-appointments", icon: CalendarCheck, module: "maintenance", permission: "appointments.view", hideWith: "work-orders.view" },
             { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", permission: "ppm.view" },
             // Stores are managed in System → Settings → Stores (and linked from the Spare Parts header)
             { label: "Spare Parts", href: "/parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },

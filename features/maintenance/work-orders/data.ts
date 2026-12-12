@@ -10,6 +10,7 @@ import { apiQuery } from "@/lib/url-filters";
 import type { WorkOrderSettings } from "@/features/settings/schema";
 import type { CategoryColor } from "../types";
 import type { WorkRequestPhoto } from "../work-requests/types";
+import type { AppointmentStatus } from "../appointments/types";
 import type { IssuablePart, WorkOrder, WorkOrderActivity, WorkOrderFormOptions, WorkOrderPartLine, WorkOrderPhoto, WorkOrderPriority, WorkOrderStatus } from "./types";
 
 // Checklist item as the API sends it
@@ -65,6 +66,7 @@ type ApiWorkOrder = {
     partsCost: number;
     totalCost: number;
     parts?: WorkOrderPartLine[]; // detail only (numbers already)
+    visit: { id: string; status: AppointmentStatus; startsAt: string | null; endsAt: string | null; changeRequested: boolean } | null; // open tenant visit (Step 35)
 };
 
 // GET /work-orders/form-options
@@ -137,6 +139,7 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
         partsCost: w.partsCost,
         totalCost: w.totalCost,
         parts: w.parts,
+        visit: w.visit ? { ...w.visit, startsAt: opt(w.visit.startsAt), endsAt: opt(w.visit.endsAt) } : undefined,
     };
 }
 

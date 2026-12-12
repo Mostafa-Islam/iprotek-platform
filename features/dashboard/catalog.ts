@@ -40,6 +40,9 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "ppm-due", title: "PPM due in the next 7 days", module: "maintenance", scope: "company", size: "half", anyOf: ["ppm.view"] },
     { key: "low-stock", title: "Low-stock parts", module: "maintenance", scope: "company", size: "half", anyOf: ["spare-parts.view"] },
     { key: "warranties", title: "Warranties expiring soon", module: "maintenance", scope: "company", size: "half", anyOf: ["assets.view"] },
+    // ---------- Asset & Maintenance: tenant visits (Step 35) — the API sends "to book" only with work-orders.edit ----------
+    { key: "visits-to-book", title: "Visits to book", module: "maintenance", scope: "company", size: "half", anyOf: ["work-orders.edit"] },
+    { key: "visits-today", title: "Today's visits", module: "maintenance", scope: "company", size: "half", anyOf: ["work-orders.view"] },
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },

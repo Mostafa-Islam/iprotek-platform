@@ -80,6 +80,9 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Parts, stock (receive / adjust / transfer) and stores (Settings → Stores)
         { key: "spare-parts", label: "Spare Parts", actions: CRUD },
         { key: "vendors", label: "Vendors", actions: CRUD }, // external contractors / suppliers
+        // Residents' "My appointments" (Step 35): see / confirm / ask to move their own unit's visits.
+        // The office books visits with Work Orders view / edit — not with this row.
+        { key: "appointments", label: "My Appointments (residents)", actions: ["view", "edit"] },
     ],
     visitors: [
         { key: "visitors", label: "Visitors", actions: ALL },

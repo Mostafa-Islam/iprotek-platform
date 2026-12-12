@@ -6,6 +6,8 @@
  *          Every number and row links to the list filtered the same way (e.g. Overdue → /work-orders?overdue=1).
  *          Presentation only: colours carry meaning (overdue = danger, due today = warning, completed = success), a
  *          good zero turns calm ("All on time"). Uses the core widget parts (module → core imports are allowed).
+ *          Tenant visits (Step 35): "Visits to book" and "Today's visits" (= /appointments?view=to-book / today), and
+ *          today's visits first in "My work".
  */
 import {
     AlarmClock,
@@ -14,6 +16,7 @@ import {
     CalendarRange,
     CircleCheck,
     ClipboardList,
+    DoorOpen,
     Gauge,
     Hammer,
     Inbox,
@@ -25,14 +28,16 @@ import {
 } from "lucide-react";
 import { KpiTile, TopList, WidgetCard, WidgetEmpty } from "@/features/dashboard/components/widget-card";
 import type { TopRow } from "@/features/dashboard/types";
-import { getCurrentUser, userCan } from "@/features/auth/data";
+import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import { daysBetween, formatDate } from "@/lib/format";
+import { APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_TONE } from "../../appointments/tones";
+import { windowText } from "../../appointments/window";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE, WO_STATUS_LABEL, WO_STATUS_TONE } from "../../work-orders/tones";
 import AddWorkRequestButton from "../../work-requests/components/add-work-request-button";
 import { getWorkRequestFormOptions } from "../../work-requests/data";
 import { WR_STATUS_LABEL, WR_STATUS_TONE } from "../../work-requests/tones";
 import { getMaintenanceDashboard } from "../data";
-import type { CompanyDashboard, DashboardWorkOrder, OwnDashboard } from "../types";
+import type { CompanyDashboard, DashboardVisit, DashboardWorkOrder, OwnDashboard } from "../types";
 import TrendChart from "./trend-chart";
 
 // The two views of the API answer
@@ -61,6 +66,17 @@ const woRow = (w: DashboardWorkOrder): TopRow => ({
           : { label: WO_STATUS_LABEL[w.status], tone: WO_STATUS_TONE[w.status] },
     right: w.dueDate ? formatDate(w.dueDate) : "No due date",
     accent: w.overdue ? "danger" : "primary",
+});
+
+// A tenant visit row: window (or "no time yet"), unit + contact, status badge; links to the work order
+const visitRow = (v: DashboardVisit, tz: string, timeOnly = false): TopRow => ({
+    key: v.id,
+    href: `/work-orders/${v.workOrderId}`,
+    primary: `${v.woNumber} · ${v.workOrderTitle}`,
+    secondary: `${v.unitNumber}, ${v.buildingName}${v.contactName ? ` · ${v.contactName}` : ""}`,
+    badge: v.changeRequested ? { label: "New time asked", tone: "warning" } : { label: APPOINTMENT_STATUS_LABEL[v.status], tone: APPOINTMENT_STATUS_TONE[v.status] },
+    right: v.startsAt ? (timeOnly ? windowText(v.startsAt, v.endsAt ?? undefined, tz).split(", ")[1] : windowText(v.startsAt, v.endsAt ?? undefined, tz)) : v.dueDate ? `Due ${formatDate(v.dueDate)}` : undefined,
+    accent: v.status === "CONFIRMED" ? "success" : v.status === "TO_BOOK" ? "warning" : "primary",
 });
 
 // An overdue row of "Needs attention": priority badge, building, "3 days late" (the API's today − due date)
@@ -306,6 +322,7 @@ export async function WarrantyWidget() {
 export async function MyWorkWidget() {
     const work = (await own())?.myWork;
     if (!work) return null;
+    const tz = await getTimeZone();
     return (
         <WidgetCard title="My work" icon={Hammer} viewAll={{ href: "/work-orders", label: "My work orders" }}>
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
@@ -323,8 +340,40 @@ export async function MyWorkWidget() {
                     icon={ListChecks}
                 />
             </div>
+            {/* Today's tenant visits first: a fixed time with a resident waiting */}
+            {work.visitsToday && work.visitsToday.total > 0 && (
+                <>
+                    <h3 className="mb-2 text-small font-semibold text-ink-2">Today&apos;s visits ({work.visitsToday.total})</h3>
+                    <div className="mb-4">
+                        <TopList accent="success" empty="" rows={work.visitsToday.rows.map((v) => visitRow(v, tz, true))} />
+                    </div>
+                </>
+            )}
             <h3 className="mb-2 text-small font-semibold text-ink-2">Next by due date</h3>
             <TopList empty="No open work orders assigned to you." rows={work.next.map(woRow)} />
+        </WidgetCard>
+    );
+}
+
+// ---------- Tenant visits (Step 35): same numbers as /appointments?view=… ----------
+export async function VisitsToBookWidget() {
+    const list = (await company())?.visits?.toBook;
+    if (!list) return null;
+    const tz = await getTimeZone();
+    return (
+        <WidgetCard title="Visits to book" icon={DoorOpen} iconTone="warning" viewAll={viewAll("/appointments?view=to-book", list.total)}>
+            <TopList accent="warning" empty="Every visit has a time." rows={list.rows.map((v) => visitRow(v, tz))} />
+        </WidgetCard>
+    );
+}
+
+export async function TodaysVisitsWidget() {
+    const list = (await company())?.visits?.today;
+    if (!list) return null;
+    const tz = await getTimeZone();
+    return (
+        <WidgetCard title="Today's visits" icon={DoorOpen} iconTone="success" viewAll={viewAll("/appointments?view=today", list.total)}>
+            <TopList accent="success" empty="No tenant visits today." rows={list.rows.map((v) => visitRow(v, tz, true))} />
         </WidgetCard>
     );
 }

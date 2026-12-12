@@ -12,6 +12,7 @@ export type NavItem = {
     icon: LucideIcon;        // icon from lucide-react
     module?: ModuleKey;      // module it belongs to (hidden if not in the company's plan)
     permission?: string;     // permission needed to see it, e.g. "users.view"
+    hideWith?: string;       // hidden when the user ALSO has this one (e.g. "My Appointments" for staff who have the office page)
     soon?: boolean;          // true = greyed out with a "Soon" badge
     children?: {             // optional sub-menu
         label: string;

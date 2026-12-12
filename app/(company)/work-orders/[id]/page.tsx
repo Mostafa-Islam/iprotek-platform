@@ -10,6 +10,8 @@
  *          upload / delete while open; the "after photo required" setting also disables Complete.
  *          Change history (audit log: edits with before → after, assignees, status, stock moves of its parts are on
  *          the part) below the parts — only with "audit-log.view" (the API's 403 would break the page otherwise).
+ *          Tenant visit card (Step 35): the open visit + office actions (work-orders.edit), "Book a visit", the visit
+ *          history — only for work orders in a unit; Start / Resume warn when the visit isn't confirmed.
  *          Outside the user's data scope the API answers 404 → "not found" page.
  */
 import { Suspense } from "react";
@@ -21,6 +23,9 @@ import SectionCard from "@/components/ui/section-card";
 import AuditLogTable from "@/features/audit-log/components/audit-log-table";
 import { getEntityHistory } from "@/features/audit-log/data";
 import { getCurrentUser, userCan } from "@/features/auth/data";
+import WorkOrderVisitCard from "@/features/maintenance/appointments/components/work-order-visit-card";
+import { getWorkOrderVisits } from "@/features/maintenance/appointments/data";
+import { startWarning } from "@/features/maintenance/appointments/status";
 import ActivityTimeline from "@/features/maintenance/work-orders/components/activity-timeline";
 import EditWorkOrderButton from "@/features/maintenance/work-orders/components/edit-work-order-button";
 import StatusActions from "@/features/maintenance/work-orders/components/status-actions";
@@ -64,6 +69,8 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
     const photos = workOrder.photos ?? [];
     // Audit rows of this work order (only with audit-log.view)
     const auditRows = userCan(user, "audit-log.view") ? await getEntityHistory("work-order", workOrder.id) : undefined;
+    // Tenant visits: only work orders in a unit can have them (the card hides itself for common areas)
+    const visits = workOrder.unitId ? await getWorkOrderVisits(workOrder.id) : undefined;
 
     return (
         <>
@@ -84,7 +91,7 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                 actions={
                     options && (
                         <div className="flex flex-wrap items-center gap-2">
-                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} openTasks={openTasks} partsToReturn={lines.filter((l) => l.returnable > 0).length} afterPhotos={photos.filter((p) => p.kind === "AFTER").length} />
+                            <StatusActions workOrderId={workOrder.id} woNumber={workOrder.woNumber} status={workOrder.status} settings={options.settings} can={can} openTasks={openTasks} partsToReturn={lines.filter((l) => l.returnable > 0).length} afterPhotos={photos.filter((p) => p.kind === "AFTER").length} visitWarning={startWarning(workOrder.visit)} />
                             {editable && <EditWorkOrderButton workOrder={workOrder} options={options} />}
                         </div>
                     )
@@ -96,6 +103,7 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                 <div className="space-y-6">
                     {/* Checklist first: it's what the technician works through */}
                     {tasks.length > 0 && <WorkOrderChecklist workOrderId={workOrder.id} tasks={tasks} editable={can.edit && OPEN_STATUSES.includes(workOrder.status)} />}
+                    {visits && <WorkOrderVisitCard workOrderId={workOrder.id} visits={visits} canEdit={can.edit} />}
                     <WorkOrderDetails workOrder={workOrder} />
                     <WorkOrderPhotos
                         workOrderId={workOrder.id}
