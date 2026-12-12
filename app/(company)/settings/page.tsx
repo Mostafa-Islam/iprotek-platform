@@ -2,12 +2,12 @@
  * File: app/(company)/settings/page.tsx
  * URL: /settings
  * Purpose: Settings overview (core) — one card per settings page the user may open:
- *          General, Categories, Work Orders and Stores (Maintenance module), Import, plus Roles & Permissions (under People).
+ *          General, Categories, Work Orders, Defects (DLP, Step 36) and Stores (Maintenance module), Import, plus Roles & Permissions.
  *          Stores use the spare-parts permissions (spare-parts.view), not settings.*. Import shows with ANY create
  *          permission of an importable entity (units, residents, staff + assets, vendors, parts with the module).
  */
 import { Suspense } from "react";
-import { FileSpreadsheet, Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
+import { Bug, FileSpreadsheet, Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
@@ -41,7 +41,7 @@ async function SettingsCards() {
             href: "/settings/categories",
             icon: Tags,
             title: "Categories",
-            description: "Asset, part, work-order and preventive maintenance categories",
+            description: "Asset, part, work-order, preventive maintenance and defect categories",
             show: maintenance && userCan(user, "categories.view"),
         },
         {
@@ -49,6 +49,13 @@ async function SettingsCards() {
             icon: Wrench,
             title: "Work Orders",
             description: "Required fields, automation and notifications for work orders",
+            show: maintenance && userCan(user, "settings.view"),
+        },
+        {
+            href: "/settings/defects",
+            icon: Bug,
+            title: "Defects (DLP)",
+            description: "Fix-by days per severity, default DLP length, joint inspection before \"rectified\"",
             show: maintenance && userCan(user, "settings.view"),
         },
         {

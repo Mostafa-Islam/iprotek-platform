@@ -55,6 +55,7 @@ type ApiWorkOrder = {
     updatedAt: string;
     activity?: WorkOrderActivity[];
     request: { id: string; requestNumber: string; photos?: WorkRequestPhoto[] } | null; // photos: detail only
+    defect?: { id: string; defectNumber: string; backCharge: boolean } | null; // detail only (Step 36)
     photos?: (Omit<WorkOrderPhoto, "uploadedById"> & { uploadedById: string | null })[]; // detail only
     ppmPlan: { id: string; planNumber: string; title: string } | null;
     ppmPreviousOpen: boolean;
@@ -128,6 +129,7 @@ function toWorkOrder(w: ApiWorkOrder): WorkOrder {
         updatedAt: w.updatedAt,
         activity: w.activity,
         request: w.request ?? undefined,
+        defect: w.defect ?? undefined,
         photos: w.photos?.map((p) => ({ ...p, uploadedById: opt(p.uploadedById) })),
         ppmPlan: w.ppmPlan ?? undefined,
         ppmPreviousOpen: w.ppmPreviousOpen,

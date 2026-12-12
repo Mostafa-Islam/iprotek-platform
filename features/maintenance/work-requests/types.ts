@@ -5,6 +5,7 @@
  *          Status values are the same as the API enum.
  */
 import type { CategoryColor } from "../types";
+import type { DefectStatus } from "../defects/types";
 import type { WorkOrderPriority, WorkOrderStatus } from "../work-orders/types";
 
 export const WR_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "CONVERTED", "CANCELLED"] as const;
@@ -25,6 +26,17 @@ export type LinkedWorkOrder = {
     completedAt?: string;
     closedAt?: string;
     completionNotes?: string;
+    updatedAt?: string;
+};
+
+// What the requester may follow of the DLP defect it became (Step 36 — no contractor, notes or eligibility details)
+export type LinkedDefect = {
+    id: string;
+    defectNumber: string;
+    status: DefectStatus;
+    targetDate?: string; // "YYYY-MM-DD"
+    rectifiedAt?: string;
+    closedAt?: string;
     updatedAt?: string;
 };
 
@@ -52,6 +64,8 @@ export type WorkRequest = {
     reviewedAt?: string;
     rejectionReason?: string;
     workOrder?: LinkedWorkOrder;
+    defect?: LinkedDefect; // converted into a DLP defect instead (Step 36)
+    dlp?: { eligible: boolean; reason: string }; // detail, reviewers who may make defects: the DLP rule for its place
     photoCount: number;
     photos?: WorkRequestPhoto[]; // detail only
     createdAt: string;
@@ -69,4 +83,4 @@ export type WorkRequestFormOptions = {
 };
 
 // What the user may do on the work-request pages
-export type WorkRequestPermissions = { view: boolean; create: boolean; approve: boolean; convert: boolean };
+export type WorkRequestPermissions = { view: boolean; create: boolean; approve: boolean; convert: boolean; toDefect?: boolean };

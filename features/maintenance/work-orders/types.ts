@@ -107,6 +107,7 @@ export type WorkOrder = {
     updatedAt: string;
     activity?: WorkOrderActivity[]; // detail page only
     request?: { id: string; requestNumber: string; photos?: WorkRequestPhoto[] }; // converted from this work request (photos: detail only)
+    defect?: { id: string; defectNumber: string; backCharge: boolean }; // converted from a DLP defect (Step 36, detail only)
     photos?: WorkOrderPhoto[];  // detail page only
     // PPM
     ppmPlan?: { id: string; planNumber: string; title: string }; // generated from this plan

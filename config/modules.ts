@@ -77,6 +77,11 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Requesters send requests; "Approve" = review (approve / reject / convert to a work order)
         { key: "work-requests", label: "Work Requests", actions: ["view", "create", "approve"] },
         { key: "ppm", label: "Preventive Maintenance", actions: ALL },
+        // DLP tracking (Step 36): contractor defect liability periods per building
+        { key: "dlp-periods", label: "DLP Periods", actions: ["view", "create", "edit", "delete"] },
+        // Defects: Add = report · Edit = details, photos, send to contractor, inspection, rectified ·
+        // Approve = eligibility / override, verify & close, reopen, convert to a work order
+        { key: "defects", label: "Defects (DLP)", actions: ALL },
         // Parts, stock (receive / adjust / transfer) and stores (Settings → Stores)
         { key: "spare-parts", label: "Spare Parts", actions: CRUD },
         { key: "vendors", label: "Vendors", actions: CRUD }, // external contractors / suppliers

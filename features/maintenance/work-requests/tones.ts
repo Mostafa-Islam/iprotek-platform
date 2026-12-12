@@ -27,7 +27,7 @@ export const WR_STATUS_HELP: Record<WorkRequestStatus, string> = {
     SUBMITTED: "Waiting for review. You can still edit or withdraw it.",
     APPROVED: "Accepted — a work order will be created for it.",
     REJECTED: "Not accepted. See the reason below.",
-    CONVERTED: "A work order was created. Follow its progress below.",
+    CONVERTED: "A work order (or a building defect, under the contractor's warranty) was created. Follow its progress below.",
     CANCELLED: "You withdrew this request.",
 };
 

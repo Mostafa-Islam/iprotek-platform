@@ -11,6 +11,7 @@
  *          All lists come from GET /work-orders/form-options (already limited to the user's scope).
  *          Pass "fromRequest" to CONVERT a work request: the form starts with the request's data and
  *          saving calls the convert action (one transaction on the API; only once).
+ *          Pass "convert" for any other source (a DLP defect, Step 36): start values + the action that creates AND links.
  */
 import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -25,7 +26,7 @@ import { avatarColor, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { convertWorkRequest } from "../../work-requests/actions";
 import { createWorkOrder, updateWorkOrder } from "../actions";
-import { emptyWorkOrderValues, toWorkOrderFormValues, toWorkOrderPayload, type WorkOrderPreset } from "../payload";
+import { emptyWorkOrderValues, toWorkOrderFormValues, toWorkOrderPayload, type WorkOrderPayload, type WorkOrderPreset } from "../payload";
 import { buildWorkOrderSchema, type WorkOrderFormValues } from "../schema";
 import { WO_PRIORITY_OPTIONS } from "../tones";
 import type { WorkOrder, WorkOrderFormOptions } from "../types";
@@ -35,13 +36,15 @@ type WorkOrderFormProps = {
     workOrder?: WorkOrder;      // given → Edit mode
     preset?: WorkOrderPreset;   // Add from the asset page → place + asset pre-filled
     fromRequest?: { id: string; values: WorkOrderFormValues }; // Convert a work request
+    // Convert something else (a DLP defect): start values + the Server Action that creates AND links the work order
+    convert?: { values: WorkOrderFormValues; submit: (payload: WorkOrderPayload) => Promise<{ ok: true; data: { woNumber: string } } | { ok: false; error: string }> };
     onCancel: () => void;
     onSaved: (values: WorkOrderFormValues, woNumber?: string) => void; // woNumber only after creating
 };
 
 type FieldKey = keyof WorkOrderSettings["fields"];
 
-export default function WorkOrderForm({ options, workOrder, preset, fromRequest, onCancel, onSaved }: WorkOrderFormProps) {
+export default function WorkOrderForm({ options, workOrder, preset, fromRequest, convert, onCancel, onSaved }: WorkOrderFormProps) {
     const { settings } = options;
     // The schema follows the settings (required fields)
     const schema = useMemo(() => buildWorkOrderSchema(settings), [settings]);
@@ -57,7 +60,7 @@ export default function WorkOrderForm({ options, workOrder, preset, fromRequest,
     } = useForm<WorkOrderFormValues>({
         resolver: zodResolver(schema),
         mode: "onTouched",
-        defaultValues: workOrder ? toWorkOrderFormValues(workOrder) : (fromRequest?.values ?? emptyWorkOrderValues(preset)),
+        defaultValues: workOrder ? toWorkOrderFormValues(workOrder) : (fromRequest?.values ?? convert?.values ?? emptyWorkOrderValues(preset)),
     });
 
     // Field visibility / required mark from the settings
@@ -111,7 +114,7 @@ export default function WorkOrderForm({ options, workOrder, preset, fromRequest,
             return onSaved(values);
         }
         // Convert → the API creates the work order AND links the request
-        const result = fromRequest ? await convertWorkRequest(fromRequest.id, payload) : await createWorkOrder(payload);
+        const result = fromRequest ? await convertWorkRequest(fromRequest.id, payload) : convert ? await convert.submit(payload) : await createWorkOrder(payload);
         if (!result.ok) return setError("root", { message: result.error });
         onSaved(values, result.data.woNumber);
     };
@@ -310,7 +313,7 @@ export default function WorkOrderForm({ options, workOrder, preset, fromRequest,
                 </button>
                 <button type="submit" disabled={isSubmitting} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                     {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                    {workOrder ? "Save Changes" : fromRequest ? "Create & Link Work Order" : "Create Work Order"}
+                    {workOrder ? "Save Changes" : fromRequest || convert ? "Create & Link Work Order" : "Create Work Order"}
                 </button>
             </div>
         </form>

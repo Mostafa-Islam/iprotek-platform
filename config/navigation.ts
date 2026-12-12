@@ -7,7 +7,7 @@
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
-    Building, Gauge, CalendarDays, CalendarCheck,
+    Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -57,6 +57,9 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Appointments", href: "/appointments", icon: CalendarDays, module: "maintenance", permission: "work-orders.view" },
             { label: "My Appointments", href: "/my-appointments", icon: CalendarCheck, module: "maintenance", permission: "appointments.view", hideWith: "work-orders.view" },
             { label: "Preventive Maintenance", href: "/ppm", icon: CalendarClock, module: "maintenance", permission: "ppm.view" },
+            // DLP tracking (Step 36): defects after handover + the contractors' Defect Liability Periods
+            { label: "Defects (DLP)", href: "/defects", icon: Bug, module: "maintenance", permission: "defects.view" },
+            { label: "DLP Periods", href: "/dlp-periods", icon: BadgeCheck, module: "maintenance", permission: "dlp-periods.view" },
             // Stores are managed in System → Settings → Stores (and linked from the Spare Parts header)
             { label: "Spare Parts", href: "/parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },
             { label: "Vendors", href: "/vendors", icon: Truck, module: "maintenance", permission: "vendors.view" },
@@ -99,6 +102,7 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "General", href: "/settings/general", permission: "settings.view" },
                     { label: "Categories", href: "/settings/categories", permission: "categories.view", module: "maintenance" },
                     { label: "Work Orders", href: "/settings/work-orders", permission: "settings.view", module: "maintenance" },
+                    { label: "Defects", href: "/settings/defects", permission: "settings.view", module: "maintenance" },
                 ],
             },
         ],

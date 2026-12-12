@@ -12,11 +12,14 @@
  *          the part) below the parts — only with "audit-log.view" (the API's 403 would break the page otherwise).
  *          Tenant visit card (Step 35): the open visit + office actions (work-orders.edit), "Book a visit", the visit
  *          history — only for work orders in a unit; Start / Resume warn when the visit isn't confirmed.
+ *          "From defect DEF-…" (Step 36, a DLP defect converted into this work order; "back-charge" = the contractor pays):
+ *          a link for users with defects.view.
  *          Outside the user's data scope the API answers 404 → "not found" page.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ScrollText } from "lucide-react";
+import Link from "next/link";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import SectionCard from "@/components/ui/section-card";
@@ -86,6 +89,19 @@ async function WorkOrderDetail({ params }: { params: Promise<{ id: string }> }) 
                         {workOrder.priority && <Badge tone={WO_PRIORITY_TONE[workOrder.priority]}>{WO_PRIORITY_LABEL[workOrder.priority]} priority</Badge>}
                         {workOrder.overdue && <Badge tone="danger">Overdue</Badge>}
                         {workOrder.ppmPreviousOpen && <Badge tone="warning">Previous PPM still open</Badge>}
+                        {/* Converted from a DLP defect (Step 36) */}
+                        {workOrder.defect && (
+                            <Badge tone={workOrder.defect.backCharge ? "danger" : "purple"}>
+                                {userCan(user, "defects.view") ? (
+                                    <Link href={`/defects/${workOrder.defect.id}`} className="hover:underline">
+                                        From defect {workOrder.defect.defectNumber}
+                                    </Link>
+                                ) : (
+                                    <>From defect {workOrder.defect.defectNumber}</>
+                                )}
+                                {workOrder.defect.backCharge && " · back-charge"}
+                            </Badge>
+                        )}
                     </>
                 }
                 actions={

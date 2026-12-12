@@ -17,7 +17,7 @@ export const CATEGORY_COLORS = ["primary", "success", "warning", "danger", "purp
 export type CategoryColor = (typeof CATEGORY_COLORS)[number];
 
 // One category list per type (Settings → Categories); same values as the API enum
-export const CATEGORY_TYPES = ["ASSET", "PART", "WORK_ORDER", "PM"] as const;
+export const CATEGORY_TYPES = ["ASSET", "PART", "WORK_ORDER", "PM", "DEFECT"] as const;
 export type CategoryType = (typeof CATEGORY_TYPES)[number];
 
 // Section titles + explanation on the Categories settings page
@@ -26,6 +26,7 @@ export const CATEGORY_TYPE_INFO: Record<CategoryType, { label: string; descripti
     PART: { label: "Parts", description: "Groups for spare parts and consumables (Spare Parts)" },
     WORK_ORDER: { label: "Work Orders", description: "Kinds of work (Repairs, Inspections…) used by work orders" },
     PM: { label: "Preventive Maintenance", description: "Kinds of planned work (Calibration, Routine Checkups…)" },
+    DEFECT: { label: "Defects (DLP)", description: "Trades of defects after handover (Waterproofing, MEP – Electrical, Finishes…)" },
 };
 
 export type Category = {

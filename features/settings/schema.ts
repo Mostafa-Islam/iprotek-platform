@@ -49,5 +49,17 @@ export const workOrderSettingsSchema = z.object({
 });
 export type WorkOrderSettings = z.infer<typeof workOrderSettingsSchema>;
 
+// ---------- "defects" (Step 36, DLP tracking) ----------
+
+// Fix-by days per severity (counted from the day a defect is sent), same limits as the API
+const days = z.int("Whole days").min(1, "At least 1 day").max(365, "At most 365 days");
+
+export const defectSettingsSchema = z.object({
+    targetDays: z.object({ LOW: days, MEDIUM: days, HIGH: days, CRITICAL: days }),
+    defaultDlpMonths: z.int("Whole months").min(1, "At least 1 month").max(120, "At most 120 months"), // end date = handover + N months
+    requireInspectionBeforeRectified: z.boolean(),
+});
+export type DefectSettings = z.infer<typeof defectSettingsSchema>;
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings };

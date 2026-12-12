@@ -9,6 +9,7 @@ import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
 import type { CategoryColor } from "../types";
 import type { WorkOrderPriority, WorkOrderStatus } from "../work-orders/types";
+import type { DefectStatus } from "../defects/types";
 import type { LinkedWorkOrder, WorkRequest, WorkRequestFormOptions, WorkRequestPhoto, WorkRequestStatus } from "./types";
 
 // GET /work-requests → one row (GET /work-requests/:id adds photos + reviewer + work-order details)
@@ -45,6 +46,9 @@ type ApiWorkRequest = {
         completionNotes?: string | null;
         updatedAt?: string;
     } | null;
+    // Converted into a DLP defect (Step 36); detail adds the dates
+    defect: { id: string; defectNumber: string; status: DefectStatus; targetDate?: string | null; rectifiedAt?: string | null; closedAt?: string | null; updatedAt?: string } | null;
+    dlp?: { eligible: boolean; reason: string } | null;
     photoCount: number;
     photos?: WorkRequestPhoto[];
     createdAt: string;
@@ -103,6 +107,18 @@ function toWorkRequest(r: ApiWorkRequest): WorkRequest {
         reviewedAt: opt(r.reviewedAt),
         rejectionReason: opt(r.rejectionReason),
         workOrder: r.workOrder ? toLinked(r.workOrder) : undefined,
+        defect: r.defect
+            ? {
+                  id: r.defect.id,
+                  defectNumber: r.defect.defectNumber,
+                  status: r.defect.status,
+                  targetDate: r.defect.targetDate ? r.defect.targetDate.slice(0, 10) : undefined,
+                  rectifiedAt: opt(r.defect.rectifiedAt),
+                  closedAt: opt(r.defect.closedAt),
+                  updatedAt: r.defect.updatedAt,
+              }
+            : undefined,
+        dlp: opt(r.dlp),
         photoCount: r.photoCount,
         photos: r.photos,
         createdAt: r.createdAt,

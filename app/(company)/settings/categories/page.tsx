@@ -1,12 +1,12 @@
 /**
  * File: app/(company)/settings/categories/page.tsx
  * URL: /settings/categories
- * Purpose: Settings → Categories (Maintenance module) — 4 sections: Assets, Parts, Work Orders,
- *          Preventive Maintenance; each with its list + Add / Edit / Delete (delete blocked when used).
+ * Purpose: Settings → Categories (Maintenance module) — 5 sections: Assets, Parts, Work Orders,
+ *          Preventive Maintenance, Defects (DLP, Step 36); each with its list + Add / Edit / Delete (delete blocked when used).
  *          (Replaces the old /assets/categories page, which now redirects here.)
  */
 import { Suspense } from "react";
-import { Boxes, CalendarClock, Package, Tags, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, Bug, CalendarClock, Package, Tags, Wrench, type LucideIcon } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import SectionCard from "@/components/ui/section-card";
@@ -19,12 +19,12 @@ import { getCurrentUser } from "@/features/auth/data";
 import { hasModule } from "@/lib/permissions";
 
 // Icon of each section
-const TYPE_ICON: Record<CategoryType, LucideIcon> = { ASSET: Boxes, PART: Package, WORK_ORDER: Wrench, PM: CalendarClock };
+const TYPE_ICON: Record<CategoryType, LucideIcon> = { ASSET: Boxes, PART: Package, WORK_ORDER: Wrench, PM: CalendarClock, DEFECT: Bug };
 
 export default function CategoriesSettingsPage() {
     return (
         <>
-            <PageHeader title="Categories" description="Lists used to group assets, parts, work orders and preventive maintenance" />
+            <PageHeader title="Categories" description="Lists used to group assets, parts, work orders, preventive maintenance and defects" />
 
             <Suspense fallback={<p className="text-ink-3">Loading categories…</p>}>
                 <CategorySections />
@@ -33,7 +33,7 @@ export default function CategoriesSettingsPage() {
     );
 }
 
-// All categories in one API call, split into the 4 sections
+// All categories in one API call, split into the 5 sections
 async function CategorySections() {
     // Module page: only when the company has Asset & Maintenance
     if (!hasModule(await getCurrentUser(), "maintenance")) {

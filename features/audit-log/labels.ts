@@ -108,6 +108,8 @@ export const ENTITY_LABEL: Record<string, string> = {
     vendor: "Vendor",
     store: "Store",
     part: "Spare part",
+    "dlp-period": "DLP period", // Step 36
+    defect: "Defect",
     "audit-log": "Audit log",
 };
 
@@ -125,6 +127,8 @@ export function entityHref(type: string, id: string | null): string | null {
         "work-request": `/work-requests/${id}`,
         "ppm-plan": `/ppm/${id}`,
         part: `/parts/${id}`,
+        "dlp-period": `/dlp-periods/${id}`,
+        defect: `/defects/${id}`,
     };
     return pages[type] ?? null;
 }

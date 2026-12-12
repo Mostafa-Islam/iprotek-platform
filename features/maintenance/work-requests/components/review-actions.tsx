@@ -6,15 +6,19 @@
  *          - Reject → reason dialog (required)
  *          - Convert to Work Order → the Add Work Order form, pre-filled with the request (requester,
  *            building / level / unit, category, priority, description); saving creates AND links it.
+ *          - Convert to Defect (Step 36) → when the place is under a contractor's DLP (the API's rule, "request.dlp"): the
+ *            request becomes a DLP defect instead (needs defects.create too)
  *          Shown by permission (approve; convert also needs work-orders.create); the API checks again.
  */
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRightCircle, CheckCircle2, Loader2, ThumbsUp, XCircle } from "lucide-react";
+import { ArrowRightCircle, CheckCircle2, Loader2, ShieldCheck, ThumbsUp, XCircle } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Modal from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
+import ConvertRequestForm from "../../defects/components/convert-request-form";
+import type { DefectFormOptions } from "../../defects/types";
 import WorkOrderForm from "../../work-orders/components/work-order-form";
 import type { WorkOrderFormOptions } from "../../work-orders/types";
 import { approveWorkRequest, rejectWorkRequest } from "../actions";
@@ -23,10 +27,15 @@ import { rejectFormSchema, type RejectFormValues } from "../schema";
 import { canMoveRequest } from "../status";
 import type { WorkRequest, WorkRequestPermissions } from "../types";
 
-type ReviewActionsProps = { request: WorkRequest; can: WorkRequestPermissions; workOrderOptions?: WorkOrderFormOptions };
+type ReviewActionsProps = {
+    request: WorkRequest;
+    can: WorkRequestPermissions;
+    workOrderOptions?: WorkOrderFormOptions;
+    defectCategories?: DefectFormOptions["categories"]; // given → "Convert to Defect" may show (Step 36)
+};
 
-export default function ReviewActions({ request, can, workOrderOptions }: ReviewActionsProps) {
-    const [dialog, setDialog] = useState<"reject" | "convert" | null>(null);
+export default function ReviewActions({ request, can, workOrderOptions, defectCategories }: ReviewActionsProps) {
+    const [dialog, setDialog] = useState<"reject" | "convert" | "defect" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
@@ -41,7 +50,9 @@ export default function ReviewActions({ request, can, workOrderOptions }: Review
     const canApprove = can.approve && canMoveRequest(request.status, "APPROVED");
     const canReject = can.approve && canMoveRequest(request.status, "REJECTED");
     const canConvert = can.convert && !!workOrderOptions && canMoveRequest(request.status, "CONVERTED");
-    if (!canApprove && !canReject && !canConvert && !message) return null;
+    // Under a contractor's DLP (the API's rule) → it can become a defect instead
+    const canDefect = !!can.toDefect && !!defectCategories && !!request.dlp?.eligible && canMoveRequest(request.status, "CONVERTED");
+    if (!canApprove && !canReject && !canConvert && !canDefect && !message) return null;
 
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -49,6 +60,17 @@ export default function ReviewActions({ request, can, workOrderOptions }: Review
                 <button type="button" onClick={() => setDialog("convert")} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700">
                     <ArrowRightCircle className="size-4 rtl:rotate-180" />
                     Convert to Work Order
+                </button>
+            )}
+            {canDefect && (
+                <button
+                    type="button"
+                    onClick={() => setDialog("defect")}
+                    title={request.dlp?.reason}
+                    className="inline-flex h-10 items-center gap-2 rounded-control border border-success-line bg-success-soft px-4 font-medium text-success-ink hover:opacity-90"
+                >
+                    <ShieldCheck className="size-4" />
+                    Convert to Defect (DLP)
                 </button>
             )}
             {canApprove && (
@@ -85,6 +107,23 @@ export default function ReviewActions({ request, can, workOrderOptions }: Review
             <Modal open={dialog === "reject"} onClose={() => setDialog(null)} className="max-w-xl" icon={XCircle} title="Reject request" description={request.requestNumber}>
                 {dialog === "reject" && <RejectForm requestId={request.id} onCancel={() => setDialog(null)} onDone={() => setDialog(null)} />}
             </Modal>
+
+            {/* Convert to a DLP defect (Step 36); mounts only while open */}
+            {defectCategories && (
+                <Modal open={dialog === "defect"} onClose={() => setDialog(null)} className="max-w-2xl" icon={ShieldCheck} title="Convert to Defect" description={`${request.requestNumber} • ${request.title}`}>
+                    {dialog === "defect" && (
+                        <ConvertRequestForm
+                            request={request}
+                            categories={defectCategories}
+                            onCancel={() => setDialog(null)}
+                            onDone={(text) => {
+                                setDialog(null);
+                                setMessage(text);
+                            }}
+                        />
+                    )}
+                </Modal>
+            )}
 
             {/* Convert: the Add Work Order form, pre-filled; mounts only while open */}
             {workOrderOptions && (

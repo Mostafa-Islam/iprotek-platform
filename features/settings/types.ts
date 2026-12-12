@@ -6,7 +6,7 @@
  */
 
 // Keys that exist on the API (GET / PUT /settings/:key)
-export type SettingKey = "general" | "work-orders";
+export type SettingKey = "general" | "work-orders" | "defects";
 
 // What GET /settings/:key returns
 export type SettingResult<T> = {

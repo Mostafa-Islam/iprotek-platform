@@ -3,7 +3,7 @@
  * File: features/maintenance/work-requests/components/work-requests-table.tsx
  * Purpose: Work-request list — status chips (several at once), filters (building, category, priority),
  *          search, and the shared DataTable: number, title + category, requester, location, priority,
- *          status (+ the work order it became), sent date, view. Rows are already limited to the user's
+ *          status (+ the work order or DLP defect it became), sent date, view. Rows are already limited to the user's
  *          scope by the API (a requester sees only their own → the requester column is hidden).
  */
 import { useMemo, useState } from "react";
@@ -18,6 +18,7 @@ import FormattedDate from "@/components/ui/formatted-date";
 import { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_OPTIONS, WO_PRIORITY_TONE, WO_STATUS_LABEL } from "../../work-orders/tones";
+import { DEFECT_STATUS_LABEL } from "../../defects/tones";
 import { WR_STATUS_LABEL, WR_STATUS_OPTIONS, WR_STATUS_TONE } from "../tones";
 import type { WorkRequest, WorkRequestStatus } from "../types";
 
@@ -119,6 +120,11 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                             {row.original.workOrder && (
                                 <p className="mt-1 text-caption text-ink-3">
                                     <span className="font-mono">{row.original.workOrder.woNumber}</span> · {WO_STATUS_LABEL[row.original.workOrder.status]}
+                                </p>
+                            )}
+                            {row.original.defect && (
+                                <p className="mt-1 text-caption text-ink-3">
+                                    <span className="font-mono">{row.original.defect.defectNumber}</span> · {DEFECT_STATUS_LABEL[row.original.defect.status]}
                                 </p>
                             )}
                         </div>
