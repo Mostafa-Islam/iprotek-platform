@@ -17,6 +17,7 @@ export const MODULES = {
     locations: "Locations",
     users: "People", // residents, staff, admins, roles
     maintenance: "Asset & Maintenance",
+    facilities: "Facility Booking", // Step 37
     visitors: "Visitor Management",
     patrolling: "Patrolling",
     tenants: "Tenant Management",
@@ -88,6 +89,14 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Residents' "My appointments" (Step 35): see / confirm / ask to move their own unit's visits.
         // The office books visits with Work Orders view / edit — not with this row.
         { key: "appointments", label: "My Appointments (residents)", actions: ["view", "edit"] },
+    ],
+    // Facility Booking (Step 37). Office: View = facilities, bookings, closures · Add = facilities, closures, unit blocks,
+    // book for a resident · Edit = facility rules / photos, office notes · Delete = facilities, closures, unit blocks ·
+    // Approve = approve / reject, cancel, completed / no-show, override the booking rules · Export = usage report
+    facilities: [
+        { key: "facilities", label: "Facilities & Bookings", actions: ALL },
+        // Residents' "Book a facility" / "My Bookings": their own unit only; Add = book + cancel before the cut-off
+        { key: "bookings", label: "My Bookings (residents)", actions: ["view", "create"] },
     ],
     visitors: [
         { key: "visitors", label: "Visitors", actions: ALL },

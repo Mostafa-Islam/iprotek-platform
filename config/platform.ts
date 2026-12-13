@@ -24,6 +24,7 @@ export const PLATFORM_ROLE_LABEL = { OWNER: "Platform Owner", SUPPORT: "Platform
 // Sold per company; built: false = shown as "Coming soon"
 export const SELLABLE_MODULES: { key: ModuleKey; label: string; built: boolean }[] = [
     { key: "maintenance", label: "Asset & Maintenance", built: true },
+    { key: "facilities", label: "Facility Booking", built: true }, // Step 37
     { key: "visitors", label: "Visitor Management", built: false },
     { key: "patrolling", label: "Patrolling", built: false },
     { key: "tenants", label: "Tenant Management", built: false },
