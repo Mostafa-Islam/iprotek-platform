@@ -7,7 +7,7 @@
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
-    Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck,
+    Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -63,6 +63,18 @@ export const COMPANY_NAV: NavSection[] = [
             // Stores are managed in System → Settings → Stores (and linked from the Spare Parts header)
             { label: "Spare Parts", href: "/parts", icon: Package, module: "maintenance", permission: "spare-parts.view" },
             { label: "Vendors", href: "/vendors", icon: Truck, module: "maintenance", permission: "vendors.view" },
+        ],
+    },
+
+    // Facility Booking (module key "facilities", Step 37): the office pages (facilities.view) and the residents' own pages
+    // (bookings.* — hidden for staff who have the office pages, e.g. admins and Auditors who get them through "*" / every view)
+    {
+        title: "Facility Booking",
+        items: [
+            { label: "Facilities", href: "/facilities", icon: Dumbbell, module: "facilities", permission: "facilities.view" },
+            { label: "Bookings", href: "/bookings", icon: CalendarRange, module: "facilities", permission: "facilities.view" },
+            { label: "Book a Facility", href: "/book", icon: CalendarPlus, module: "facilities", permission: "bookings.create", hideWith: "facilities.view" },
+            { label: "My Bookings", href: "/my-bookings", icon: CalendarHeart, module: "facilities", permission: "bookings.view", hideWith: "facilities.view" },
         ],
     },
 

@@ -110,6 +110,10 @@ export const ENTITY_LABEL: Record<string, string> = {
     part: "Spare part",
     "dlp-period": "DLP period", // Step 36
     defect: "Defect",
+    facility: "Facility", // Step 37
+    "facility-booking": "Facility booking",
+    "facility-closure": "Facility closure",
+    "facility-unit-block": "Booking block (unit)",
     "audit-log": "Audit log",
 };
 
@@ -129,6 +133,8 @@ export function entityHref(type: string, id: string | null): string | null {
         part: `/parts/${id}`,
         "dlp-period": `/dlp-periods/${id}`,
         defect: `/defects/${id}`,
+        facility: `/facilities/${id}`,
+        "facility-booking": `/bookings/${id}`,
     };
     return pages[type] ?? null;
 }
