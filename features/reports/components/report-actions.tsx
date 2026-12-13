@@ -1,7 +1,8 @@
 "use client";
 /**
- * File: features/maintenance/reports/components/report-actions.tsx
- * Purpose: Header buttons of a report: "Export Excel" (only with reports.export — a link to the proxy route, same
+ * File: features/reports/components/report-actions.tsx
+ * Purpose: CORE (every module's reports; moved from features/maintenance/reports/ in Step 37c-1).
+ *          Header buttons of a report: "Export Excel" (only with reports.export — a link to the proxy route, same
  *          filters; the API logs the export) and "Print" (the browser's print dialog → paper or "Save as PDF";
  *          the page has print styles).
  */

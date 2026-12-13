@@ -1,6 +1,7 @@
 /**
- * File: features/maintenance/reports/format.ts
- * Purpose: Shows a report value by its type (client-safe, no Date "now" → no hydration mismatch):
+ * File: features/reports/format.ts
+ * Purpose: CORE (every module's reports; moved from features/maintenance/reports/ in Step 37c-1).
+ *          Shows a report value by its type (client-safe, no Date "now" → no hydration mismatch):
  *          money "QAR 1,250.00", percent "85.5 %", hours "5.5 h" (or "7.6 days" from 48 h), number "1,234",
  *          date = time in the company time zone; null → "—".
  */

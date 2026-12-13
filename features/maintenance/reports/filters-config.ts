@@ -2,8 +2,11 @@
  * File: features/maintenance/reports/filters-config.ts
  * Purpose: Which filters each report shows (client-safe): building, category (of which type), status (which list),
  *          technician, contractor (defects, Step 36), period. The API checks the status per report (400) — keep these lists equal to its labels.
+ *          reportSelects() turns them into the dropdowns of the CORE filter bar (features/reports/components/report-filters.tsx,
+ *          Step 37c-1) — same order as before: building, category, status, technician, contractor.
  */
-import type { ReportKey } from "./types";
+import type { ReportSelect } from "@/features/reports/types";
+import type { ReportFormOptions, ReportKey } from "./types";
 
 type Option = { value: string; label: string };
 
@@ -62,3 +65,20 @@ export const REPORT_FILTERS: Record<ReportKey, ReportFilterConfig> = {
     "work-requests": { building: true, categoryType: "WORK_ORDER", statuses: REQUEST_STATUSES, technician: false, period: false, dateHint: "Requests sent in" },
     defects: { building: true, categoryType: "DEFECT", statuses: DEFECT_STATUSES, contractor: true, technician: false, period: false, dateHint: "Defects reported in" },
 };
+
+// The report's dropdowns for the core filter bar (labels and option texts as they were)
+export function reportSelects(key: ReportKey, options: ReportFormOptions): ReportSelect[] {
+    const config = REPORT_FILTERS[key];
+    const selects: (ReportSelect | false | undefined)[] = [
+        config.building && { key: "buildingId", label: "Buildings", options: options.buildings.map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` })) },
+        config.categoryType && {
+            key: "categoryId",
+            label: "Categories",
+            options: options.categories.filter((c) => c.type === config.categoryType).map((c) => ({ value: c.id, label: c.name })),
+        },
+        config.statuses && { key: "status", label: "Statuses", options: config.statuses },
+        config.technician && { key: "staffId", label: "Technicians", options: options.technicians.map((t) => ({ value: t.id, label: `${t.name} (${t.employeeId})` })) },
+        config.contractor && { key: "vendorId", label: "Contractors", options: options.contractors.map((c) => ({ value: c.id, label: c.name })) },
+    ];
+    return selects.filter((s): s is ReportSelect => !!s);
+}

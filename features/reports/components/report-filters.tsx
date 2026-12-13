@@ -1,9 +1,10 @@
 "use client";
 /**
- * File: features/maintenance/reports/components/report-filters.tsx
- * Purpose: Filter bar of one report: date range (company time zone; quick ranges 7 / 30 / 90 days, this month,
- *          this year), and the report's own filters from filters-config.ts (building, category, status, technician,
- *          month / week). The filters live in the URL → the server page recomputes the report, links can be shared.
+ * File: features/reports/components/report-filters.tsx
+ * Purpose: CORE filter bar of any module's report (moved from features/maintenance/reports/ in Step 37c-1): date range
+ *          (company time zone; quick ranges 7 / 30 / 90 days, this month, this year), the report's own "All …" dropdowns
+ *          (given by the module as data, e.g. building, category, status, technician) and an optional month / week
+ *          switch. The filters live in the URL → the server page recomputes the report, links can be shared.
  *          Not printed (the print header lists the filters instead).
  */
 import { useTransition } from "react";
@@ -11,13 +12,13 @@ import { usePathname, useRouter } from "next/navigation";
 import FilterSelect from "@/components/ui/filter-select";
 import { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
-import { REPORT_FILTERS } from "../filters-config";
-import type { ReportFilters, ReportFormOptions, ReportKey } from "../types";
+import type { ReportFilterValues, ReportSelect } from "../types";
 
 type ReportFiltersProps = {
-    reportKey: ReportKey;
-    filters: ReportFilters;
-    options: ReportFormOptions;
+    filters: ReportFilterValues;
+    dateHint: string; // what the dates select, e.g. "Work orders created in"
+    selects: ReportSelect[]; // the report's own dropdowns, in display order
+    period?: boolean; // show the "Per month / Per week" switch (URL key "period")
     today: string; // company "today" (YYYY-MM-DD), from the server → no hydration mismatch
 };
 
@@ -28,14 +29,13 @@ function addDays(iso: string, n: number) {
     return d.toISOString().slice(0, 10);
 }
 
-export default function ReportFiltersBar({ reportKey, filters, options, today }: ReportFiltersProps) {
+export default function ReportFiltersBar({ filters, dateHint, selects, period, today }: ReportFiltersProps) {
     const router = useRouter();
     const pathname = usePathname();
     const [pending, startTransition] = useTransition();
-    const config = REPORT_FILTERS[reportKey];
 
     // New URL with some filters changed
-    const apply = (changes: Partial<ReportFilters>) => {
+    const apply = (changes: Record<string, string | undefined>) => {
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries({ ...filters, ...changes })) if (value) params.set(key, value);
         startTransition(() => router.push(`${pathname}?${params.toString()}`));
@@ -50,13 +50,12 @@ export default function ReportFiltersBar({ reportKey, filters, options, today }:
         { label: "This year", from: `${today.slice(0, 4)}-01-01` },
     ];
     const dateClass = cn(inputClass, "h-9 w-auto");
-    const categories = options.categories.filter((c) => c.type === config.categoryType);
 
     return (
         <div className={cn("mb-6 space-y-3 rounded-card border border-border bg-surface p-4 shadow-card print:hidden", pending && "opacity-70")}>
             {/* ---------- Dates ---------- */}
             <div className="flex flex-wrap items-end gap-3">
-                <span className="self-center text-small font-medium text-ink-2">{config.dateHint}</span>
+                <span className="self-center text-small font-medium text-ink-2">{dateHint}</span>
                 <label className="flex flex-col gap-1 text-caption text-ink-3">
                     From
                     <input type="date" required value={filters.from} max={filters.to} onChange={(e) => e.target.value && apply({ from: e.target.value })} className={dateClass} />
@@ -84,19 +83,11 @@ export default function ReportFiltersBar({ reportKey, filters, options, today }:
 
             {/* ---------- The report's own filters ---------- */}
             <div className="flex flex-wrap items-center gap-3">
-                {config.building && (
-                    <FilterSelect label="Buildings" value={filters.buildingId ?? ""} options={options.buildings.map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` }))} onChange={(v) => apply({ buildingId: v })} />
-                )}
-                {config.categoryType && <FilterSelect label="Categories" value={filters.categoryId ?? ""} options={categories.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => apply({ categoryId: v })} />}
-                {config.statuses && <FilterSelect label="Statuses" value={filters.status ?? ""} options={config.statuses} onChange={(v) => apply({ status: v })} />}
-                {config.technician && (
-                    <FilterSelect label="Technicians" value={filters.staffId ?? ""} options={options.technicians.map((t) => ({ value: t.id, label: `${t.name} (${t.employeeId})` }))} onChange={(v) => apply({ staffId: v })} />
-                )}
-                {config.contractor && (
-                    <FilterSelect label="Contractors" value={filters.vendorId ?? ""} options={options.contractors.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => apply({ vendorId: v })} />
-                )}
-                {config.period && (
-                    <select aria-label="Group by" value={filters.period ?? "month"} onChange={(e) => apply({ period: e.target.value as "week" | "month" })} className={cn(inputClass, "h-9 w-auto")}>
+                {selects.map((s) => (
+                    <FilterSelect key={s.key} label={s.label} value={filters[s.key] ?? ""} options={s.options} onChange={(v) => apply({ [s.key]: v })} />
+                ))}
+                {period && (
+                    <select aria-label="Group by" value={filters.period ?? "month"} onChange={(e) => apply({ period: e.target.value })} className={cn(inputClass, "h-9 w-auto")}>
                         <option value="month">Per month</option>
                         <option value="week">Per week</option>
                     </select>

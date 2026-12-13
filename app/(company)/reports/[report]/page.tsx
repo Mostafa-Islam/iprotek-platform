@@ -12,12 +12,13 @@ import { CircleAlert } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
-import ReportActions from "@/features/maintenance/reports/components/report-actions";
-import ReportFiltersBar from "@/features/maintenance/reports/components/report-filters";
-import ReportView from "@/features/maintenance/reports/components/report-view";
 import { getReport, getReportFormOptions, reportQuery } from "@/features/maintenance/reports/data";
+import { REPORT_FILTERS, reportSelects } from "@/features/maintenance/reports/filters-config";
 import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
 import { reportInfo } from "@/features/reports/catalog";
+import ReportActions from "@/features/reports/components/report-actions";
+import ReportFiltersBar from "@/features/reports/components/report-filters";
+import ReportView from "@/features/reports/components/report-view";
 
 // Page shell: params, searchParams and API calls are read inside <Suspense> (Cache Components)
 export default function ReportPage({ params, searchParams }: PageProps<"/reports/[report]">) {
@@ -67,7 +68,7 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
                 actions={<ReportActions exportHref={userCan(user, "reports.export") ? `/api/reports/${key}/export?${reportQuery(filters)}` : undefined} />}
             />
 
-            <ReportFiltersBar reportKey={key} filters={filters} options={options} today={today} />
+            <ReportFiltersBar filters={filters} dateHint={REPORT_FILTERS[key].dateHint} selects={reportSelects(key, options)} period={REPORT_FILTERS[key].period} today={today} />
 
             {/* The API refused the filters (e.g. more than 366 days) */}
             {result ? (

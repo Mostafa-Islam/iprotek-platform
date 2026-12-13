@@ -1,6 +1,7 @@
 /**
- * File: features/maintenance/reports/components/report-view.tsx
- * Purpose: Draws ANY report from the API's ReportResult: print header (title, filters, generated time), KPI tiles,
+ * File: features/reports/components/report-view.tsx
+ * Purpose: CORE (every module's reports; moved from features/maintenance/reports/ in Step 37c-1).
+ *          Draws ANY report from the API's ReportResult: print header (title, filters, generated time), KPI tiles,
  *          CSS bar lists and plain tables (every row, links to records) — the same data the Excel export writes.
  *          A server component (no JavaScript in the browser); prints as it looks.
  */
