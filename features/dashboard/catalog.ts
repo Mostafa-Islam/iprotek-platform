@@ -47,6 +47,10 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "defects-overdue", title: "Overdue defects", module: "maintenance", scope: "company", size: "third", anyOf: ["defects.view"] },
     { key: "defects-by-contractor", title: "Defects with contractors", module: "maintenance", scope: "company", size: "third", anyOf: ["defects.view"] },
     { key: "dlp-ending", title: "DLP ending soon", module: "maintenance", scope: "company", size: "third", anyOf: ["dlp-periods.view"] },
+    // ---------- Facility Booking (Step 37) — the API sends "to approve" only with facilities.approve ----------
+    { key: "bookings-to-approve", title: "Bookings to approve", module: "facilities", scope: "company", size: "half", anyOf: ["facilities.approve"] },
+    { key: "bookings-today", title: "Today's bookings", module: "facilities", scope: "company", size: "half", anyOf: ["facilities.view"] },
+    { key: "my-bookings", title: "My bookings", module: "facilities", scope: "own", size: "half", anyOf: ["bookings.view"] },
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },

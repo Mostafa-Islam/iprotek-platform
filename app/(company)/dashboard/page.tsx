@@ -18,6 +18,7 @@ import { getCurrentUser, getTimeZone } from "@/features/auth/data";
 import { visibleWidgets } from "@/features/dashboard/catalog";
 import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
+import { BookingsToApproveWidget, MyBookingsWidget, TodaysBookingsWidget } from "@/features/facilities/dashboard/components/facility-widgets";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
 import {
@@ -54,6 +55,10 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "defects-overdue": OverdueDefectsWidget,
     "defects-by-contractor": DefectsByContractorWidget,
     "dlp-ending": DlpEndingWidget,
+    // Facility Booking (Step 37)
+    "bookings-to-approve": BookingsToApproveWidget,
+    "bookings-today": TodaysBookingsWidget,
+    "my-bookings": MyBookingsWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

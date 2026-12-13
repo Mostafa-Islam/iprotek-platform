@@ -20,7 +20,7 @@ export const MODULES = {
     facilities: "Facility Booking", // Step 37
     visitors: "Visitor Management",
     patrolling: "Patrolling",
-    tenants: "Tenant Management",
+    leasing: "Leasing & Contracts", // Step 38 (replaced the "tenants" placeholder)
     reports: "Reports",
     audit: "Audit Log",
     settings: "Settings", // core: company settings
@@ -103,9 +103,12 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         { key: "vehicles", label: "Vehicles", actions: CRUD },
     ],
     patrolling: [{ key: "patrols", label: "Patrols", actions: ALL }],
-    tenants: [
-        { key: "leases", label: "Leases", actions: ALL },
-        { key: "tenant-requests", label: "Tenant Requests", actions: ALL },
+    // Leasing & Contracts (Step 38): enquiries, viewings, offers, tenant leases, owner management agreements, parties,
+    // leasable unit data · Approve = offer approval, activation (move-in), notice, termination / close as expired.
+    // Contract Documents = signed contracts, ID copies… (personal data: every open is in the audit log; never the Auditor).
+    leasing: [
+        { key: "leasing", label: "Leasing & Contracts", actions: ALL },
+        { key: "contract-documents", label: "Contract Documents", actions: ["view", "edit"] },
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],

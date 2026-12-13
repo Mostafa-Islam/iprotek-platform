@@ -1,10 +1,12 @@
 /**
  * File: app/(company)/reports/[report]/page.tsx
- * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects>
+ * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects | facility-usage>
  *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
  * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
  *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
  *          Unknown report → 404; without the module / permission the API's 403 shows the "No access" page.
+ *          "facility-usage" (Facility Booking, Step 37) is drawn by its module's FacilityUsageReport (a core page may map
+ *          catalog keys to a module's components, like the dashboard); every other key is a Maintenance report.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -13,6 +15,7 @@ import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import { getReport, getReportFormOptions, reportQuery } from "@/features/maintenance/reports/data";
+import FacilityUsageReport from "@/features/facilities/reports/components/facility-usage-report";
 import { REPORT_FILTERS, reportSelects } from "@/features/maintenance/reports/filters-config";
 import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
 import { reportInfo } from "@/features/reports/catalog";
@@ -47,6 +50,13 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
     const raw = await searchParams;
     const text = (k: string) => (typeof raw[k] === "string" && raw[k] ? (raw[k] as string) : undefined);
     const today = todayIn(await getTimeZone());
+
+    // Facility Booking's report: the module's own page body (same core parts, its own filters)
+    if (info.module === "facilities") {
+        const usage = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), facilityId: text("facilityId"), status: text("status") };
+        return <FacilityUsageReport info={info} filters={usage} today={today} />;
+    }
+
     const filters: ReportFilters = {
         from: text("from") ?? daysBefore(today, 29),
         to: text("to") ?? today,

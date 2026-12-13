@@ -2,9 +2,11 @@
  * File: features/reports/catalog.ts
  * Purpose: The reports shown on the /reports landing page (core, client-safe DATA — no module code imported):
  *          key (same as the API's REPORT_KEYS), title, description, the module it belongs to (cards hide without
- *          the module), icon. A new module adds its reports here as data; their pages live in the module.
+ *          the module), icon, and api = the API path of the report when it isn't "/reports/<key>" (the export proxy uses it;
+ *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
+ *          here as data; their pages live in the module.
  */
-import { Bug, CalendarCheck, ClipboardList, Gauge, HardHat, Package, Boxes, type LucideIcon } from "lucide-react";
+import { Bug, CalendarCheck, CalendarRange, ClipboardList, Gauge, HardHat, Package, Boxes, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -13,6 +15,7 @@ export type ReportInfo = {
     description: string;
     module: ModuleKey;
     icon: LucideIcon;
+    api?: string; // API path of the report (default "/reports/<key>"); "/export" is added for the Excel file
 };
 
 export const REPORTS: ReportInfo[] = [
@@ -23,6 +26,8 @@ export const REPORTS: ReportInfo[] = [
     { key: "parts", title: "Spare Parts", description: "Current stock, low-stock list, movements in the period and parts used per work order", module: "maintenance", icon: Package },
     { key: "work-requests", title: "Work Requests", description: "Residents' requests by building and status; average time to convert and to close", module: "maintenance", icon: ClipboardList },
     // Step 36 (DLP tracking)
+    // Step 37 (Facility Booking)
+    { key: "facility-usage", title: "Facility Usage", description: "Bookings, hours used, people and no-shows per facility and building; bookings waiting or not marked", module: "facilities", icon: CalendarRange, api: "/facility-reports/usage" },
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
 ];
 

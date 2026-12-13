@@ -6,6 +6,7 @@
  *          building), date + start / end (15-minute steps, company time zone), guests, notes for the resident and office
  *          notes. Users who approve bookings may tick "Override the booking rules" (notice, days ahead, limits) with a
  *          reason — capacity, closures and blocked units are never overridden. The API checks everything again.
+ *          "defaultOpen" (from "?new=1", the dashboard quick action) opens the dialog at once; closing removes it from the URL.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarPlus, CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Modal from "@/components/ui/modal";
+import { useOpenFromUrl } from "@/lib/use-open-from-url";
 import { cn } from "@/lib/utils";
 import { createBookingForResident } from "../actions";
 import { toOfficeBookingPayload } from "../payload";
@@ -25,13 +27,14 @@ type BookForResidentButtonProps = {
     options: BookingFormOptions;
     facilityId?: string; // opened from a facility page → fixed
     today: string; // company today (the date's default)
+    defaultOpen?: boolean; // "?new=1"
 };
 
 const STARTS = timeSteps();
 const ENDS = timeSteps(true);
 
-export default function BookForResidentButton({ options, facilityId, today }: BookForResidentButtonProps) {
-    const [open, setOpen] = useState(false);
+export default function BookForResidentButton({ options, facilityId, today, defaultOpen = false }: BookForResidentButtonProps) {
+    const { open, show, close } = useOpenFromUrl(defaultOpen);
     const [message, setMessage] = useState<string | null>(null);
 
     // Hide the message after 4 seconds
@@ -43,20 +46,20 @@ export default function BookForResidentButton({ options, facilityId, today }: Bo
 
     return (
         <>
-            <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700">
+            <button type="button" onClick={show} className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700">
                 <CalendarPlus className="size-4" />
                 Book for a resident
             </button>
 
-            <Modal open={open} onClose={() => setOpen(false)} className="max-w-2xl" icon={CalendarPlus} title="Book for a resident" description="Confirmed at once — the resident sees it in My Bookings">
+            <Modal open={open} onClose={close} className="max-w-2xl" icon={CalendarPlus} title="Book for a resident" description="Confirmed at once — the resident sees it in My Bookings">
                 {open && (
                     <BookingForm
                         options={options}
                         facilityId={facilityId}
                         today={today}
-                        onCancel={() => setOpen(false)}
+                        onCancel={close}
                         onSaved={(text) => {
-                            setOpen(false);
+                            close();
                             setMessage(text);
                         }}
                     />
@@ -73,7 +76,7 @@ export default function BookForResidentButton({ options, facilityId, today }: Bo
     );
 }
 
-function BookingForm({ options, facilityId, today, onCancel, onSaved }: BookForResidentButtonProps & { onCancel: () => void; onSaved: (text: string) => void }) {
+function BookingForm({ options, facilityId, today, onCancel, onSaved }: Omit<BookForResidentButtonProps, "defaultOpen"> & { onCancel: () => void; onSaved: (text: string) => void }) {
     const {
         register,
         control,

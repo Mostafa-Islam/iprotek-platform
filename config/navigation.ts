@@ -84,7 +84,8 @@ export const COMPANY_NAV: NavSection[] = [
         items: [
             { label: "Visitor Management", href: "/visitors", icon: DoorOpen, module: "visitors", soon: true },
             { label: "Patrolling", href: "/patrolling", icon: Footprints, module: "patrolling", soon: true },
-            { label: "Tenant Management", href: "/tenants", icon: Home, module: "tenants", soon: true },
+            // Step 38: the pages come in 38b (then this becomes its own section)
+            { label: "Leasing & Contracts", href: "/leasing", icon: Home, module: "leasing", soon: true },
         ],
     },
 
@@ -104,6 +105,7 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Spare Parts", href: "/reports/parts", permission: "reports.view", module: "maintenance" },
                     { label: "Work Requests", href: "/reports/work-requests", permission: "reports.view", module: "maintenance" },
                     { label: "Contractor Defects", href: "/reports/defects", permission: "reports.view", module: "maintenance" },
+                    { label: "Facility Usage", href: "/reports/facility-usage", permission: "reports.view", module: "facilities" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27

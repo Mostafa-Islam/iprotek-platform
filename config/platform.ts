@@ -27,7 +27,7 @@ export const SELLABLE_MODULES: { key: ModuleKey; label: string; built: boolean }
     { key: "facilities", label: "Facility Booking", built: true }, // Step 37
     { key: "visitors", label: "Visitor Management", built: false },
     { key: "patrolling", label: "Patrolling", built: false },
-    { key: "tenants", label: "Tenant Management", built: false },
+    { key: "leasing", label: "Leasing & Contracts", built: true }, // Step 38 (replaced "tenants")
 ];
 
 // Support visits: a full visit (Platform Owner) needs a reason of at least 10 characters (same as the API)

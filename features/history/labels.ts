@@ -4,12 +4,14 @@
  *          dashboard activity: created = success, status = warning, deleted / disposed = danger, moves = indigo.
  *          The status labels are a small copy (core never imports module code): work-order and request statuses
  *          are plain strings here; an unknown one is shown as it is. Step 36: DLP defects (type "defect", their own statuses).
+ *          Step 37: facility bookings (type "booking", module "facilities": REQUESTED / CONFIRMED / NO_SHOW + shared ones).
  */
 import {
     ArrowRightLeft,
     Boxes,
     Bug,
     CalendarCheck,
+    CalendarRange,
     ClipboardList,
     DoorClosed,
     DoorOpen,
@@ -33,6 +35,7 @@ export const HISTORY_TYPE_LABEL: Record<HistoryEventType, string> = {
     "work-request": "Work requests",
     appointment: "Tenant visits",
     defect: "Defects (DLP)",
+    booking: "Facility bookings",
     asset: "Assets",
     parts: "Parts used",
     resident: "Residents",
@@ -48,6 +51,7 @@ const TYPE_STYLE: Record<HistoryEventType, { icon: LucideIcon; tone: string }> =
     "work-request": { icon: ClipboardList, tone: "bg-purple-soft text-purple" },
     appointment: { icon: DoorOpen, tone: "bg-indigo-soft text-indigo" },
     defect: { icon: Bug, tone: "bg-warning-soft text-warning" },
+    booking: { icon: CalendarRange, tone: "bg-teal-soft text-teal" },
     asset: { icon: Boxes, tone: "bg-indigo-soft text-indigo" },
     parts: { icon: Package, tone: "bg-teal-soft text-teal" },
     resident: { icon: LogIn, tone: "bg-success-soft text-success" },
@@ -74,7 +78,7 @@ const KIND_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
 
 export function eventStyle(e: Pick<HistoryEvent, "type" | "kind">) {
     // Work orders keep their type icon; for other types the kind (moved out, deleted…) says more
-    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request" || e.type === "defect") return TYPE_STYLE[e.type];
+    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request" || e.type === "defect" || e.type === "booking") return TYPE_STYLE[e.type];
     return KIND_STYLE[e.kind] ?? TYPE_STYLE[e.type];
 }
 
@@ -104,6 +108,8 @@ export const KIND_LABEL: Record<string, string> = {
     cancelled: "Cancelled",
     // DLP defects (Step 36)
     reported: "Reported",
+    // Facility bookings (Step 37)
+    booked: "Booked",
 };
 
 // ---------- Statuses (work orders + requests + DLP defects) ----------
@@ -127,6 +133,10 @@ export const HISTORY_STATUS_LABEL: Record<string, string> = {
     INSPECTED: "Inspected",
     RECTIFIED: "Rectified",
     REOPENED: "Reopened",
+    // Facility bookings only (COMPLETED / CANCELLED / REJECTED are shared)
+    REQUESTED: "Waiting for approval",
+    CONFIRMED: "Confirmed",
+    NO_SHOW: "No-show",
 };
 
 export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
@@ -147,12 +157,17 @@ export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
     INSPECTED: "purple",
     RECTIFIED: "warning",
     REOPENED: "danger",
+    REQUESTED: "warning",
+    CONFIRMED: "success",
+    NO_SHOW: "danger",
 };
 
-// Status filter: work-order statuses, then request-only ones, then defect-only ones (CANCELLED / CLOSED / CONVERTED are shared)
+// Status filter: work-order statuses, then request-only ones, then defect-only ones, then booking-only ones
+// (CANCELLED / CLOSED / CONVERTED / COMPLETED / REJECTED are shared)
 export const HISTORY_STATUS_OPTIONS = [
     "OPEN", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CLOSED", "CANCELLED", "SUBMITTED", "APPROVED", "REJECTED", "CONVERTED",
     "REPORTED", "ELIGIBLE", "NOT_ELIGIBLE", "SENT", "INSPECTED", "RECTIFIED", "REOPENED",
+    "REQUESTED", "CONFIRMED", "NO_SHOW",
 ].map((value) => ({
     value,
     label: HISTORY_STATUS_LABEL[value],
