@@ -2,12 +2,13 @@
  * File: app/(company)/settings/page.tsx
  * URL: /settings
  * Purpose: Settings overview (core) — one card per settings page the user may open:
- *          General, Categories, Work Orders, Defects (DLP, Step 36) and Stores (Maintenance module), Import, plus Roles & Permissions.
+ *          General, Categories, Work Orders, Defects (DLP, Step 36) and Stores (Maintenance module), Leasing (Leasing &
+ *          Contracts module, Step 38), Import, plus Roles & Permissions.
  *          Stores use the spare-parts permissions (spare-parts.view), not settings.*. Import shows with ANY create
  *          permission of an importable entity (units, residents, staff + assets, vendors, parts with the module).
  */
 import { Suspense } from "react";
-import { Bug, FileSpreadsheet, Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
+import { Bug, FileSpreadsheet, KeyRound, Settings2, ShieldCheck, Tags, Warehouse, Wrench } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
@@ -57,6 +58,13 @@ async function SettingsCards() {
             title: "Defects (DLP)",
             description: "Fix-by days per severity, default DLP length, joint inspection before \"rectified\"",
             show: maintenance && userCan(user, "settings.view"),
+        },
+        {
+            href: "/settings/leasing",
+            icon: KeyRound,
+            title: "Leasing",
+            description: "Who approves offers, four-eyes, registration before activation, default term / notice / deposit",
+            show: hasModule(user, "leasing") && userCan(user, "settings.view"),
         },
         {
             href: "/settings/stores",

@@ -6,8 +6,9 @@
  */
 import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
-    DoorOpen, Footprints, Home, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
+    DoorOpen, Footprints, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
+    UserRoundSearch, FileSignature, LayoutGrid, UsersRound,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -78,14 +79,23 @@ export const COMPANY_NAV: NavSection[] = [
         ],
     },
 
+    // Leasing & Contracts (module key "leasing", Step 38): the office pages (leasing.view). Contracts come in 38b-2.
+    {
+        title: "Leasing & Contracts",
+        items: [
+            { label: "Pipeline", href: "/leasing", icon: UserRoundSearch, module: "leasing", permission: "leasing.view" },
+            { label: "Offers", href: "/leasing/offers", icon: FileSignature, module: "leasing", permission: "leasing.view" },
+            { label: "Units for Leasing", href: "/leasing/units", icon: LayoutGrid, module: "leasing", permission: "leasing.view" },
+            { label: "Owners & Tenants", href: "/leasing/parties", icon: UsersRound, module: "leasing", permission: "leasing.view" },
+        ],
+    },
+
     // Future modules — shown disabled with "Soon"
     {
         title: "Modules",
         items: [
             { label: "Visitor Management", href: "/visitors", icon: DoorOpen, module: "visitors", soon: true },
             { label: "Patrolling", href: "/patrolling", icon: Footprints, module: "patrolling", soon: true },
-            // Step 38: the pages come in 38b (then this becomes its own section)
-            { label: "Leasing & Contracts", href: "/leasing", icon: Home, module: "leasing", soon: true },
         ],
     },
 

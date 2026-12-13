@@ -61,5 +61,22 @@ export const defectSettingsSchema = z.object({
 });
 export type DefectSettings = z.infer<typeof defectSettingsSchema>;
 
+// ---------- "leasing" (Step 38, Leasing & Contracts) ----------
+
+// Which offers need an approver: every offer, only below the asking rent (or with free months), or none
+export const OFFER_APPROVAL_MODES = ["ALWAYS", "BELOW_ASKING", "NEVER"] as const;
+
+export const leasingSettingsSchema = z.object({
+    offerApproval: z.enum(OFFER_APPROVAL_MODES),
+    fourEyes: z.boolean(), // the person who submitted an offer can't approve it
+    defaultTermMonths: z.int("Whole months").min(1, "At least 1 month").max(120, "At most 120 months"),
+    defaultNoticeMonths: z.int("Whole months").min(0, "0 or more").max(12, "At most 12 months"),
+    defaultDepositMonths: z.number("Enter a number").min(0, "0 or more").max(12, "At most 12 months"),
+    defaultChequeCount: z.int("Whole number").min(1, "At least 1").max(60, "At most 60"),
+    requireRegistrationToActivate: z.boolean(),
+    offerValidDays: z.int("Whole days").min(1, "At least 1 day").max(90, "At most 90 days"),
+});
+export type LeasingSettings = z.infer<typeof leasingSettingsSchema>;
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings };

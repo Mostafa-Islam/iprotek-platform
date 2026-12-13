@@ -97,6 +97,12 @@ export function monthKey(tz: string = DEFAULT_TIME_ZONE, at: Date = new Date()):
     return `${y}-${String(m).padStart(2, "0")}`;
 }
 
+// "2026-12-13" — today in the company time zone (default date of a form, e.g. a leasing viewing)
+export function todayKey(tz: string = DEFAULT_TIME_ZONE, at: Date = new Date()): string {
+    const { y, m, d } = zonedParts(at.toISOString(), tz);
+    return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
 // Same month key for a timestamp (e.g. completedAt) in the company time zone
 export const monthOf = (iso: string, tz: string = DEFAULT_TIME_ZONE) => monthKey(tz, new Date(iso));
 
