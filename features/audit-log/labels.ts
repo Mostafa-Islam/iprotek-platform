@@ -144,6 +144,7 @@ export function entityHref(type: string, id: string | null): string | null {
         "lease-party": `/leasing/parties/${id}`,
         "lease-enquiry": `/leasing/enquiries/${id}`,
         "lease-offer": `/leasing/offers/${id}`,
+        contract: `/contracts/${id}`,
     };
     return pages[type] ?? null;
 }

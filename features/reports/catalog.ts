@@ -6,7 +6,7 @@
  *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
  *          here as data; their pages live in the module.
  */
-import { Bug, CalendarCheck, CalendarRange, ClipboardList, Gauge, HardHat, Package, Boxes, type LucideIcon } from "lucide-react";
+import { Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, Gauge, HardHat, Package, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -28,6 +28,10 @@ export const REPORTS: ReportInfo[] = [
     // Step 36 (DLP tracking)
     // Step 37 (Facility Booking)
     { key: "facility-usage", title: "Facility Usage", description: "Bookings, hours used, people and no-shows per facility and building; bookings waiting or not marked", module: "facilities", icon: CalendarRange, api: "/facility-reports/usage" },
+    // Leasing & Contracts (Step 38)
+    { key: "occupancy", title: "Occupancy & Vacancy", description: "Leased, under offer and vacant units per building, the vacancy rate and how long units stay empty", module: "leasing", icon: DoorOpen, api: "/leasing-reports/occupancy" },
+    { key: "lease-expiry", title: "Leases Expiring", description: "Leases and management agreements ending in the period, ended but not renewed, rent at stake", module: "leasing", icon: CalendarClock, api: "/leasing-reports/lease-expiry" },
+    { key: "pipeline", title: "Leasing Pipeline", description: "Enquiries by stage, source and officer; conversion, days to a contract, lost reasons, rent vs asking", module: "leasing", icon: UserRoundSearch, api: "/leasing-reports/pipeline" },
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
 ];
 

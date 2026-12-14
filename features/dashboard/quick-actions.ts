@@ -5,7 +5,7 @@
  *          checks the permission again and removes "new" from the URL when the form closes). hideWith = hidden when the
  *          user ALSO has that permission (the residents' "Book a facility" for office users, like the sidebar).
  */
-import { BarChart3, Bug, CalendarPlus, ClipboardList, Package, Wrench, type LucideIcon } from "lucide-react";
+import { BarChart3, Bug, CalendarPlus, ClipboardList, FilePlus2, Package, UserRoundSearch, Wrench, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 import type { CurrentUser } from "@/features/auth/types";
 import { can, hasModule } from "@/lib/permissions";
@@ -20,6 +20,9 @@ export const QUICK_ACTIONS: QuickAction[] = [
     // Step 37: the office books for a resident (opens the dialog on /bookings); residents book themselves
     { key: "book-for-resident", label: "Book a facility", href: "/bookings?new=1", icon: CalendarPlus, module: "facilities", permission: "facilities.create" },
     { key: "book-facility", label: "Book a facility", href: "/book", icon: CalendarPlus, module: "facilities", permission: "bookings.create", hideWith: "facilities.create" },
+    // Step 38: open the Add forms of the pipeline and the contracts list
+    { key: "new-enquiry", label: "New enquiry", href: "/leasing?new=1", icon: UserRoundSearch, module: "leasing", permission: "leasing.create" },
+    { key: "new-contract", label: "New contract", href: "/contracts?new=1", icon: FilePlus2, module: "leasing", permission: "leasing.create" },
     { key: "reports", label: "Reports", href: "/reports", icon: BarChart3, permission: "reports.view" },
 ];
 

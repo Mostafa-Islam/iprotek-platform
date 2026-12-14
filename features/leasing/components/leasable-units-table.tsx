@@ -24,7 +24,8 @@ import LeasableUnitForm from "./leasable-unit-form";
 
 const col = columnHelper<LeasableUnit>();
 
-export default function LeasableUnitsTable({ data, canEdit }: { data: LeasableUnit[]; canEdit: boolean }) {
+// urlFiltered = the API already filtered by ?state= (dashboard link) → the state chips would only count those rows: hidden
+export default function LeasableUnitsTable({ data, canEdit, urlFiltered = false }: { data: LeasableUnit[]; canEdit: boolean; urlFiltered?: boolean }) {
     const [state, setState] = useState<UnitLeasingState | "">("");
     const [search, setSearch] = useState("");
     const [buildingId, setBuildingId] = useState("");
@@ -120,7 +121,7 @@ export default function LeasableUnitsTable({ data, canEdit }: { data: LeasableUn
     return (
         <>
             {/* ---------- State chips (counts in the chosen building) ---------- */}
-            <nav aria-label="Leasing state" className="mb-4 flex flex-wrap gap-2">
+            <nav aria-label="Leasing state" className={cn("mb-4 flex flex-wrap gap-2", urlFiltered && "hidden")}>
                 {(["", ...UNIT_LEASING_STATES] as const).map((s) => {
                     const on = s === state;
                     return (

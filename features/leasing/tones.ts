@@ -6,7 +6,12 @@
  */
 import type { BadgeTone } from "@/components/ui/badge";
 import type {
+    ContractDocumentKind,
     ContractStatus,
+    ExpiringFilter,
+    Expiry,
+    FeeType,
+    ManagementService,
     EnquirySource,
     EnquiryStatus,
     Furnishing,
@@ -83,3 +88,49 @@ export const UNIT_STATE_TONE: Record<UnitLeasingState, BadgeTone> = { LEASED: "s
 export const UNIT_STATE_OPTIONS = options(UNIT_STATE_LABEL);
 
 export const PARTY_TYPE_LABEL = { INDIVIDUAL: "Person", COMPANY: "Company" } as const;
+
+// ---------- Contracts (Step 38b-2) ----------
+
+export const CONTRACT_KIND_LABEL = { TENANT_LEASE: "Tenant lease", MANAGEMENT: "Management agreement" } as const;
+
+export const FEE_TYPE_LABEL: Record<FeeType, string> = { PERCENT: "% of rent collected", FIXED: "Fixed QAR per period" };
+
+export const SERVICE_LABEL: Record<ManagementService, string> = {
+    LEASING: "Leasing",
+    RENT_COLLECTION: "Rent collection",
+    MAINTENANCE: "Maintenance",
+    CLEANING: "Cleaning",
+    SECURITY: "Security",
+    TENANT_RELATIONS: "Tenant relations",
+    ACCOUNTING: "Accounting",
+    UTILITIES: "Utilities",
+};
+export const SERVICE_OPTIONS = options(SERVICE_LABEL);
+
+export const DOCUMENT_KIND_LABEL: Record<ContractDocumentKind, string> = {
+    SIGNED_CONTRACT: "Signed contract",
+    ADDENDUM: "Addendum",
+    REGISTRATION: "Registration certificate",
+    ID_COPY: "ID copy",
+    OTHER: "Other",
+};
+export const DOCUMENT_KIND_OPTIONS = options(DOCUMENT_KIND_LABEL);
+
+export const EXPIRING_LABEL: Record<ExpiringFilter, string> = { "90": "Ending ≤ 90 days", "60": "≤ 60 days", "30": "≤ 30 days", ended: "Ended — not renewed" };
+
+// The expiry badge: text + colour of the API's expiry info (no date maths here), or null = no badge
+export function expiryBadge(e: Expiry): { tone: BadgeTone; text: string } | null {
+    const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+    switch (e.state) {
+        case "not-started":
+            return e.startsIn ? { tone: "primary", text: `Starts in ${days(e.startsIn)}` } : { tone: "primary", text: "Starts today — activate it" };
+        case "expiring":
+            return { tone: e.band === 30 ? "danger" : "warning", text: e.daysLeft === 0 ? "Ends today" : `Ends in ${days(e.daysLeft ?? 0)}` };
+        case "ended":
+            return { tone: "danger", text: "Ended — not renewed" };
+        case "renewal-signed":
+            return { tone: "teal", text: "Renewal signed" };
+        default:
+            return null;
+    }
+}

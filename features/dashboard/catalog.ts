@@ -51,6 +51,10 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "bookings-to-approve", title: "Bookings to approve", module: "facilities", scope: "company", size: "half", anyOf: ["facilities.approve"] },
     { key: "bookings-today", title: "Today's bookings", module: "facilities", scope: "company", size: "half", anyOf: ["facilities.view"] },
     { key: "my-bookings", title: "My bookings", module: "facilities", scope: "own", size: "half", anyOf: ["bookings.view"] },
+    // ---------- Leasing & Contracts (Step 38) — the API sends each section only with its permission ----------
+    { key: "leases-expiring", title: "Leases expiring", module: "leasing", scope: "company", size: "wide", anyOf: ["leasing.view"] },
+    { key: "leasing-units", title: "Units for leasing", module: "leasing", scope: "company", size: "third", skeleton: "tiles", anyOf: ["leasing.view"] },
+    { key: "offers-to-approve", title: "Offers to approve", module: "leasing", scope: "company", size: "half", anyOf: ["leasing.approve"] },
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },

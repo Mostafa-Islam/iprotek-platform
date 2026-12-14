@@ -8,7 +8,7 @@ import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
-    UserRoundSearch, FileSignature, LayoutGrid, UsersRound,
+    UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -79,12 +79,13 @@ export const COMPANY_NAV: NavSection[] = [
         ],
     },
 
-    // Leasing & Contracts (module key "leasing", Step 38): the office pages (leasing.view). Contracts come in 38b-2.
+    // Leasing & Contracts (module key "leasing", Step 38): the office pages (leasing.view)
     {
         title: "Leasing & Contracts",
         items: [
             { label: "Pipeline", href: "/leasing", icon: UserRoundSearch, module: "leasing", permission: "leasing.view" },
             { label: "Offers", href: "/leasing/offers", icon: FileSignature, module: "leasing", permission: "leasing.view" },
+            { label: "Contracts", href: "/contracts", icon: FileText, module: "leasing", permission: "leasing.view" },
             { label: "Units for Leasing", href: "/leasing/units", icon: LayoutGrid, module: "leasing", permission: "leasing.view" },
             { label: "Owners & Tenants", href: "/leasing/parties", icon: UsersRound, module: "leasing", permission: "leasing.view" },
         ],
@@ -116,6 +117,10 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Work Requests", href: "/reports/work-requests", permission: "reports.view", module: "maintenance" },
                     { label: "Contractor Defects", href: "/reports/defects", permission: "reports.view", module: "maintenance" },
                     { label: "Facility Usage", href: "/reports/facility-usage", permission: "reports.view", module: "facilities" },
+                    // Leasing & Contracts (Step 38)
+                    { label: "Occupancy & Vacancy", href: "/reports/occupancy", permission: "reports.view", module: "leasing" },
+                    { label: "Leases Expiring", href: "/reports/lease-expiry", permission: "reports.view", module: "leasing" },
+                    { label: "Leasing Pipeline", href: "/reports/pipeline", permission: "reports.view", module: "leasing" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27

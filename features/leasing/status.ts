@@ -57,3 +57,24 @@ export function offerActions(
         contract: can.create && o.status === "ACCEPTED" && !o.hasContract,
     };
 }
+
+// Contract buttons for this user now: the flow + permissions + the API's flags (expiry state, notice, renewal, offer).
+// "Close as expired" only when the API says the end date has passed; notice / terminate / expire wait for an open renewal.
+export function contractActions(
+    c: { status: ContractStatus; expiryState: string; noticeGiven: boolean; renewalStatus?: ContractStatus; fromOffer: boolean },
+    can: { edit: boolean; approve: boolean; create: boolean; delete: boolean },
+) {
+    const openRenewal = c.renewalStatus === "DRAFT" || c.renewalStatus === "SIGNED";
+    const active = c.status === "ACTIVE";
+    return {
+        edit: can.edit && (c.status === "DRAFT" || c.status === "SIGNED" || active),
+        sign: can.edit && canMoveContract(c.status, "SIGNED"),
+        activate: can.approve && canMoveContract(c.status, "ACTIVE"),
+        notice: can.approve && active && !c.noticeGiven && !openRenewal,
+        renew: can.create && active && !c.renewalStatus && !c.noticeGiven,
+        terminate: can.approve && canMoveContract(c.status, "TERMINATED") && !openRenewal,
+        expire: can.approve && canMoveContract(c.status, "EXPIRED") && c.expiryState === "ended" && !openRenewal,
+        cancel: can.approve && canMoveContract(c.status, "CANCELLED"),
+        delete: can.delete && (c.status === "DRAFT" || c.status === "CANCELLED") && !c.fromOffer && !c.renewalStatus,
+    };
+}

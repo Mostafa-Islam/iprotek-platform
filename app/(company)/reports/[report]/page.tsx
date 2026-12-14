@@ -1,12 +1,14 @@
 /**
  * File: app/(company)/reports/[report]/page.tsx
- * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects | facility-usage>
+ * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects | facility-usage |
+ *      occupancy | lease-expiry | pipeline>
  *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
  * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
  *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
  *          Unknown report → 404; without the module / permission the API's 403 shows the "No access" page.
  *          "facility-usage" (Facility Booking, Step 37) is drawn by its module's FacilityUsageReport (a core page may map
- *          catalog keys to a module's components, like the dashboard); every other key is a Maintenance report.
+ *          catalog keys to a module's components, like the dashboard); occupancy / lease-expiry / pipeline (Leasing, Step 38)
+ *          by LeasingReport; every other key is a Maintenance report.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -16,6 +18,8 @@ import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import { getReport, getReportFormOptions, reportQuery } from "@/features/maintenance/reports/data";
 import FacilityUsageReport from "@/features/facilities/reports/components/facility-usage-report";
+import LeasingReport from "@/features/leasing/reports/components/leasing-report";
+import type { LeasingReportKey } from "@/features/leasing/reports/data";
 import { REPORT_FILTERS, reportSelects } from "@/features/maintenance/reports/filters-config";
 import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
 import { reportInfo } from "@/features/reports/catalog";
@@ -55,6 +59,20 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
     if (info.module === "facilities") {
         const usage = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), facilityId: text("facilityId"), status: text("status") };
         return <FacilityUsageReport info={info} filters={usage} today={today} />;
+    }
+
+    // Leasing's reports: its own page body. Expiry looks ahead (today → +90 days), the pipeline back (last 90 days)
+    if (info.module === "leasing") {
+        const ahead = report === "lease-expiry";
+        const leasing = {
+            from: text("from") ?? (ahead ? today : daysBefore(today, 89)),
+            to: text("to") ?? (ahead ? daysBefore(today, -90) : today),
+            buildingId: text("buildingId"),
+            kind: text("kind"),
+            source: text("source"),
+            officerId: text("officerId"),
+        };
+        return <LeasingReport info={info} reportKey={report as LeasingReportKey} filters={leasing} today={today} />;
     }
 
     const filters: ReportFilters = {

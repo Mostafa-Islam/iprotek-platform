@@ -1,0 +1,186 @@
+/**
+ * File: app/(company)/contracts/[id]/page.tsx
+ * URL: /contracts/<id>
+ * Purpose: One contract (leasing.view, Step 38b-2): status + THE expiry badge (from the API), the API's "tenant moved out"
+ *          warning, terms (frozen once signed), parties, place, dates / registration, the renewal chain, documents (only
+ *          with contract-documents.view — no thumbnails, every open is audited) and the timeline. Buttons by the flow +
+ *          permissions (contract-actions.tsx). Missing, another company's or outside the scope → 404 (the API decides).
+ */
+import { Suspense } from "react";
+import Link from "next/link";
+import { forbidden, notFound } from "next/navigation";
+import { Banknote, CalendarClock, FileText, History, KeyRound, MapPin, TriangleAlert, Users } from "lucide-react";
+import Badge from "@/components/ui/badge";
+import DetailHeader from "@/components/ui/detail-header";
+import EmptyState from "@/components/ui/empty-state";
+import FormattedDate from "@/components/ui/formatted-date";
+import SectionCard from "@/components/ui/section-card";
+import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
+import { contractAmount } from "@/features/leasing/amounts";
+import ContractActions from "@/features/leasing/components/contract-actions";
+import ContractDocuments from "@/features/leasing/components/contract-documents";
+import ExpiryBadge from "@/features/leasing/components/expiry-badge";
+import LeasingTimeline from "@/features/leasing/components/leasing-timeline";
+import { getContract } from "@/features/leasing/data";
+import { CONTRACT_KIND_LABEL, CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, FEE_TYPE_LABEL, FREQUENCY_LABEL, SERVICE_LABEL } from "@/features/leasing/tones";
+import type { ContractRef } from "@/features/leasing/types";
+import { formatMoney, todayKey } from "@/lib/format";
+import { hasModule } from "@/lib/permissions";
+
+export default function ContractPage({ params }: PageProps<"/contracts/[id]">) {
+    return (
+        <Suspense fallback={<p className="text-ink-3">Loading the contract…</p>}>
+            <ContractContent params={params} />
+        </Suspense>
+    );
+}
+
+// A label / value list in a card
+function Rows({ rows }: { rows: { label: string; value: React.ReactNode }[] }) {
+    return (
+        <dl className="divide-y divide-border">
+            {rows.map((r) => (
+                <div key={r.label} className="flex flex-wrap justify-between gap-2 py-2.5 first:pt-0">
+                    <dt className="text-small text-ink-3">{r.label}</dt>
+                    <dd className="text-end text-small font-medium text-ink">{r.value}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
+// A linked contract (renewal chain)
+const ContractLink = ({ c }: { c: ContractRef }) => (
+    <>
+        <Link href={`/contracts/${c.id}`} className="font-mono text-primary-600 hover:underline">
+            {c.code}
+        </Link>{" "}
+        · {CONTRACT_STATUS_LABEL[c.status]}
+    </>
+);
+
+async function ContractContent({ params }: { params: Promise<{ id: string }> }) {
+    const user = await getCurrentUser();
+    if (!hasModule(user, "leasing")) return <EmptyState icon={KeyRound} title="Module not enabled" description="Leasing & Contracts isn't part of your company's subscription." />;
+    if (!userCan(user, "leasing.view")) forbidden();
+
+    const { id } = await params;
+    const [contract, tz] = await Promise.all([getContract(id), getTimeZone()]);
+    if (!contract) notFound();
+    const lease = contract.kind === "TENANT_LEASE";
+    const place = contract.wholeBuilding ? "Whole building" : contract.units.map((u) => u.number).join(", ");
+    const can = { edit: userCan(user, "leasing.edit"), approve: userCan(user, "leasing.approve"), create: userCan(user, "leasing.create"), delete: userCan(user, "leasing.delete") };
+    const dash = "—";
+
+    // ---------- Card rows ----------
+    const terms = lease
+        ? [
+              { label: "Monthly rent", value: contractAmount(contract) },
+              { label: "Payment", value: contract.paymentFrequency ? `${FREQUENCY_LABEL[contract.paymentFrequency]} · ${contract.chequeCount ?? 0} post-dated cheque(s)` : dash },
+              { label: "Security deposit", value: contract.depositAmount !== undefined ? formatMoney(contract.depositAmount) : dash },
+              { label: "Rent-free months", value: contract.freeMonths > 0 ? `${contract.freeMonths} at the start` : "None" },
+          ]
+        : [
+              { label: "Fee", value: `${contractAmount(contract)}${contract.feeType ? ` (${FEE_TYPE_LABEL[contract.feeType]})` : ""}` },
+              { label: "Paid", value: contract.paymentFrequency ? FREQUENCY_LABEL[contract.paymentFrequency] : dash },
+              { label: "Services", value: contract.services.length ? contract.services.map((s) => SERVICE_LABEL[s]).join(", ") : dash },
+          ];
+    const period = [
+        { label: "Term", value: <><FormattedDate value={contract.startDate} /> → <FormattedDate value={contract.endDate} /></> },
+        { label: "Notice", value: `${contract.noticeMonths} month(s)` },
+        { label: "Signed on", value: contract.signedOn ? <FormattedDate value={contract.signedOn} /> : dash },
+        { label: "Registration", value: contract.registrationNumber ? <>{contract.registrationNumber}{contract.registrationDate && <> · <FormattedDate value={contract.registrationDate} /></>}</> : <span className="text-warning-ink">Not registered yet</span> },
+        { label: lease ? "Moved in" : "Started", value: contract.activatedOn ? <FormattedDate value={contract.activatedOn} /> : dash },
+        ...(contract.endedOn ? [{ label: "Ended on", value: <FormattedDate value={contract.endedOn} /> }] : []),
+        ...(contract.offer ? [{ label: "From offer", value: <Link href={`/leasing/offers/${contract.offer.id}`} className="font-mono text-primary-600 hover:underline">{contract.offer.code}</Link> }] : []),
+        ...(contract.renewalOf ? [{ label: "Renews", value: <ContractLink c={contract.renewalOf} /> }] : []),
+        ...(contract.renewal ? [{ label: "Renewed by", value: <ContractLink c={contract.renewal} /> }] : []),
+    ];
+    const parties = [
+        { label: lease ? "Landlord" : "Owner", value: <Link href={`/leasing/parties/${contract.ownerParty.id}`} className="text-primary-600 hover:underline">{contract.ownerParty.name}</Link> },
+        ...(contract.tenantParty
+            ? [{ label: "Tenant", value: <Link href={`/leasing/parties/${contract.tenantParty.id}`} className="text-primary-600 hover:underline">{contract.tenantParty.name}{contract.tenantParty.contactName && ` (contact ${contract.tenantParty.contactName})`}</Link> }]
+            : []),
+        ...(lease ? [{ label: "Master Tenant", value: contract.resident ? <Link href={`/users/${contract.resident.id}`} className="text-primary-600 hover:underline">{contract.resident.name}{contract.resident.status === "INACTIVE" && " (moved out)"}</Link> : "Added on move-in" }] : []),
+    ];
+
+    return (
+        <>
+            <DetailHeader
+                backHref="/contracts"
+                title={contract.code}
+                subtitle={`${CONTRACT_KIND_LABEL[contract.kind]} · ${place} · ${contract.buildingName}`}
+                badges={
+                    <>
+                        <Badge tone={CONTRACT_STATUS_TONE[contract.status]} dot>
+                            {CONTRACT_STATUS_LABEL[contract.status]}
+                        </Badge>
+                        <ExpiryBadge expiry={contract.expiry} />
+                    </>
+                }
+                actions={<ContractActions contract={contract} today={todayKey(tz)} can={can} />}
+            />
+
+            {/* ---------- Warnings from the API ---------- */}
+            {contract.residentWarning && (
+                <p role="alert" className="mb-4 flex items-center gap-2 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small font-medium text-danger-ink">
+                    <TriangleAlert className="size-4 shrink-0" />
+                    {contract.residentWarning}
+                </p>
+            )}
+            {contract.plannedEndDate && contract.status === "ACTIVE" && (
+                <p className="mb-4 flex items-center gap-2 rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink">
+                    <CalendarClock className="size-4 shrink-0" />
+                    <span>
+                        Notice given{contract.noticeGivenOn && <> on <FormattedDate value={contract.noticeGivenOn} /></>} — ends on <FormattedDate value={contract.plannedEndDate} />
+                        {contract.endReason && ` (${contract.endReason})`}. Terminate it on the move-out day.
+                    </span>
+                </p>
+            )}
+            {(contract.status === "TERMINATED" || contract.status === "CANCELLED") && contract.endReason && (
+                <p className="mb-4 rounded-control border border-border bg-bg px-4 py-3 text-small text-ink-2">
+                    {CONTRACT_STATUS_LABEL[contract.status]}: {contract.endReason}
+                </p>
+            )}
+
+            <div className="grid gap-6 lg:grid-cols-3">
+                <div className="space-y-6 lg:col-span-2">
+                    <SectionCard icon={Banknote} title="Terms" description={contract.status === "DRAFT" ? "Can still change" : "Frozen — renew to change"}>
+                        <Rows rows={terms} />
+                        {contract.terms && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.terms}</p>}
+                        {contract.renewalTerms && (
+                            <p className="mt-3 text-small text-ink-2">
+                                <span className="font-medium text-ink">Renewal: </span>
+                                {contract.renewalTerms}
+                            </p>
+                        )}
+                    </SectionCard>
+
+                    {/* Personal data: only with contract-documents.view (the API sends no list otherwise) */}
+                    {contract.documents && (
+                        <SectionCard icon={FileText} title="Documents" description="Signed contract, registration, ID copies">
+                            <ContractDocuments contractId={contract.id} documents={contract.documents} canEdit={userCan(user, "contract-documents.edit")} />
+                        </SectionCard>
+                    )}
+
+                    <SectionCard icon={History} title="Timeline">
+                        <LeasingTimeline events={contract.events} />
+                    </SectionCard>
+                </div>
+
+                <div className="space-y-6">
+                    <SectionCard icon={Users} title="Parties">
+                        <Rows rows={parties} />
+                    </SectionCard>
+                    <SectionCard icon={MapPin} title="Place">
+                        <Rows rows={[{ label: "Building", value: `${contract.buildingCode} · ${contract.buildingName}` }, { label: contract.wholeBuilding ? "Covers" : "Unit(s)", value: place }]} />
+                    </SectionCard>
+                    <SectionCard icon={CalendarClock} title="Dates and registration" description={<>Created by {contract.createdByName} · <FormattedDate value={contract.createdAt} /></>}>
+                        <Rows rows={period} />
+                        {contract.notes && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.notes}</p>}
+                    </SectionCard>
+                </div>
+            </div>
+        </>
+    );
+}

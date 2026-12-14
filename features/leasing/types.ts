@@ -230,3 +230,74 @@ export type LeasingFormOptions = {
     masterTenants: { id: string; name: string; unitId: string; leaseStart?: string; leaseEnd?: string }[];
     defaults: LeasingSettings;
 };
+
+// ---------- Contracts (Step 38b-2) ----------
+
+export const FEE_TYPES = ["PERCENT", "FIXED"] as const;
+export type FeeType = (typeof FEE_TYPES)[number];
+
+export const MANAGEMENT_SERVICES = ["LEASING", "RENT_COLLECTION", "MAINTENANCE", "CLEANING", "SECURITY", "TENANT_RELATIONS", "ACCOUNTING", "UTILITIES"] as const;
+export type ManagementService = (typeof MANAGEMENT_SERVICES)[number];
+
+export const EXPIRING_FILTERS = ["90", "60", "30", "ended"] as const;
+export type ExpiringFilter = (typeof EXPIRING_FILTERS)[number];
+
+// THE expiry info, computed by the API (lease-rules.ts expiryInfo) — the front end has no expiry rule
+export type ExpiryState = "none" | "not-started" | "active" | "expiring" | "renewal-signed" | "ended";
+export type Expiry = { state: ExpiryState; daysLeft?: number; band?: 30 | 60 | 90; alert?: "expiring" | "ended"; startsIn?: number };
+
+export type ContractPartyRef = { id: string; code: string; name: string; type: PartyType; phone: string; email?: string; contactName?: string };
+export type ContractRef = { id: string; code: string; status: ContractStatus };
+
+export type Contract = {
+    id: string;
+    code: string; // LSE-000001 / MGT-0001
+    kind: ContractKind;
+    status: ContractStatus;
+    buildingId: string;
+    buildingCode: string;
+    buildingName: string;
+    units: { id: string; number: string }[];
+    wholeBuilding: boolean; // management agreement without units
+    ownerParty: ContractPartyRef;
+    tenantParty?: ContractPartyRef;
+    resident?: { id: string; name: string; status: "ACTIVE" | "INACTIVE" | "PENDING" };
+    residentWarning?: string; // "Tenant moved out in Users — close the lease" (from the API)
+    startDate: string;
+    endDate: string;
+    monthlyRent?: number;
+    paymentFrequency?: PaymentFrequency;
+    chequeCount?: number;
+    depositAmount?: number;
+    freeMonths: number;
+    feeType?: FeeType;
+    feeValue?: number;
+    services: ManagementService[];
+    noticeMonths: number;
+    registrationNumber?: string;
+    registrationDate?: string;
+    signedOn?: string;
+    activatedOn?: string;
+    noticeGivenOn?: string;
+    plannedEndDate?: string;
+    endedOn?: string;
+    endReason?: string;
+    offer?: { id: string; code: string };
+    renewal?: ContractRef; // the contract that renews this one
+    renewalOf?: ContractRef; // the contract this one renews
+    expiry: Expiry;
+    createdByName: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export const CONTRACT_DOCUMENT_KINDS = ["SIGNED_CONTRACT", "ADDENDUM", "REGISTRATION", "ID_COPY", "OTHER"] as const;
+export type ContractDocumentKind = (typeof CONTRACT_DOCUMENT_KINDS)[number];
+export type ContractDocument = { id: string; kind: ContractDocumentKind; title?: string; fileName: string; mimeType: string; size: number; uploadedByName: string; createdAt: string };
+
+// documents = undefined → no contract-documents.view (the card is hidden)
+export type ContractDetail = Contract & { renewalTerms?: string; terms?: string; notes?: string; events: LeasingEvent[]; documents?: ContractDocument[] };
+
+// Limits of contract documents (same as the API)
+export const MAX_CONTRACT_DOCUMENT_BYTES = 10 * 1024 * 1024;
+export const MAX_CONTRACT_DOCUMENTS = 20;

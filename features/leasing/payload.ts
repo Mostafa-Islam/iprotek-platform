@@ -4,8 +4,17 @@
  *          ("+974 55123456"), and edit defaults from the rows the API sent. No rules here (schema.ts / the API).
  */
 import { joinPhone, splitPhone, type IdType } from "@/config/qatar";
-import type { EnquiryFormValues, LeasableUnitFormValues, OfferFormValues, PartyFormValues, ViewingFormValues } from "./schema";
-import type { Enquiry, LeasableUnit, LeasingSettings, Offer, Party, Viewing } from "./types";
+import type {
+    ContractEditFormValues,
+    EnquiryFormValues,
+    LeasableUnitFormValues,
+    LeaseContractFormValues,
+    ManagementContractFormValues,
+    OfferFormValues,
+    PartyFormValues,
+    ViewingFormValues,
+} from "./schema";
+import type { Contract, Enquiry, LeasableUnit, LeasingFormOptions, LeasingSettings, Offer, Party, Viewing } from "./types";
 
 const orNull = (v: string) => (v.trim() ? v.trim() : null);
 const amount = (v: string) => (v.trim() ? Number(v) : null);
@@ -220,3 +229,137 @@ export const toLeasableUnitPayload = (v: LeasableUnitFormValues) => ({
     notes: orNull(v.notes),
 });
 export type LeasableUnitPayload = ReturnType<typeof toLeasableUnitPayload>;
+
+// ---------- Contracts (Step 38b-2) ----------
+
+// A new lease: from an accepted offer (its enquiry's party as the tenant) or typed in (the settings' defaults)
+export function emptyLeaseContract(defaults: LeasingSettings, offer?: Offer): LeaseContractFormValues {
+    return {
+        ownerPartyId: "",
+        tenantMode: "party",
+        tenantPartyId: offer?.enquiry.partyId ?? "",
+        residentId: "",
+        unitId: "",
+        monthlyRent: "",
+        paymentFrequency: "MONTHLY",
+        chequeCount: defaults.defaultChequeCount,
+        depositAmount: "",
+        freeMonths: 0,
+        startDate: "",
+        endDate: "",
+        noticeMonths: defaults.defaultNoticeMonths,
+        renewalTerms: "",
+        terms: "",
+        notes: "",
+        registrationNumber: "",
+        registrationDate: "",
+    };
+}
+
+// Lease body: from an offer only the parties and extras (the API copies the offer's terms)
+export function toLeaseContractPayload(v: LeaseContractFormValues, offerId?: string) {
+    const extras = {
+        kind: "TENANT_LEASE" as const,
+        ownerPartyId: v.ownerPartyId,
+        noticeMonths: v.noticeMonths,
+        renewalTerms: orNull(v.renewalTerms),
+        terms: orNull(v.terms),
+        registrationNumber: orNull(v.registrationNumber),
+        registrationDate: orNull(v.registrationDate),
+        notes: orNull(v.notes),
+        tenantPartyId: v.tenantMode === "party" ? orNull(v.tenantPartyId) : null,
+        residentId: v.tenantMode === "resident" ? orNull(v.residentId) : null,
+    };
+    if (offerId) return { ...extras, offerId };
+    return {
+        ...extras,
+        unitId: v.unitId,
+        monthlyRent: Number(v.monthlyRent),
+        paymentFrequency: v.paymentFrequency,
+        chequeCount: v.chequeCount,
+        depositAmount: amount(v.depositAmount),
+        freeMonths: v.freeMonths,
+        startDate: v.startDate,
+        endDate: v.endDate,
+    };
+}
+
+export function emptyManagementContract(defaults: LeasingSettings): ManagementContractFormValues {
+    return {
+        ownerPartyId: "",
+        buildingId: "",
+        coverage: "whole",
+        levelCodes: [],
+        unitIds: [],
+        startDate: "",
+        endDate: "",
+        feeType: "PERCENT",
+        feeValue: "",
+        paymentFrequency: "MONTHLY",
+        services: ["LEASING", "RENT_COLLECTION", "MAINTENANCE"],
+        noticeMonths: defaults.defaultNoticeMonths,
+        renewalTerms: "",
+        terms: "",
+        notes: "",
+        registrationNumber: "",
+        registrationDate: "",
+    };
+}
+
+// Agreement body: chosen levels become their units (the API stores units; none = the whole building)
+export function toManagementPayload(v: ManagementContractFormValues, units: LeasingFormOptions["units"]) {
+    const unitIds =
+        v.coverage === "whole"
+            ? []
+            : [...new Set([...units.filter((u) => u.buildingId === v.buildingId && v.levelCodes.includes(u.levelCode)).map((u) => u.id), ...v.unitIds])];
+    return {
+        kind: "MANAGEMENT" as const,
+        ownerPartyId: v.ownerPartyId,
+        buildingId: v.buildingId,
+        unitIds,
+        startDate: v.startDate,
+        endDate: v.endDate,
+        feeType: v.feeType,
+        feeValue: Number(v.feeValue),
+        paymentFrequency: v.paymentFrequency,
+        services: v.services,
+        noticeMonths: v.noticeMonths,
+        renewalTerms: orNull(v.renewalTerms),
+        terms: orNull(v.terms),
+        registrationNumber: orNull(v.registrationNumber),
+        registrationDate: orNull(v.registrationDate),
+        notes: orNull(v.notes),
+    };
+}
+export type ContractPayload = ReturnType<typeof toLeaseContractPayload> | ReturnType<typeof toManagementPayload>;
+
+export const toContractEditValues = (c: Contract & { renewalTerms?: string; terms?: string; notes?: string }): ContractEditFormValues => ({
+    registrationNumber: c.registrationNumber ?? "",
+    registrationDate: c.registrationDate ?? "",
+    renewalTerms: c.renewalTerms ?? "",
+    notes: c.notes ?? "",
+    terms: c.terms ?? "",
+    noticeMonths: c.noticeMonths,
+    startDate: c.startDate,
+    endDate: c.endDate,
+    monthlyRent: text(c.monthlyRent),
+    paymentFrequency: c.paymentFrequency ?? "MONTHLY",
+    chequeCount: c.chequeCount ?? 12,
+    depositAmount: text(c.depositAmount),
+    freeMonths: c.freeMonths,
+    feeType: c.feeType ?? "PERCENT",
+    feeValue: text(c.feeValue),
+    services: c.services,
+});
+
+// Edit body: after signing only registration, renewal terms and notes are sent (the terms are frozen)
+export function toContractUpdatePayload(v: ContractEditFormValues, kind: "TENANT_LEASE" | "MANAGEMENT", draft: boolean) {
+    const always = { registrationNumber: orNull(v.registrationNumber), registrationDate: orNull(v.registrationDate), renewalTerms: orNull(v.renewalTerms), notes: orNull(v.notes) };
+    if (!draft) return always;
+    const both = { ...always, terms: orNull(v.terms), noticeMonths: v.noticeMonths, startDate: v.startDate, endDate: v.endDate, paymentFrequency: v.paymentFrequency };
+    if (kind === "TENANT_LEASE") {
+        return { ...both, monthlyRent: Number(v.monthlyRent), chequeCount: v.chequeCount, depositAmount: amount(v.depositAmount), freeMonths: v.freeMonths };
+    }
+    return { ...both, feeType: v.feeType, feeValue: Number(v.feeValue), services: v.services };
+}
+export type ContractUpdatePayload = ReturnType<typeof toContractUpdatePayload>;

@@ -3,7 +3,8 @@
  * URL: /leasing/offers/<id>
  * Purpose: One offer = the approval screen (leasing.view, Step 38b): terms next to the unit's asking rent (below asking /
  *          free months highlighted), "valid until" (passed = from the API), the decision, the enquiry, the contract made
- *          from it, timeline; buttons by the flow + permissions (Approve / Reject need leasing.approve; four-eyes).
+ *          from it, timeline; buttons by the flow + permissions (Approve / Reject need leasing.approve; four-eyes) and
+ *          "Create contract" on an accepted offer (leasing.create, Step 38b-2).
  */
 import { Suspense } from "react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import EmptyState from "@/components/ui/empty-state";
 import SectionCard from "@/components/ui/section-card";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import LeasingTimeline from "@/features/leasing/components/leasing-timeline";
+import ContractFromOfferButton from "@/features/leasing/components/contract-from-offer-button";
 import OfferActions from "@/features/leasing/components/offer-actions";
 import OfferTerms from "@/features/leasing/components/offer-terms";
 import { getLeasingFormOptions, getOffer } from "@/features/leasing/data";
@@ -60,7 +62,13 @@ async function OfferContent({ params }: { params: Promise<{ id: string }> }) {
                         {offer.expired && <Badge tone="danger">Past “valid until”</Badge>}
                     </>
                 }
-                actions={<OfferActions offer={offer} options={options} can={can} />}
+                actions={
+                    <div className="flex flex-col items-end gap-2">
+                        {/* Accepted, no contract yet → make the lease (leasing.create) */}
+                        {offer.status === "ACCEPTED" && !offer.contract && can.create && options && <ContractFromOfferButton offer={offer} options={options} />}
+                        <OfferActions offer={offer} options={options} can={can} />
+                    </div>
+                }
             />
 
             <div className="grid gap-6 lg:grid-cols-3">

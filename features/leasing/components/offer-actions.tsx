@@ -5,10 +5,11 @@
  *          (reason ≥ 10) — leasing.approve only, Approve hidden for the person who submitted it when four-eyes is on —,
  *          Accept (the prospect said yes), Withdraw (reason), Mark expired (past "valid until", leasing.approve), Delete.
  *          Only what the flow (status.ts) + permissions allow; the API checks again (four-eyes 403, overlaps 409, expiry 409).
+ *          "Create contract" (accepted offers) is its own button on the page (contract-from-offer-button.tsx).
  */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarX2, CheckCircle2, FileSignature, Handshake, Pencil, Send, ThumbsDown, ThumbsUp, Trash2, Undo2, type LucideIcon } from "lucide-react";
+import { CalendarX2, FileSignature, Handshake, Pencil, Send, ThumbsDown, ThumbsUp, Trash2, Undo2, type LucideIcon } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Modal from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -90,12 +91,6 @@ export default function OfferActions({ offer, options, can }: { offer: OfferDeta
             {/* Four-eyes: say why there is no Approve button */}
             {can.approve && can.fourEyes && offer.status === "PENDING_APPROVAL" && offer.submittedByMe && (
                 <p className="text-caption text-ink-3">You submitted this offer — another approver must approve it.</p>
-            )}
-            {show.contract && (
-                <p className="flex items-center gap-1.5 text-caption font-medium text-success-ink">
-                    <CheckCircle2 className="size-4" />
-                    Accepted — create the lease contract next (Contracts).
-                </p>
             )}
 
             {/* ---------- Dialogs ---------- */}

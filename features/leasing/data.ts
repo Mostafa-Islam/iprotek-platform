@@ -2,7 +2,7 @@
  * File: features/leasing/data.ts
  * Purpose: Reads the Leasing & Contracts module from the NestJS API (Step 38b) + adapters (the API's null → undefined):
  *          form options, enquiries (+ one with viewings / offers / timeline), offers (+ one), units with leasing data,
- *          parties (+ one with its contracts). The API applies the company, the module, the permissions and the data scope;
+ *          parties (+ one with its contracts), contracts (+ one with timeline and documents). The API applies the company, the module, the permissions and the data scope;
  *          ID numbers arrive masked unless the API decides otherwise.
  */
 // Server only: a client component importing this file fails at build time (it calls the API with the login cookie)
@@ -10,9 +10,13 @@ import "server-only";
 import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
 import type {
+    Contract,
+    ContractDetail,
+    ContractKind,
     Enquiry,
     EnquiryDetail,
     EnquiryStatus,
+    ExpiringFilter,
     LeasableUnit,
     LeasingFormOptions,
     Offer,
@@ -79,4 +83,17 @@ export async function getParties(filter: { role?: "owner" | "tenant" } = {}): Pr
 export async function getParty(id: string): Promise<PartyDetail | undefined> {
     const row = await apiGet<unknown>(`/lease-parties/${id}`);
     return row ? noNulls<PartyDetail>(row) : undefined;
+}
+
+// ---------- Contracts (Step 38b-2) ----------
+
+export async function getContracts(filter: { kind?: ContractKind; expiring?: ExpiringFilter; buildingId?: string; partyId?: string } = {}): Promise<Contract[]> {
+    const rows = (await apiGet<unknown[]>(`/contracts${apiQuery(filter)}`)) ?? [];
+    return noNulls<Contract[]>(rows);
+}
+
+// One contract + timeline (+ documents only with contract-documents.view — undefined otherwise)
+export async function getContract(id: string): Promise<ContractDetail | undefined> {
+    const row = await apiGet<unknown>(`/contracts/${id}`);
+    return row ? noNulls<ContractDetail>(row) : undefined;
 }

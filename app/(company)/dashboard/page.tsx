@@ -19,6 +19,7 @@ import { visibleWidgets } from "@/features/dashboard/catalog";
 import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
 import { BookingsToApproveWidget, MyBookingsWidget, TodaysBookingsWidget } from "@/features/facilities/dashboard/components/facility-widgets";
+import { LeasesExpiringWidget, LeasingUnitsWidget, OffersToApproveWidget } from "@/features/leasing/dashboard/components/leasing-widgets";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
 import {
@@ -59,6 +60,10 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "bookings-to-approve": BookingsToApproveWidget,
     "bookings-today": TodaysBookingsWidget,
     "my-bookings": MyBookingsWidget,
+    // Leasing & Contracts (Step 38)
+    "leases-expiring": LeasesExpiringWidget,
+    "leasing-units": LeasingUnitsWidget,
+    "offers-to-approve": OffersToApproveWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

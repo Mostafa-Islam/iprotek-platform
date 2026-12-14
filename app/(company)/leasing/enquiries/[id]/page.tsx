@@ -98,7 +98,14 @@ async function EnquiryContent({ params }: { params: Promise<{ id: string }> }) {
                                                 <p className="text-small text-ink-2">
                                                     {o.unitNumber} · {formatMoney(o.monthlyRent)} / month · <FormattedDate value={o.startDate} /> → <FormattedDate value={o.endDate} />
                                                 </p>
-                                                {o.contract && <p className="text-caption text-ink-3">Contract {o.contract.code}</p>}
+                                                {o.contract && (
+                                                    <p className="text-caption text-ink-3">
+                                                        Contract{" "}
+                                                        <Link href={`/contracts/${o.contract.id}`} className="font-mono text-primary-600 hover:underline">
+                                                            {o.contract.code}
+                                                        </Link>
+                                                    </p>
+                                                )}
                                             </div>
                                             <Badge tone={OFFER_STATUS_TONE[o.status]} dot>
                                                 {OFFER_STATUS_LABEL[o.status]}
