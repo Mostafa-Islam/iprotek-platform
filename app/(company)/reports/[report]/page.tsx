@@ -1,14 +1,14 @@
 /**
  * File: app/(company)/reports/[report]/page.tsx
  * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects | facility-usage |
- *      occupancy | lease-expiry | pipeline>
+ *      occupancy | lease-expiry | pipeline | rent-collection | arrears-aging | cheque-register | deposits-held>
  *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
  * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
  *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
  *          Unknown report → 404; without the module / permission the API's 403 shows the "No access" page.
  *          "facility-usage" (Facility Booking, Step 37) is drawn by its module's FacilityUsageReport (a core page may map
  *          catalog keys to a module's components, like the dashboard); occupancy / lease-expiry / pipeline (Leasing, Step 38)
- *          by LeasingReport; every other key is a Maintenance report.
+ *          and the rent reports (Step 39) by LeasingReport; every other key is a Maintenance report.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -71,6 +71,7 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
             kind: text("kind"),
             source: text("source"),
             officerId: text("officerId"),
+            status: text("status"),
         };
         return <LeasingReport info={info} reportKey={report as LeasingReportKey} filters={leasing} today={today} />;
     }

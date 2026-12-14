@@ -1,20 +1,23 @@
 /**
  * File: app/(company)/contracts/[id]/page.tsx
- * URL: /contracts/<id>
+ * URL: /contracts/<id>  (?tab=schedule|cheques|payments)
  * Purpose: One contract (leasing.view, Step 38b-2): status + THE expiry badge (from the API), the API's "tenant moved out"
  *          warning, terms (frozen once signed), parties, place, dates / registration, the renewal chain, documents (only
  *          with contract-documents.view — no thumbnails, every open is audited) and the timeline. Buttons by the flow +
  *          permissions (contract-actions.tsx). Missing, another company's or outside the scope → 404 (the API decides).
+ *          Step 39 (tenant leases with rent.view): Schedule, Cheques and Payments tabs, the security deposit card and an
+ *          "overdue" badge — features/leasing/rent; without rent.view the page shows the overview only.
  */
 import { Suspense } from "react";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
-import { Banknote, CalendarClock, FileText, History, KeyRound, MapPin, TriangleAlert, Users } from "lucide-react";
+import { Banknote, CalendarClock, FileText, History, KeyRound, MapPin, PiggyBank, TriangleAlert, Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
 import FormattedDate from "@/components/ui/formatted-date";
 import SectionCard from "@/components/ui/section-card";
+import Tabs from "@/components/ui/tabs";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import { contractAmount } from "@/features/leasing/amounts";
 import ContractActions from "@/features/leasing/components/contract-actions";
@@ -22,15 +25,20 @@ import ContractDocuments from "@/features/leasing/components/contract-documents"
 import ExpiryBadge from "@/features/leasing/components/expiry-badge";
 import LeasingTimeline from "@/features/leasing/components/leasing-timeline";
 import { getContract } from "@/features/leasing/data";
+import ChequesPanel from "@/features/leasing/rent/components/cheques-panel";
+import LeaseDepositCard from "@/features/leasing/rent/components/lease-deposit-card";
+import PaymentsPanel from "@/features/leasing/rent/components/payments-panel";
+import SchedulePanel from "@/features/leasing/rent/components/schedule-panel";
+import { getLeaseMoney } from "@/features/leasing/rent/data";
 import { CONTRACT_KIND_LABEL, CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, FEE_TYPE_LABEL, FREQUENCY_LABEL, SERVICE_LABEL } from "@/features/leasing/tones";
 import type { ContractRef } from "@/features/leasing/types";
 import { formatMoney, todayKey } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
 
-export default function ContractPage({ params }: PageProps<"/contracts/[id]">) {
+export default function ContractPage({ params, searchParams }: PageProps<"/contracts/[id]">) {
     return (
         <Suspense fallback={<p className="text-ink-3">Loading the contract…</p>}>
-            <ContractContent params={params} />
+            <ContractContent params={params} searchParams={searchParams} />
         </Suspense>
     );
 }
@@ -59,7 +67,7 @@ const ContractLink = ({ c }: { c: ContractRef }) => (
     </>
 );
 
-async function ContractContent({ params }: { params: Promise<{ id: string }> }) {
+async function ContractContent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     const user = await getCurrentUser();
     if (!hasModule(user, "leasing")) return <EmptyState icon={KeyRound} title="Module not enabled" description="Leasing & Contracts isn't part of your company's subscription." />;
     if (!userCan(user, "leasing.view")) forbidden();
@@ -68,6 +76,10 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
     const [contract, tz] = await Promise.all([getContract(id), getTimeZone()]);
     if (!contract) notFound();
     const lease = contract.kind === "TENANT_LEASE";
+    // The money of a lease: only with rent.view (the API answers 403 otherwise)
+    const money = lease && userCan(user, "rent.view") ? await getLeaseMoney(id) : undefined;
+    const rentCan = { create: userCan(user, "rent.create"), edit: userCan(user, "rent.edit"), approve: userCan(user, "rent.approve") };
+    const tab = (await searchParams).tab;
     const place = contract.wholeBuilding ? "Whole building" : contract.units.map((u) => u.number).join(", ");
     const can = { edit: userCan(user, "leasing.edit"), approve: userCan(user, "leasing.approve"), create: userCan(user, "leasing.create"), delete: userCan(user, "leasing.delete") };
     const dash = "—";
@@ -104,6 +116,52 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
         ...(lease ? [{ label: "Master Tenant", value: contract.resident ? <Link href={`/users/${contract.resident.id}`} className="text-primary-600 hover:underline">{contract.resident.name}{contract.resident.status === "INACTIVE" && " (moved out)"}</Link> : "Added on move-in" }] : []),
     ];
 
+    const overview = (
+        <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+                <SectionCard icon={Banknote} title="Terms" description={contract.status === "DRAFT" ? "Can still change" : "Frozen — renew to change"}>
+                    <Rows rows={terms} />
+                    {contract.terms && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.terms}</p>}
+                    {contract.renewalTerms && (
+                        <p className="mt-3 text-small text-ink-2">
+                            <span className="font-medium text-ink">Renewal: </span>
+                            {contract.renewalTerms}
+                        </p>
+                    )}
+                </SectionCard>
+
+                {/* Personal data: only with contract-documents.view (the API sends no list otherwise) */}
+                {contract.documents && (
+                    <SectionCard icon={FileText} title="Documents" description="Signed contract, registration, ID copies">
+                        <ContractDocuments contractId={contract.id} documents={contract.documents} canEdit={userCan(user, "contract-documents.edit")} />
+                    </SectionCard>
+                )}
+
+                <SectionCard icon={History} title="Timeline">
+                    <LeasingTimeline events={contract.events} />
+                </SectionCard>
+            </div>
+
+            <div className="space-y-6">
+                {money && (
+                    <SectionCard icon={PiggyBank} title="Security deposit">
+                        <LeaseDepositCard money={money} can={rentCan} />
+                    </SectionCard>
+                )}
+                <SectionCard icon={Users} title="Parties">
+                    <Rows rows={parties} />
+                </SectionCard>
+                <SectionCard icon={MapPin} title="Place">
+                    <Rows rows={[{ label: "Building", value: `${contract.buildingCode} · ${contract.buildingName}` }, { label: contract.wholeBuilding ? "Covers" : "Unit(s)", value: place }]} />
+                </SectionCard>
+                <SectionCard icon={CalendarClock} title="Dates and registration" description={<>Created by {contract.createdByName} · <FormattedDate value={contract.createdAt} /></>}>
+                    <Rows rows={period} />
+                    {contract.notes && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.notes}</p>}
+                </SectionCard>
+            </div>
+        </div>
+    );
+
     return (
         <>
             <DetailHeader
@@ -116,6 +174,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
                             {CONTRACT_STATUS_LABEL[contract.status]}
                         </Badge>
                         <ExpiryBadge expiry={contract.expiry} />
+                        {money && money.totals.overdue > 0 && <Badge tone="danger">{formatMoney(money.totals.overdue)} overdue</Badge>}
                     </>
                 }
                 actions={<ContractActions contract={contract} today={todayKey(tz)} can={can} />}
@@ -143,44 +202,20 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
                 </p>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-3">
-                <div className="space-y-6 lg:col-span-2">
-                    <SectionCard icon={Banknote} title="Terms" description={contract.status === "DRAFT" ? "Can still change" : "Frozen — renew to change"}>
-                        <Rows rows={terms} />
-                        {contract.terms && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.terms}</p>}
-                        {contract.renewalTerms && (
-                            <p className="mt-3 text-small text-ink-2">
-                                <span className="font-medium text-ink">Renewal: </span>
-                                {contract.renewalTerms}
-                            </p>
-                        )}
-                    </SectionCard>
-
-                    {/* Personal data: only with contract-documents.view (the API sends no list otherwise) */}
-                    {contract.documents && (
-                        <SectionCard icon={FileText} title="Documents" description="Signed contract, registration, ID copies">
-                            <ContractDocuments contractId={contract.id} documents={contract.documents} canEdit={userCan(user, "contract-documents.edit")} />
-                        </SectionCard>
-                    )}
-
-                    <SectionCard icon={History} title="Timeline">
-                        <LeasingTimeline events={contract.events} />
-                    </SectionCard>
-                </div>
-
-                <div className="space-y-6">
-                    <SectionCard icon={Users} title="Parties">
-                        <Rows rows={parties} />
-                    </SectionCard>
-                    <SectionCard icon={MapPin} title="Place">
-                        <Rows rows={[{ label: "Building", value: `${contract.buildingCode} · ${contract.buildingName}` }, { label: contract.wholeBuilding ? "Covers" : "Unit(s)", value: place }]} />
-                    </SectionCard>
-                    <SectionCard icon={CalendarClock} title="Dates and registration" description={<>Created by {contract.createdByName} · <FormattedDate value={contract.createdAt} /></>}>
-                        <Rows rows={period} />
-                        {contract.notes && <p className="mt-3 whitespace-pre-line rounded-control bg-bg px-3 py-2 text-small text-ink-2">{contract.notes}</p>}
-                    </SectionCard>
-                </div>
-            </div>
+            {/* ---------- Overview, or overview + money tabs (rent.view) ---------- */}
+            {money ? (
+                <Tabs
+                    defaultId={typeof tab === "string" ? tab : undefined}
+                    items={[
+                        { id: "overview", label: "Overview", content: overview },
+                        { id: "schedule", label: "Schedule", count: money.installments.length || undefined, content: <SchedulePanel money={money} can={rentCan} /> },
+                        { id: "cheques", label: "Cheques", count: money.cheques.length || undefined, content: <ChequesPanel money={money} can={rentCan} /> },
+                        { id: "payments", label: "Payments", count: money.payments.length || undefined, content: <PaymentsPanel money={money} can={rentCan} /> },
+                    ]}
+                />
+            ) : (
+                overview
+            )}
         </>
     );
 }

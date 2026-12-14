@@ -28,7 +28,7 @@ import type {
 } from "./types";
 
 // The API sends null for empty optional fields; the UI types use undefined (any depth — rows hold small objects)
-function noNulls<T>(value: unknown): T {
+export function noNulls<T>(value: unknown): T {
     if (value === null) return undefined as T;
     if (Array.isArray(value)) return value.map((v) => noNulls(v)) as T;
     if (typeof value === "object") return Object.fromEntries(Object.entries(value as object).map(([k, v]) => [k, noNulls(v)])) as T;

@@ -55,6 +55,11 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "leases-expiring", title: "Leases expiring", module: "leasing", scope: "company", size: "wide", anyOf: ["leasing.view"] },
     { key: "leasing-units", title: "Units for leasing", module: "leasing", scope: "company", size: "third", skeleton: "tiles", anyOf: ["leasing.view"] },
     { key: "offers-to-approve", title: "Offers to approve", module: "leasing", scope: "company", size: "half", anyOf: ["leasing.approve"] },
+    // Rent, cheques, deposits (Step 39)
+    { key: "overdue-rent", title: "Overdue rent", module: "leasing", scope: "company", size: "wide", anyOf: ["rent.view"] },
+    { key: "bounced-cheques", title: "Bounced cheques", module: "leasing", scope: "company", size: "third", anyOf: ["rent.view"] },
+    { key: "cheques-to-deposit", title: "Cheques to deposit", module: "leasing", scope: "company", size: "half", anyOf: ["rent.view"] },
+    { key: "deposits-to-refund", title: "Deposits to refund", module: "leasing", scope: "company", size: "half", anyOf: ["rent.view"] },
     // ---------- Core (buildings, units and occupancy are in the hero) ----------
     { key: "activity", title: "Recent activity", size: "wide", anyOf: ["audit-log.view"] },
     { key: "people", title: "People", size: "third", skeleton: "tiles", anyOf: ["residents.view", "staff.view"] },

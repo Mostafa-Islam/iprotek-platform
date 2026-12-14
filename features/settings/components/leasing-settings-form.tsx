@@ -29,7 +29,7 @@ const APPROVAL = [
 const NUMBERS: { name: "defaultTermMonths" | "defaultNoticeMonths" | "defaultDepositMonths" | "defaultChequeCount" | "offerValidDays"; label: string; hint: string; step?: number }[] = [
     { name: "defaultTermMonths", label: "Lease term (months)", hint: "Usually 12" },
     { name: "defaultNoticeMonths", label: "Notice period (months)", hint: "Before the end / renewal" },
-    { name: "defaultDepositMonths", label: "Security deposit (months of rent)", hint: "Recorded only", step: 0.5 },
+    { name: "defaultDepositMonths", label: "Security deposit (months of rent)", hint: "The agreed amount on new leases", step: 0.5 },
     { name: "defaultChequeCount", label: "Post-dated cheques", hint: "Per lease" },
     { name: "offerValidDays", label: "Offer valid for (days)", hint: "Default “valid until”" },
 ];

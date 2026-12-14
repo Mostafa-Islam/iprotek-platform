@@ -20,6 +20,7 @@ import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
 import { BookingsToApproveWidget, MyBookingsWidget, TodaysBookingsWidget } from "@/features/facilities/dashboard/components/facility-widgets";
 import { LeasesExpiringWidget, LeasingUnitsWidget, OffersToApproveWidget } from "@/features/leasing/dashboard/components/leasing-widgets";
+import { BouncedChequesWidget, ChequesToDepositWidget, DepositsToRefundWidget, OverdueRentWidget } from "@/features/leasing/dashboard/components/rent-widgets";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
 import {
@@ -64,6 +65,10 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "leases-expiring": LeasesExpiringWidget,
     "leasing-units": LeasingUnitsWidget,
     "offers-to-approve": OffersToApproveWidget,
+    "overdue-rent": OverdueRentWidget, // Step 39
+    "bounced-cheques": BouncedChequesWidget,
+    "cheques-to-deposit": ChequesToDepositWidget,
+    "deposits-to-refund": DepositsToRefundWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

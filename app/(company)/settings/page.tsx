@@ -63,7 +63,7 @@ async function SettingsCards() {
             href: "/settings/leasing",
             icon: KeyRound,
             title: "Leasing",
-            description: "Who approves offers, four-eyes, registration before activation, default term / notice / deposit",
+            description: "Who approves offers, four-eyes, registration before activation, default term / notice / deposit, rent grace days, deposit refunds",
             show: hasModule(user, "leasing") && userCan(user, "settings.view"),
         },
         {

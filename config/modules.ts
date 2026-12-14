@@ -109,6 +109,9 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
     leasing: [
         { key: "leasing", label: "Leasing & Contracts", actions: ALL },
         { key: "contract-documents", label: "Contract Documents", actions: ["view", "edit"] },
+        // Rent schedule, payments, cheques, deposits (Step 39). Add = receive money and cheques · Edit = cheque steps, ask for
+        // and pay out a deposit refund · Approve = void, waive, forfeit, approve deposit refunds
+        { key: "rent", label: "Rent, Cheques & Deposits", actions: ["view", "create", "edit", "approve", "export"] },
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],

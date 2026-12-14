@@ -118,6 +118,9 @@ export const KIND_LABEL: Record<string, string> = {
     // Leases / contracts (Step 38)
     created: "Drafted",
     note: "Note",
+    // Rent (Step 39) — never an amount
+    "cheque-bounced": "Cheque bounced",
+    "deposit-refunded": "Deposit refunded",
 };
 
 // ---------- Statuses (work orders + requests + DLP defects) ----------

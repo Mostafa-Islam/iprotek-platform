@@ -37,7 +37,7 @@ export type UnitLeasingState = (typeof UNIT_LEASING_STATES)[number];
 
 export type PartyType = "INDIVIDUAL" | "COMPANY";
 export type RecordStatus = "ACTIVE" | "INACTIVE";
-export type LeasingEventType = "CREATED" | "UPDATED" | "STATUS_CHANGED" | "VIEWING" | "DOCUMENT" | "NOTE";
+export type LeasingEventType = "CREATED" | "UPDATED" | "STATUS_CHANGED" | "VIEWING" | "DOCUMENT" | "NOTE" | "RENT"; // RENT = money lines, sent only with rent.view (Step 39)
 
 // ---------- Shared ----------
 

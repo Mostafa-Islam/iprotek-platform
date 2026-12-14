@@ -3,7 +3,13 @@
  * Purpose: ⚠ The shape of GET /leasing-dashboard (src/leasing/dashboard/leasing-dashboard.service.ts) — a missing section
  *          = the user may not see it. Expiry info comes from the API (THE expiry rule).
  */
+import type { AgingBucket } from "../rent/types";
 import type { ContractKind, Expiry, UnitLeasingState } from "../types";
+
+// The lease a rent row belongs to (Step 39)
+type LeaseRef = { contractId: string; contractCode: string; tenantName: string; unitNumber: string; buildingName: string };
+export type DashboardCheque = LeaseRef & { id: string; chequeNumber: string; bankName: string; amount: number; chequeDate: string; bouncedOn: string | null };
+type ChequeSection = { count: number; total: number; top: DashboardCheque[] };
 
 export type LeasingDashboard = {
     offersToApprove?: {
@@ -15,4 +21,14 @@ export type LeasingDashboard = {
         top: { id: string; code: string; kind: ContractKind; place: string; buildingName: string; partyName: string; endDate: string; monthlyRent: number | null; expiry: Expiry }[];
     };
     units?: Record<UnitLeasingState, number>;
+    // Step 39 (rent.view)
+    overdueRent?: {
+        count: number;
+        total: number;
+        buckets: { bucket: AgingBucket; count: number; total: number }[];
+        top: (LeaseRef & { id: string; number: number; dueDate: string; balance: number; daysLate: number })[];
+    };
+    chequesToDeposit?: ChequeSection;
+    bouncedCheques?: ChequeSection;
+    depositsToRefund?: { count: number; total: number; top: { id: string; heldAmount: number; code: string; href: string; partyName: string; unitNumber: string }[] };
 };

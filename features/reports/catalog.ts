@@ -6,7 +6,7 @@
  *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
  *          here as data; their pages live in the module.
  */
-import { Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, Gauge, HardHat, Package, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, Gauge, HardHat, Hourglass, Landmark, Package, PiggyBank, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -32,6 +32,11 @@ export const REPORTS: ReportInfo[] = [
     { key: "occupancy", title: "Occupancy & Vacancy", description: "Leased, under offer and vacant units per building, the vacancy rate and how long units stay empty", module: "leasing", icon: DoorOpen, api: "/leasing-reports/occupancy" },
     { key: "lease-expiry", title: "Leases Expiring", description: "Leases and management agreements ending in the period, ended but not renewed, rent at stake", module: "leasing", icon: CalendarClock, api: "/leasing-reports/lease-expiry" },
     { key: "pipeline", title: "Leasing Pipeline", description: "Enquiries by stage, source and officer; conversion, days to a contract, lost reasons, rent vs asking", module: "leasing", icon: UserRoundSearch, api: "/leasing-reports/pipeline" },
+    // Rent, cheques, deposits (Step 39; the API also needs rent.view)
+    { key: "rent-collection", title: "Rent Collection", description: "Rent billed, collected and outstanding per month and building", module: "leasing", icon: Banknote, api: "/rent-reports/rent-collection" },
+    { key: "arrears-aging", title: "Arrears Aging", description: "Overdue rent per tenant today: up to 30, 60, 90 days and older", module: "leasing", icon: Hourglass, api: "/rent-reports/arrears-aging" },
+    { key: "cheque-register", title: "Cheque Register", description: "Post-dated cheques by cheque date: in hand, at the bank, cleared, bounced, bank charges", module: "leasing", icon: Landmark, api: "/rent-reports/cheque-register" },
+    { key: "deposits-held", title: "Deposits Held", description: "Booking and security deposits held today, agreed vs held, top-ups due, to refund", module: "leasing", icon: PiggyBank, api: "/rent-reports/deposits-held" },
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
 ];
 

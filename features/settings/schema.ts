@@ -78,5 +78,14 @@ export const leasingSettingsSchema = z.object({
 });
 export type LeasingSettings = z.infer<typeof leasingSettingsSchema>;
 
+// ---------- "rent" (Step 39, module "leasing") — same limits as the API ----------
+
+export const rentSettingsSchema = z.object({
+    graceDays: z.int("Whole days").min(0, "0 or more").max(30, "At most 30 days"),
+    bouncedChequeFee: z.number("Enter an amount").min(0, "0 or more").max(100_000, "Too large").multipleOf(0.01, "At most 2 decimals"),
+    refundFourEyes: z.boolean(), // who asks for a deposit refund can't approve it
+});
+export type RentSettings = z.infer<typeof rentSettingsSchema>;
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings };

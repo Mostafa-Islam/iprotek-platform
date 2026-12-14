@@ -8,7 +8,7 @@ import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
-    UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound,
+    UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -86,6 +86,10 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Pipeline", href: "/leasing", icon: UserRoundSearch, module: "leasing", permission: "leasing.view" },
             { label: "Offers", href: "/leasing/offers", icon: FileSignature, module: "leasing", permission: "leasing.view" },
             { label: "Contracts", href: "/contracts", icon: FileText, module: "leasing", permission: "leasing.view" },
+            // Rent (Step 39): its own permission
+            { label: "Rent Collection", href: "/rent", icon: Banknote, module: "leasing", permission: "rent.view" },
+            { label: "Cheques", href: "/cheques", icon: Landmark, module: "leasing", permission: "rent.view" },
+            { label: "Deposits", href: "/deposits", icon: PiggyBank, module: "leasing", permission: "rent.view" },
             { label: "Units for Leasing", href: "/leasing/units", icon: LayoutGrid, module: "leasing", permission: "leasing.view" },
             { label: "Owners & Tenants", href: "/leasing/parties", icon: UsersRound, module: "leasing", permission: "leasing.view" },
         ],
@@ -121,6 +125,10 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Occupancy & Vacancy", href: "/reports/occupancy", permission: "reports.view", module: "leasing" },
                     { label: "Leases Expiring", href: "/reports/lease-expiry", permission: "reports.view", module: "leasing" },
                     { label: "Leasing Pipeline", href: "/reports/pipeline", permission: "reports.view", module: "leasing" },
+                    { label: "Rent Collection", href: "/reports/rent-collection", permission: "reports.view", module: "leasing" },
+                    { label: "Arrears Aging", href: "/reports/arrears-aging", permission: "reports.view", module: "leasing" },
+                    { label: "Cheque Register", href: "/reports/cheque-register", permission: "reports.view", module: "leasing" },
+                    { label: "Deposits Held", href: "/reports/deposits-held", permission: "reports.view", module: "leasing" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27
@@ -133,6 +141,7 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Categories", href: "/settings/categories", permission: "categories.view", module: "maintenance" },
                     { label: "Work Orders", href: "/settings/work-orders", permission: "settings.view", module: "maintenance" },
                     { label: "Defects", href: "/settings/defects", permission: "settings.view", module: "maintenance" },
+                    { label: "Leasing", href: "/settings/leasing", permission: "settings.view", module: "leasing" },
                 ],
             },
         ],

@@ -119,6 +119,9 @@ export const ENTITY_LABEL: Record<string, string> = {
     "lease-enquiry": "Leasing enquiry",
     "lease-offer": "Lease offer",
     contract: "Contract",
+    "rent-payment": "Rent payment", // Step 39
+    "rent-cheque": "Rent cheque",
+    "lease-deposit": "Deposit",
     "audit-log": "Audit log",
 };
 
