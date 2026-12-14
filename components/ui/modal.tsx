@@ -3,6 +3,8 @@
  * File: components/ui/modal.tsx
  * Purpose: Large centered modal (popup) built on the native <dialog> element.
  * Handles: dark backdrop, Esc to close, click outside to close, focus inside the modal.
+ *          A click outside closes it only when the press STARTED outside too — pressing inside the form
+ *          (e.g. selecting text) and releasing on the backdrop does not close it.
  */
 import { useEffect, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -15,12 +17,14 @@ type ModalProps = {
     icon?: LucideIcon;
     title: string;
     description?: string;
-    className?: string;       // e.g. max width
+    className?: string; // e.g. max width
     children: React.ReactNode;
 };
 
 export default function Modal({ open, onClose, icon: Icon, title, description, className, children }: ModalProps) {
     const ref = useRef<HTMLDialogElement>(null);
+    // true while a press that started on the dark backdrop (not inside the box) is going on
+    const downOnBackdrop = useRef(false);
 
     // Open / close the native dialog when "open" changes
     useEffect(() => {
@@ -35,11 +39,18 @@ export default function Modal({ open, onClose, icon: Icon, title, description, c
             ref={ref}
             // Esc key closes the dialog → tell the parent
             onClose={onClose}
-            // Click on the dark backdrop (outside the box) closes it
-            onClick={(e) => e.target === ref.current && onClose()}
+            // Remember where the press started: on the backdrop itself, or inside the box
+            onPointerDown={(e) => {
+                downOnBackdrop.current = e.target === ref.current;
+            }}
+            // Close only when the press AND the release were both on the backdrop (a drag out of the form doesn't close it)
+            onClick={(e) => {
+                if (downOnBackdrop.current && e.target === ref.current) onClose();
+                downOnBackdrop.current = false;
+            }}
             className={cn(
                 "m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-card bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 backdrop:backdrop-blur-sm",
-                className
+                className,
             )}
         >
             {/* Render content only while open (fresh form each time) */}
