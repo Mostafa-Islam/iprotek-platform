@@ -7,11 +7,13 @@
  *          permissions (contract-actions.tsx). Missing, another company's or outside the scope → 404 (the API decides).
  *          Step 39 (tenant leases with rent.view): Schedule, Cheques and Payments tabs, the security deposit card and an
  *          "overdue" badge — features/leasing/rent; without rent.view the page shows the overview only.
+ *          Step 40: the "Agent commission" card of a lease (agent editable while DRAFT / SIGNED; the commission itself needs
+ *          owner-billing.view); a management agreement links to its owner's statements.
  */
 import { Suspense } from "react";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
-import { Banknote, CalendarClock, FileText, History, KeyRound, MapPin, PiggyBank, TriangleAlert, Users } from "lucide-react";
+import { Banknote, CalendarClock, FileText, History, Handshake, KeyRound, MapPin, PiggyBank, TriangleAlert, Users } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -24,7 +26,9 @@ import ContractActions from "@/features/leasing/components/contract-actions";
 import ContractDocuments from "@/features/leasing/components/contract-documents";
 import ExpiryBadge from "@/features/leasing/components/expiry-badge";
 import LeasingTimeline from "@/features/leasing/components/leasing-timeline";
-import { getContract } from "@/features/leasing/data";
+import { getContract, getLeasingFormOptions } from "@/features/leasing/data";
+import LeaseCommissionCard from "@/features/leasing/owner-billing/components/lease-commission-card";
+import { getCommissions } from "@/features/leasing/owner-billing/data";
 import ChequesPanel from "@/features/leasing/rent/components/cheques-panel";
 import LeaseDepositCard from "@/features/leasing/rent/components/lease-deposit-card";
 import PaymentsPanel from "@/features/leasing/rent/components/payments-panel";
@@ -79,6 +83,11 @@ async function ContractContent({ params, searchParams }: { params: Promise<{ id:
     // The money of a lease: only with rent.view (the API answers 403 otherwise)
     const money = lease && userCan(user, "rent.view") ? await getLeaseMoney(id) : undefined;
     const rentCan = { create: userCan(user, "rent.create"), edit: userCan(user, "rent.edit"), approve: userCan(user, "rent.approve") };
+    // The agent can change while DRAFT / SIGNED; the commission exists after the activation (owner-billing.view)
+    const agentOpen = lease && ["DRAFT", "SIGNED"].includes(contract.status) && userCan(user, "leasing.edit");
+    const seesBilling = userCan(user, "owner-billing.view");
+    const [agentOptions, commissions] = await Promise.all([agentOpen ? getLeasingFormOptions() : undefined, lease && seesBilling && contract.agent ? getCommissions({ contractId: id }) : []]);
+    const billingCan = { create: userCan(user, "owner-billing.create"), edit: userCan(user, "owner-billing.edit"), approve: userCan(user, "owner-billing.approve") };
     const tab = (await searchParams).tab;
     const place = contract.wholeBuilding ? "Whole building" : contract.units.map((u) => u.number).join(", ");
     const can = { edit: userCan(user, "leasing.edit"), approve: userCan(user, "leasing.approve"), create: userCan(user, "leasing.create"), delete: userCan(user, "leasing.delete") };
@@ -150,7 +159,17 @@ async function ContractContent({ params, searchParams }: { params: Promise<{ id:
                 )}
                 <SectionCard icon={Users} title="Parties">
                     <Rows rows={parties} />
+                    {!lease && seesBilling && (
+                        <Link href={`/owner-statements?partyId=${contract.ownerParty.id}`} className="mt-3 inline-block text-small font-medium text-primary-600 hover:underline">
+                            Invoices and statements of this owner
+                        </Link>
+                    )}
                 </SectionCard>
+                {lease && (contract.agent || agentOptions) && (
+                    <SectionCard icon={Handshake} title="Agent commission">
+                        <LeaseCommissionCard contract={contract} commission={commissions[0]} options={agentOptions} today={todayKey(tz)} can={billingCan} />
+                    </SectionCard>
+                )}
                 <SectionCard icon={MapPin} title="Place">
                     <Rows rows={[{ label: "Building", value: `${contract.buildingCode} · ${contract.buildingName}` }, { label: contract.wholeBuilding ? "Covers" : "Unit(s)", value: place }]} />
                 </SectionCard>

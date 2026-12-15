@@ -6,7 +6,7 @@
  *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
  *          here as data; their pages live in the module.
  */
-import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, Gauge, HardHat, Hourglass, Landmark, Package, PiggyBank, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, FileSpreadsheet, Gauge, Handshake, HardHat, Hourglass, Landmark, Package, PiggyBank, ReceiptText, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -37,6 +37,10 @@ export const REPORTS: ReportInfo[] = [
     { key: "arrears-aging", title: "Arrears Aging", description: "Overdue rent per tenant today: up to 30, 60, 90 days and older", module: "leasing", icon: Hourglass, api: "/rent-reports/arrears-aging" },
     { key: "cheque-register", title: "Cheque Register", description: "Post-dated cheques by cheque date: in hand, at the bank, cleared, bounced, bank charges", module: "leasing", icon: Landmark, api: "/rent-reports/cheque-register" },
     { key: "deposits-held", title: "Deposits Held", description: "Booking and security deposits held today, agreed vs held, top-ups due, to refund", module: "leasing", icon: PiggyBank, api: "/rent-reports/deposits-held" },
+    // Owner invoices and commissions (Step 40; the API also needs owner-billing.view)
+    { key: "owner-statement-summary", title: "Owner Statement Summary", description: "Per owner and period: rent collected, what is taken off, the net and what was paid to the owner", module: "leasing", icon: FileSpreadsheet, api: "/owner-reports/owner-statement-summary" },
+    { key: "management-fee-income", title: "Management Fee Income", description: "Management fees, extra works and commissions invoiced per month and agreement, and what is unpaid", module: "leasing", icon: ReceiptText, api: "/owner-reports/management-fee-income" },
+    { key: "commissions", title: "Commissions", description: "Agents' commissions of the leases activated in the period: to pay, paid, and who pays them", module: "leasing", icon: Handshake, api: "/owner-reports/commissions" },
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
 ];
 

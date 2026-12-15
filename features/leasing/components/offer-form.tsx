@@ -25,13 +25,14 @@ type OfferFormProps = {
     buildingId: string;
     preferredUnitId?: string; // the first unit the prospect liked
     wantedFrom?: string;
+    agentPartyId?: string; // the enquiry's agent (default of a new offer)
     options: LeasingFormOptions;
     offer?: Offer; // given → Edit mode (draft only)
     onCancel: () => void;
     onSaved: (result: { id: string; code: string }) => void;
 };
 
-export default function OfferForm({ enquiryId, buildingId, preferredUnitId, wantedFrom, options, offer, onCancel, onSaved }: OfferFormProps) {
+export default function OfferForm({ enquiryId, buildingId, preferredUnitId, wantedFrom, agentPartyId, options, offer, onCancel, onSaved }: OfferFormProps) {
     const units = useMemo(() => options.units.filter((u) => u.buildingId === buildingId), [options.units, buildingId]);
     const preferred = units.find((u) => u.id === preferredUnitId);
 
@@ -46,7 +47,7 @@ export default function OfferForm({ enquiryId, buildingId, preferredUnitId, want
     } = useForm<OfferFormValues>({
         resolver: zodResolver(offerFormSchema),
         mode: "onTouched",
-        defaultValues: offer ? toOfferValues(offer) : emptyOffer(options.defaults, preferred, wantedFrom),
+        defaultValues: offer ? toOfferValues(offer) : emptyOffer(options.defaults, preferred, wantedFrom, agentPartyId),
     });
     const unitId = useWatch({ control, name: "unitId" });
     const unit = units.find((u) => u.id === unitId);
@@ -120,6 +121,16 @@ export default function OfferForm({ enquiryId, buildingId, preferredUnitId, want
                             <input id="validUntil" type="date" {...register("validUntil")} className={cn(inputClass, "h-10")} />
                         </Field>
                     </div>
+                    <Field label="Agent / broker" htmlFor="agentPartyId" hint="Gets a commission when the lease is activated">
+                        <select id="agentPartyId" {...register("agentPartyId")} className={cn(inputClass, "h-10")}>
+                            <option value="">— None —</option>
+                            {options.parties.filter((p) => p.isAgent || p.id === (offer?.agentParty?.id ?? agentPartyId)).map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.code} · {p.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
                     <Field label="Special terms" htmlFor="terms" error={errors.terms?.message}>
                         <textarea id="terms" rows={3} {...register("terms")} placeholder="e.g. includes one parking space, chiller paid by the landlord" className={cn(inputClass, "py-2")} />
                     </Field>

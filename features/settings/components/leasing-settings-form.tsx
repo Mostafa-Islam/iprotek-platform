@@ -3,13 +3,13 @@
  * File: features/settings/components/leasing-settings-form.tsx
  * Purpose: Settings → Leasing (Leasing & Contracts module, Step 38): which offers need an approver (every offer / below
  *          the asking rent / none), four-eyes, the defaults of new offers and contracts (term, notice, deposit months,
- *          cheques, offer validity) and "registration number required to activate". Opens read-only; "Edit" → Save /
+ *          cheques, offer validity) and "registration number required to activate"; the agents' commission defaults (Step 40). Opens read-only; "Edit" → Save /
  *          Cancel. Without "settings.edit" there is no Edit button. Defaults = Qatar practice, to confirm with the customer.
  */
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, FileSignature, Info, Loader2, Pencil, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileSignature, Handshake, Info, Loader2, Pencil, ShieldCheck } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Switch from "@/components/ui/form/switch";
 import SectionCard from "@/components/ui/section-card";
@@ -161,6 +161,40 @@ export default function LeasingSettingsForm({ initial, canEdit }: { initial: Set
                                 <input id={n.name} type="number" step={n.step ?? 1} disabled={readOnly} {...register(n.name, { valueAsNumber: true })} className={cn(inputClass, "h-9")} />
                             </Field>
                         ))}
+                    </div>
+                </SectionCard>
+
+                {/* ---------- Agents' commission (Step 40) ---------- */}
+                <SectionCard icon={Handshake} title="Agent commission" description="Defaults of a lease that names an agent — can change until it is activated" className="xl:col-span-2">
+                    <div className="space-y-5">
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <Field label="Commission" htmlFor="commissionBasis">
+                                <select id="commissionBasis" disabled={readOnly} {...register("commissionBasis")} className={cn(inputClass, "h-9")}>
+                                    <option value="MONTHS_OF_RENT">Months of rent</option>
+                                    <option value="PERCENT_OF_ANNUAL_RENT">% of the annual rent</option>
+                                </select>
+                            </Field>
+                            <Field label="Months or %" htmlFor="commissionValue" error={errors.commissionValue?.message} hint="0.5 = half a month of rent">
+                                <input id="commissionValue" type="number" step="0.01" min={0} disabled={readOnly} {...register("commissionValue", { valueAsNumber: true })} className={cn(inputClass, "h-9")} />
+                            </Field>
+                            <Field label="Paid by" htmlFor="commissionPayer" hint="Owner = billed on their next invoice">
+                                <select id="commissionPayer" disabled={readOnly} {...register("commissionPayer")} className={cn(inputClass, "h-9")}>
+                                    <option value="TENANT">Tenant</option>
+                                    <option value="OWNER">Owner</option>
+                                    <option value="COMPANY">Our company</option>
+                                </select>
+                            </Field>
+                        </div>
+                        <Controller
+                            control={control}
+                            name="commissionOnRenewal"
+                            render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Renewals make a commission too" description="Otherwise only new leases do" disabled={readOnly} />}
+                        />
+                        <Controller
+                            control={control}
+                            name="commissionFourEyes"
+                            render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Four-eyes on commissions" description="The person who activated the lease can't approve its commission" disabled={readOnly} />}
+                        />
                     </div>
                 </SectionCard>
             </div>

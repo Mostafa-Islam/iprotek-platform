@@ -33,12 +33,13 @@ export const enquiryFormSchema = z
         unitType: z.string().trim().max(40),
         source: z.enum(ENQUIRY_SOURCES),
         agentName: z.string().trim().max(100),
+        agentPartyId: z.string(), // a party marked as agent (Step 40)
         assignedToId: z.string(),
         notes: z.string().trim().max(2000),
     })
     .superRefine((d, ctx) => {
         if (d.phoneCode === "+974" && d.phone.length !== 8) ctx.addIssue({ code: "custom", path: ["phone"], message: "Qatar numbers have 8 digits" });
-        if (d.source === "AGENT" && !d.agentName) ctx.addIssue({ code: "custom", path: ["agentName"], message: "Enter the agent's name" });
+        if (d.source === "AGENT" && !d.agentName && !d.agentPartyId) ctx.addIssue({ code: "custom", path: ["agentName"], message: "Choose the agent or enter their name" });
     });
 export type EnquiryFormValues = z.infer<typeof enquiryFormSchema>;
 
@@ -66,6 +67,7 @@ export const offerFormSchema = z.object({
     termMonths: wholeNumber(1, 120, "the term in months"),
     terms: z.string().trim().max(2000),
     validUntil: optionalDate, // "" = the settings' default
+    agentPartyId: z.string(), // Step 40: copied to the contract
 });
 export type OfferFormValues = z.infer<typeof offerFormSchema>;
 
@@ -94,6 +96,7 @@ export const partyFormSchema = z
         contactEmail: optionalEmail,
         contactIdType: idTypeOrEmpty,
         contactIdNumber: z.string().trim().max(30),
+        isAgent: z.boolean(), // agent / broker (Step 40)
         notes: z.string().trim().max(2000),
         status: z.enum(["ACTIVE", "INACTIVE"]),
     })
@@ -164,6 +167,7 @@ export const leaseContractFormSchema = (fromOffer: boolean) =>
             freeMonths: z.number().int().min(0, "0 or more").max(12, "At most 12"),
             startDate: optionalDate,
             endDate: optionalDate,
+            agentPartyId: z.string(), // agent / broker — the commission terms are set on the contract page (Step 40)
         })
         .superRefine((d, ctx) => {
             const need = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });

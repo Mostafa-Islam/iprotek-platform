@@ -154,7 +154,10 @@ export type Closure = {
     flagged: number; // open bookings still waiting for the office's decision
 };
 
-export type UnitBlock = { id: string; reason: string; blockedByName: string; createdAt: string; unitId: string; unitNumber: string; buildingId: string; buildingCode: string; buildingName: string };
+// MANUAL = by the office · ARREARS = set and cleared by the rent arrears rule of Leasing (Step 40)
+export const BLOCK_SOURCES = ["MANUAL", "ARREARS"] as const;
+export type BlockSource = (typeof BLOCK_SOURCES)[number];
+export type UnitBlock = { id: string; source: BlockSource; reason: string; blockedByName: string; createdAt: string; unitId: string; unitNumber: string; buildingId: string; buildingCode: string; buildingName: string };
 
 // ---------- Residents ----------
 

@@ -3,7 +3,7 @@
  * URL: /settings/leasing
  * Purpose: Settings → Leasing (Leasing & Contracts module, Step 38) — offer approval mode, four-eyes, registration required
  *          to activate, and the defaults of new offers / contracts — and rent (Step 39, key "rent"): grace days, bounced cheque
- *          charge, four-eyes on deposit refunds. Read-only until "Edit" (needs "settings.edit").
+ *          charge, four-eyes on deposit refunds; agents' commission and the facility block for overdue rent (Step 40). Read-only until "Edit" (needs "settings.edit").
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";

@@ -5,6 +5,8 @@
  *          undefined (data.ts turns the API's null into undefined). Client-safe: no server imports.
  */
 
+import type { CommissionBasis, CommissionPayer } from "./owner-billing/types.ts";
+
 // ---------- Enums (same values as the API) ----------
 
 export const ENQUIRY_STATUSES = ["NEW", "VIEWING", "OFFERED", "WON", "LOST"] as const;
@@ -37,7 +39,7 @@ export type UnitLeasingState = (typeof UNIT_LEASING_STATES)[number];
 
 export type PartyType = "INDIVIDUAL" | "COMPANY";
 export type RecordStatus = "ACTIVE" | "INACTIVE";
-export type LeasingEventType = "CREATED" | "UPDATED" | "STATUS_CHANGED" | "VIEWING" | "DOCUMENT" | "NOTE" | "RENT"; // RENT = money lines, sent only with rent.view (Step 39)
+export type LeasingEventType = "CREATED" | "UPDATED" | "STATUS_CHANGED" | "VIEWING" | "DOCUMENT" | "NOTE" | "RENT" | "OWNER_BILLING"; // money lines: RENT only with rent.view, OWNER_BILLING with owner-billing.view
 
 // ---------- Shared ----------
 
@@ -45,6 +47,7 @@ export type LeasingEventType = "CREATED" | "UPDATED" | "STATUS_CHANGED" | "VIEWI
 export type LeasingEvent = { id: string; type: LeasingEventType; message: string; actorName: string; at: string };
 
 export type PartyRef = { id: string; code: string; name: string; type: PartyType };
+export type AgentRef = { id: string; code: string; name: string };
 
 // ---------- Enquiries ----------
 
@@ -65,7 +68,9 @@ export type Enquiry = {
     wantedFrom?: string;
     unitType?: string;
     source: EnquirySource;
-    agentName?: string;
+    agentName?: string; // typed, or…
+    agentPartyId?: string; // …a party marked as agent (Step 40)
+    agentParty?: AgentRef;
     assignedToId?: string;
     assignedToName?: string; // the leasing officer
     notes?: string;
@@ -130,6 +135,7 @@ export type Offer = {
     closedAt?: string;
     enquiry: { id: string; code: string; status: EnquiryStatus; prospectName: string; prospectPhone: string; partyId?: string; assignedToName?: string };
     contract?: { id: string; code: string; status: ContractStatus };
+    agentParty?: AgentRef; // Step 40
     createdByName: string;
     createdAt: string;
     updatedAt: string;
@@ -185,9 +191,11 @@ export type Party = {
     contactIdType?: string;
     contactIdNumber?: string; // masked in lists
     notes?: string;
+    isAgent: boolean; // agent / broker (Step 40)
     status: RecordStatus;
     ownerContracts: number;
     tenantContracts: number;
+    agentContracts: number;
     enquiries: number;
     createdByName: string;
     createdAt: string;
@@ -198,7 +206,7 @@ export type PartyContract = {
     code: string;
     kind: ContractKind;
     status: ContractStatus;
-    role: "owner" | "tenant";
+    role: "owner" | "tenant" | "agent";
     startDate: string;
     endDate: string;
     buildingCode: string;
@@ -220,12 +228,17 @@ export type LeasingSettings = {
     defaultChequeCount: number;
     requireRegistrationToActivate: boolean;
     offerValidDays: number;
+    commissionBasis: CommissionBasis; // Step 40
+    commissionValue: number;
+    commissionPayer: CommissionPayer;
+    commissionOnRenewal: boolean;
+    commissionFourEyes: boolean;
 };
 
 export type LeasingFormOptions = {
     buildings: { id: string; code: string; name: string }[];
     units: { id: string; number: string; type: string; areaSqm?: number; buildingId: string; levelCode: string; levelName: string; leasable: boolean; askingRent?: number }[];
-    parties: { id: string; code: string; name: string; type: PartyType; phone: string; email?: string }[];
+    parties: { id: string; code: string; name: string; type: PartyType; phone: string; email?: string; isAgent: boolean }[];
     officers: { id: string; name: string }[];
     masterTenants: { id: string; name: string; unitId: string; leaseStart?: string; leaseEnd?: string }[];
     defaults: LeasingSettings;
@@ -273,6 +286,10 @@ export type Contract = {
     feeType?: FeeType;
     feeValue?: number;
     services: ManagementService[];
+    agent?: AgentRef; // leases: agent + commission terms (Step 40)
+    commissionBasis?: CommissionBasis;
+    commissionValue?: number;
+    commissionPayer?: CommissionPayer;
     noticeMonths: number;
     registrationNumber?: string;
     registrationDate?: string;

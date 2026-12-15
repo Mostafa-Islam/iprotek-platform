@@ -112,6 +112,9 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Rent schedule, payments, cheques, deposits (Step 39). Add = receive money and cheques · Edit = cheque steps, ask for
         // and pay out a deposit refund · Approve = void, waive, forfeit, approve deposit refunds
         { key: "rent", label: "Rent, Cheques & Deposits", actions: ["view", "create", "edit", "approve", "export"] },
+        // Owner invoices, statements, remittances, commissions (Step 40). Add = generate invoices, record payments and
+        // remittances · Edit = draft lines, cancel a draft, pay a commission · Approve = issue, void, approve / cancel commissions
+        { key: "owner-billing", label: "Owner Invoices & Commissions", actions: ["view", "create", "edit", "approve", "export"] },
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],

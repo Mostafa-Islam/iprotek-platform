@@ -148,6 +148,14 @@ export default function PartyForm({ party, onCancel, onSaved }: PartyFormProps) 
                             <input id="buildingNo" inputMode="numeric" {...register("buildingNo")} className={cn(inputClass, "h-10")} />
                         </Field>
                     </div>
+                    {/* Can be named as the agent on enquiries, offers and leases (Step 40) */}
+                    <label className="flex cursor-pointer items-start gap-3 rounded-control border border-border p-3">
+                        <input type="checkbox" {...register("isAgent")} className="mt-1" />
+                        <span>
+                            <span className="block text-small font-medium text-ink">Agent / broker</span>
+                            <span className="block text-caption text-ink-3">Can be named on enquiries, offers and leases, and gets a commission</span>
+                        </span>
+                    </label>
                     <Field label="Notes" htmlFor="notes" error={errors.notes?.message}>
                         <textarea id="notes" rows={2} {...register("notes")} className={cn(inputClass, "py-2")} />
                     </Field>

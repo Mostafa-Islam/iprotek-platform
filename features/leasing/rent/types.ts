@@ -203,7 +203,7 @@ export type CompanyHeader = { name: string; nameAr?: string; crNumber?: string; 
 export type Receipt = {
     id: string;
     code: string;
-    kind: "RENT" | "BOOKING_DEPOSIT" | "SECURITY_DEPOSIT";
+    kind: "RENT" | "BOOKING_DEPOSIT" | "SECURITY_DEPOSIT" | "OWNER_PAYMENT";
     company: CompanyHeader;
     payerName: string;
     date: string;
@@ -214,6 +214,7 @@ export type Receipt = {
     periods: { number: number; periodStart: string; periodEnd: string; amount: number }[];
     contract?: { id: string; code: string };
     offer?: { id: string; code: string };
+    invoice?: { id: string; code: string }; // OWNER_PAYMENT (Step 40)
     unitNumber: string;
     buildingName: string;
     voided: boolean;

@@ -5,12 +5,13 @@
  *          Every row and "View all" links to the list filtered the same way by the API:
  *          - "Bookings to approve" (= /bookings?view=to-approve, oldest request first; warning colour)
  *          - "Today's bookings"     (= /bookings?view=today; a calm empty state)
+ *          - "Blocked for overdue rent" (= /facilities?tab=blocked&source=ARREARS; only when there are some, Step 40)
  *          - "My bookings"          (residents: their unit's next bookings = /my-bookings; "Book a facility" link)
  *          Uses the core widget parts (module → core imports are allowed).
  */
 import Link from "next/link";
-import { CalendarCheck2, CalendarPlus, CalendarRange, Hourglass } from "lucide-react";
-import { TopList, WidgetCard, WidgetEmpty } from "@/features/dashboard/components/widget-card";
+import { CalendarCheck2, CalendarPlus, CalendarRange, Hourglass, Lock } from "lucide-react";
+import { KpiTile, TopList, WidgetCard, WidgetEmpty } from "@/features/dashboard/components/widget-card";
 import type { TopRow } from "@/features/dashboard/types";
 import { getTimeZone } from "@/features/auth/data";
 import { windowText } from "../../slots";
@@ -50,6 +51,17 @@ export async function TodaysBookingsWidget() {
     return (
         <WidgetCard title="Today's bookings" icon={CalendarRange} iconTone="teal" viewAll={viewAll("/bookings?view=today", list.total)}>
             <TopList accent="teal" empty="No facility bookings today." rows={list.rows.map((b) => officeRow(b, tz))} />
+        </WidgetCard>
+    );
+}
+
+export async function ArrearsBlocksWidget() {
+    const blocks = (await dashboard())?.arrearsBlocks;
+    if (!blocks) return null;
+    const href = "/facilities?tab=blocked&source=ARREARS";
+    return (
+        <WidgetCard title="Blocked for overdue rent" icon={Lock} iconTone="danger" viewAll={viewAll(href, blocks.total)}>
+            <KpiTile size="slim" label="Units that can't book facilities" value={blocks.total} caption="Allowed again when the rent is paid" href={href} tone="danger" />
         </WidgetCard>
     );
 }

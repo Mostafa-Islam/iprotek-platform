@@ -54,7 +54,8 @@ const columns = col.columns([
             <p className="text-small text-ink-2">
                 {row.original.ownerContracts > 0 && <span className="me-3">Owner: {row.original.ownerContracts}</span>}
                 {row.original.tenantContracts > 0 && <span>Tenant: {row.original.tenantContracts}</span>}
-                {row.original.ownerContracts + row.original.tenantContracts === 0 && <span className="text-ink-3">—</span>}
+                {row.original.isAgent && <span className="ms-3">Agent{row.original.agentContracts > 0 && `: ${row.original.agentContracts}`}</span>}
+                {row.original.ownerContracts + row.original.tenantContracts === 0 && !row.original.isAgent && <span className="text-ink-3">—</span>}
             </p>
         ),
     }),

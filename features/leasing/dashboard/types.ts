@@ -3,6 +3,7 @@
  * Purpose: ⚠ The shape of GET /leasing-dashboard (src/leasing/dashboard/leasing-dashboard.service.ts) — a missing section
  *          = the user may not see it. Expiry info comes from the API (THE expiry rule).
  */
+import type { CommissionStatus } from "../owner-billing/commission-status";
 import type { AgingBucket } from "../rent/types";
 import type { ContractKind, Expiry, UnitLeasingState } from "../types";
 
@@ -10,6 +11,9 @@ import type { ContractKind, Expiry, UnitLeasingState } from "../types";
 type LeaseRef = { contractId: string; contractCode: string; tenantName: string; unitNumber: string; buildingName: string };
 export type DashboardCheque = LeaseRef & { id: string; chequeNumber: string; bankName: string; amount: number; chequeDate: string; bouncedOn: string | null };
 type ChequeSection = { count: number; total: number; top: DashboardCheque[] };
+
+// Owner invoices: drafts to issue / issued and unpaid (Step 40)
+export type OwnerInvoiceSection = { count: number; total: number; top: { id: string; code: string; ownerName: string; buildingName: string; periodStart: string; periodEnd: string; balance: number }[] };
 
 export type LeasingDashboard = {
     offersToApprove?: {
@@ -31,4 +35,8 @@ export type LeasingDashboard = {
     chequesToDeposit?: ChequeSection;
     bouncedCheques?: ChequeSection;
     depositsToRefund?: { count: number; total: number; top: { id: string; heldAmount: number; code: string; href: string; partyName: string; unitNumber: string }[] };
+    // Step 40 (owner-billing.view)
+    invoicesToIssue?: OwnerInvoiceSection;
+    unpaidOwnerInvoices?: OwnerInvoiceSection;
+    commissionsDue?: { count: number; total: number; top: { id: string; code: string; status: CommissionStatus; agentName: string; contractId: string; contractCode: string; amount: number }[] };
 };

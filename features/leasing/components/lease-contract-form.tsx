@@ -203,6 +203,16 @@ export default function LeaseContractForm({ options, offer, onCancel, onSaved }:
                             </select>
                         </Field>
                     )}
+                    <Field label="Agent / broker" htmlFor="agentPartyId" hint="Gets a commission on activation (Leasing settings) — change the terms on the contract page">
+                        <select id="agentPartyId" {...register("agentPartyId")} className={cn(inputClass, "h-10")}>
+                            <option value="">— None —</option>
+                            {options.parties.filter((p) => p.isAgent || p.id === offer?.agentParty?.id).map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.code} · {p.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
                 </FormSection>
 
                 <ContractExtras register={register} errors={errors} />

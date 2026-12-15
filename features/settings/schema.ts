@@ -75,6 +75,12 @@ export const leasingSettingsSchema = z.object({
     defaultChequeCount: z.int("Whole number").min(1, "At least 1").max(60, "At most 60"),
     requireRegistrationToActivate: z.boolean(),
     offerValidDays: z.int("Whole days").min(1, "At least 1 day").max(90, "At most 90 days"),
+    // Agents' commission (Step 40)
+    commissionBasis: z.enum(["PERCENT_OF_ANNUAL_RENT", "MONTHS_OF_RENT"]),
+    commissionValue: z.number("Enter a value").min(0, "0 or more").max(100, "At most 100").multipleOf(0.01, "At most 2 decimals"),
+    commissionPayer: z.enum(["OWNER", "TENANT", "COMPANY"]),
+    commissionOnRenewal: z.boolean(),
+    commissionFourEyes: z.boolean(), // who activated the lease can't approve its commission
 });
 export type LeasingSettings = z.infer<typeof leasingSettingsSchema>;
 
@@ -84,6 +90,10 @@ export const rentSettingsSchema = z.object({
     graceDays: z.int("Whole days").min(0, "0 or more").max(30, "At most 30 days"),
     bouncedChequeFee: z.number("Enter an amount").min(0, "0 or more").max(100_000, "Too large").multipleOf(0.01, "At most 2 decimals"),
     refundFourEyes: z.boolean(), // who asks for a deposit refund can't approve it
+    // Facility block for overdue rent (Step 40)
+    restrictOnArrears: z.boolean(),
+    restrictAfterDays: z.int("Whole days").min(0, "0 or more").max(365, "At most 365 days"),
+    restrictMinAmount: z.number("Enter an amount").min(0, "0 or more").max(1_000_000, "Too large").multipleOf(0.01, "At most 2 decimals"),
 });
 export type RentSettings = z.infer<typeof rentSettingsSchema>;
 

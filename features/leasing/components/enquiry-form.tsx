@@ -171,7 +171,17 @@ export default function EnquiryForm({ options, enquiry, onCancel, onSaved }: Enq
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Agent / broker" htmlFor="agentName" required={source === "AGENT"} error={errors.agentName?.message}>
+                        <Field label="Agent / broker" htmlFor="agentPartyId" hint="Parties marked as agent — needed for a commission">
+                            <select id="agentPartyId" {...register("agentPartyId")} className={cn(inputClass, "h-10")}>
+                                <option value="">— None —</option>
+                                {options.parties.filter((p) => p.isAgent || p.id === enquiry?.agentPartyId).map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.code} · {p.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Or the agent's name" htmlFor="agentName" required={source === "AGENT"} error={errors.agentName?.message}>
                             <input id="agentName" {...register("agentName")} aria-invalid={!!errors.agentName} className={cn(inputClass, "h-10")} />
                         </Field>
                         <Field label="Leasing officer" htmlFor="assignedToId">

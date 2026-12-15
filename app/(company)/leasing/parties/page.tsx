@@ -23,6 +23,7 @@ const TABS = [
     { role: undefined, label: "All" },
     { role: "owner", label: "Owners" },
     { role: "tenant", label: "Tenants" },
+    { role: "agent", label: "Agents" },
 ] as const;
 
 export default function PartiesPage({ searchParams }: PageProps<"/leasing/parties">) {
@@ -39,7 +40,7 @@ async function PartiesContent({ searchParams }: { searchParams: Promise<Record<s
     if (!userCan(user, "leasing.view")) forbidden();
 
     const params = await searchParams;
-    const role = pickOne(params.role, z.enum(["owner", "tenant"]));
+    const role = pickOne(params.role, z.enum(["owner", "tenant", "agent"]));
     const parties = await getParties({ role });
 
     return (

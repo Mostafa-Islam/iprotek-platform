@@ -8,7 +8,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
-import { Building, FileText, KeyRound, UserRound } from "lucide-react";
+import { Building, FileText, KeyRound, ReceiptText, UserRound } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -17,8 +17,12 @@ import SectionCard from "@/components/ui/section-card";
 import { getCurrentUser, userCan } from "@/features/auth/data";
 import PartyActions from "@/features/leasing/components/party-actions";
 import { getParty } from "@/features/leasing/data";
+import { getOwnerStatements } from "@/features/leasing/owner-billing/data";
+import { INVOICE_STATUS_LABEL, INVOICE_STATUS_TONE } from "@/features/leasing/owner-billing/tones";
+import type { OwnerStatementRow } from "@/features/leasing/owner-billing/types";
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, PARTY_TYPE_LABEL } from "@/features/leasing/tones";
 import type { PartyContract } from "@/features/leasing/types";
+import { formatMoney } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
 
 export default function PartyPage({ params }: PageProps<"/leasing/parties/[id]">) {
@@ -38,6 +42,8 @@ async function PartyContent({ params }: { params: Promise<{ id: string }> }) {
     const party = await getParty(id);
     if (!party) notFound();
     const company = party.type === "COMPANY";
+    // Owner of a management agreement: invoices and statements (Step 40, owner-billing.view)
+    const statements = party.ownerContracts > 0 && userCan(user, "owner-billing.view") ? await getOwnerStatements({ partyId: id }) : [];
 
     const details: { label: string; value: React.ReactNode }[] = [
         ...(company
@@ -54,6 +60,7 @@ async function PartyContent({ params }: { params: Promise<{ id: string }> }) {
         { title: "Management agreements (owner)", rows: party.contracts.filter((c) => c.role === "owner" && c.kind === "MANAGEMENT") },
         { title: "Leases as landlord", rows: party.contracts.filter((c) => c.role === "owner" && c.kind === "TENANT_LEASE") },
         { title: "Leases as tenant", rows: party.contracts.filter((c) => c.role === "tenant") },
+        { title: "Leases as agent", rows: party.contracts.filter((c) => c.role === "agent") },
     ].filter((g) => g.rows.length > 0);
 
     return (
@@ -63,9 +70,12 @@ async function PartyContent({ params }: { params: Promise<{ id: string }> }) {
                 title={party.name}
                 subtitle={`${party.code} · ${PARTY_TYPE_LABEL[party.type]}`}
                 badges={
-                    <Badge tone={party.status === "ACTIVE" ? "success" : "neutral"} dot>
-                        {party.status === "ACTIVE" ? "Active" : "Inactive"}
-                    </Badge>
+                    <>
+                        <Badge tone={party.status === "ACTIVE" ? "success" : "neutral"} dot>
+                            {party.status === "ACTIVE" ? "Active" : "Inactive"}
+                        </Badge>
+                        {party.isAgent && <Badge tone="indigo">Agent / broker</Badge>}
+                    </>
                 }
                 actions={<PartyActions party={party} canEdit={userCan(user, "leasing.edit")} canDelete={userCan(user, "leasing.delete")} />}
             />
@@ -106,7 +116,7 @@ async function PartyContent({ params }: { params: Promise<{ id: string }> }) {
                 </div>
 
                 {/* ---------- Contracts ---------- */}
-                <div className="lg:col-span-2">
+                <div className="space-y-6 lg:col-span-2">
                     <SectionCard icon={FileText} title="Contracts">
                         {groups.length === 0 ? (
                             <p className="text-small text-ink-3">No contracts yet.</p>
@@ -138,8 +148,50 @@ async function PartyContent({ params }: { params: Promise<{ id: string }> }) {
                             </div>
                         )}
                     </SectionCard>
+
+                    {/* ---------- Invoices and statements (owners) ---------- */}
+                    {statements.length > 0 && <OwnerBillingCard statements={statements} partyId={id} />}
                 </div>
             </div>
         </>
+    );
+}
+
+// The owner's last 6 periods: invoice, statement, net — the full lists open filtered on this owner
+function OwnerBillingCard({ statements, partyId }: { statements: OwnerStatementRow[]; partyId: string }) {
+    return (
+        <SectionCard icon={ReceiptText} title="Invoices and statements">
+            <ul className="divide-y divide-border rounded-control border border-border">
+                {statements.slice(0, 6).map((s) => (
+                    <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-small">
+                        <div>
+                            <Link href={`/owner-invoices/${s.id}`} className="font-mono font-semibold text-primary-600 hover:underline">
+                                {s.code}
+                            </Link>
+                            <p className="text-caption text-ink-3">
+                                {s.buildingName} · <FormattedDate value={s.periodStart} /> → <FormattedDate value={s.periodEnd} />
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Link href={`/owner-statements/${s.id}`} className="text-ink-2 hover:underline">
+                                Net {formatMoney(s.statement.net)}
+                                {s.remittance && " · paid"}
+                            </Link>
+                            <Badge tone={INVOICE_STATUS_TONE[s.status]} dot>
+                                {INVOICE_STATUS_LABEL[s.status]}
+                            </Badge>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            <p className="mt-3 flex gap-4 text-small font-medium">
+                <Link href={`/owner-invoices?partyId=${partyId}`} className="text-primary-600 hover:underline">
+                    All invoices
+                </Link>
+                <Link href={`/owner-statements?partyId=${partyId}`} className="text-primary-600 hover:underline">
+                    All statements
+                </Link>
+            </p>
+        </SectionCard>
     );
 }

@@ -18,8 +18,9 @@ import { getCurrentUser, getTimeZone } from "@/features/auth/data";
 import { visibleWidgets } from "@/features/dashboard/catalog";
 import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
-import { BookingsToApproveWidget, MyBookingsWidget, TodaysBookingsWidget } from "@/features/facilities/dashboard/components/facility-widgets";
+import { ArrearsBlocksWidget, BookingsToApproveWidget, MyBookingsWidget, TodaysBookingsWidget } from "@/features/facilities/dashboard/components/facility-widgets";
 import { LeasesExpiringWidget, LeasingUnitsWidget, OffersToApproveWidget } from "@/features/leasing/dashboard/components/leasing-widgets";
+import { CommissionsDueWidget, InvoicesToIssueWidget, UnpaidOwnerInvoicesWidget } from "@/features/leasing/dashboard/components/owner-billing-widgets";
 import { BouncedChequesWidget, ChequesToDepositWidget, DepositsToRefundWidget, OverdueRentWidget } from "@/features/leasing/dashboard/components/rent-widgets";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
@@ -61,6 +62,7 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "bookings-to-approve": BookingsToApproveWidget,
     "bookings-today": TodaysBookingsWidget,
     "my-bookings": MyBookingsWidget,
+    "arrears-blocks": ArrearsBlocksWidget, // Step 40
     // Leasing & Contracts (Step 38)
     "leases-expiring": LeasesExpiringWidget,
     "leasing-units": LeasingUnitsWidget,
@@ -69,6 +71,9 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "bounced-cheques": BouncedChequesWidget,
     "cheques-to-deposit": ChequesToDepositWidget,
     "deposits-to-refund": DepositsToRefundWidget,
+    "owner-invoices-to-issue": InvoicesToIssueWidget, // Step 40
+    "owner-invoices-unpaid": UnpaidOwnerInvoicesWidget,
+    "commissions-due": CommissionsDueWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

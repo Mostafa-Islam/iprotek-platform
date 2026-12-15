@@ -8,7 +8,7 @@ import {
     LayoutDashboard, Building2, Users, ShieldCheck, UserCog, Boxes, Wrench, HardHat,
     DoorOpen, Footprints, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
-    UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank,
+    UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank, ReceiptText, FileSpreadsheet, Handshake,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -90,6 +90,10 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Rent Collection", href: "/rent", icon: Banknote, module: "leasing", permission: "rent.view" },
             { label: "Cheques", href: "/cheques", icon: Landmark, module: "leasing", permission: "rent.view" },
             { label: "Deposits", href: "/deposits", icon: PiggyBank, module: "leasing", permission: "rent.view" },
+            // Owner billing (Step 40): its own permission
+            { label: "Owner Invoices", href: "/owner-invoices", icon: ReceiptText, module: "leasing", permission: "owner-billing.view" },
+            { label: "Owner Statements", href: "/owner-statements", icon: FileSpreadsheet, module: "leasing", permission: "owner-billing.view" },
+            { label: "Commissions", href: "/commissions", icon: Handshake, module: "leasing", permission: "owner-billing.view" },
             { label: "Units for Leasing", href: "/leasing/units", icon: LayoutGrid, module: "leasing", permission: "leasing.view" },
             { label: "Owners & Tenants", href: "/leasing/parties", icon: UsersRound, module: "leasing", permission: "leasing.view" },
         ],
@@ -129,6 +133,9 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Arrears Aging", href: "/reports/arrears-aging", permission: "reports.view", module: "leasing" },
                     { label: "Cheque Register", href: "/reports/cheque-register", permission: "reports.view", module: "leasing" },
                     { label: "Deposits Held", href: "/reports/deposits-held", permission: "reports.view", module: "leasing" },
+                    { label: "Owner Statements", href: "/reports/owner-statement-summary", permission: "reports.view", module: "leasing" },
+                    { label: "Management Fees", href: "/reports/management-fee-income", permission: "reports.view", module: "leasing" },
+                    { label: "Commissions", href: "/reports/commissions", permission: "reports.view", module: "leasing" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27

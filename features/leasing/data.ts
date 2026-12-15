@@ -75,7 +75,7 @@ export async function getLeasableUnits(filter: { buildingId?: string; state?: Un
 
 // ---------- Parties ----------
 
-export async function getParties(filter: { role?: "owner" | "tenant" } = {}): Promise<Party[]> {
+export async function getParties(filter: { role?: "owner" | "tenant" | "agent" } = {}): Promise<Party[]> {
     const rows = (await apiGet<unknown[]>(`/lease-parties${apiQuery(filter)}`)) ?? [];
     return noNulls<Party[]>(rows);
 }

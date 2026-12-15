@@ -20,7 +20,7 @@ import ReportActions from "@/features/reports/components/report-actions";
 import ReportFiltersBar from "@/features/reports/components/report-filters";
 import ReportView from "@/features/reports/components/report-view";
 import type { ReportSelect } from "@/features/reports/types";
-import { getLeasingReport, getLeasingReportOptions, isRentReport, leasingReportQuery, type LeasingReportFilters, type LeasingReportKey } from "../data";
+import { getLeasingReport, getLeasingReportOptions, leasingReportQuery, reportArea, type LeasingReportFilters, type LeasingReportKey } from "../data";
 
 // The date line of each report
 const DATE_HINT: Record<LeasingReportKey, string> = {
@@ -31,23 +31,26 @@ const DATE_HINT: Record<LeasingReportKey, string> = {
     "arrears-aging": "Shows today — the dates are not used",
     "cheque-register": "Cheques dated between",
     "deposits-held": "Shows today — the dates are not used",
+    "owner-statement-summary": "Periods ending between",
+    "management-fee-income": "Periods ending between",
+    commissions: "Leases activated between",
 };
 
 type LeasingReportProps = { info: ReportInfo; reportKey: LeasingReportKey; filters: LeasingReportFilters; today: string };
 
 export default async function LeasingReport({ info, reportKey, filters, today }: LeasingReportProps) {
     const user = await getCurrentUser();
-    const rent = isRentReport(reportKey);
-    if (!userCan(user, rent ? "rent.view" : "leasing.view")) forbidden();
+    const { permission } = reportArea(reportKey);
+    if (!userCan(user, `${permission}.view`)) forbidden();
     const [result, options] = await Promise.all([getLeasingReport(reportKey, filters), getLeasingReportOptions(reportKey)]);
-    const canExport = userCan(user, "reports.export") && userCan(user, rent ? "rent.export" : "leasing.export");
+    const canExport = userCan(user, "reports.export") && userCan(user, `${permission}.export`);
 
     // The dropdowns of each report (data — the core filter bar draws them)
     const selects: ReportSelect[] = [{ key: "buildingId", label: "Buildings", options: options.buildings.map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` })) }];
     if (reportKey === "lease-expiry") {
         selects.push({ key: "kind", label: "Kinds", options: [{ value: "TENANT_LEASE", label: "Tenant leases" }, { value: "MANAGEMENT", label: "Management agreements" }] });
     }
-    if (reportKey === "cheque-register") selects.push({ key: "status", label: "Statuses", options: options.statuses });
+    if (reportKey === "cheque-register" || reportKey === "commissions") selects.push({ key: "status", label: "Statuses", options: options.statuses });
     if (reportKey === "pipeline") {
         selects.push({ key: "source", label: "Sources", options: options.sources });
         selects.push({ key: "officerId", label: "Officers", options: options.officers.map((o) => ({ value: o.id, label: o.name })) });

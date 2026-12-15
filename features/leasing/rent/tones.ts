@@ -63,4 +63,4 @@ export const DEDUCTION_LABEL: Record<DeductionKind, string> = { UNPAID_RENT: "Un
 export const SETTLEMENT_LABEL: Record<SettlementStatus, string> = { REQUESTED: "Waiting for approval", APPROVED: "Approved — pay it out", REJECTED: "Rejected", REFUNDED: "Settled" };
 export const SETTLEMENT_TONE: Record<SettlementStatus, BadgeTone> = { REQUESTED: "warning", APPROVED: "indigo", REJECTED: "danger", REFUNDED: "success" };
 
-export const RECEIPT_TITLE: Record<Receipt["kind"], string> = { RENT: "Rent receipt", BOOKING_DEPOSIT: "Booking deposit receipt", SECURITY_DEPOSIT: "Security deposit receipt" };
+export const RECEIPT_TITLE: Record<Receipt["kind"], string> = { RENT: "Rent receipt", BOOKING_DEPOSIT: "Booking deposit receipt", SECURITY_DEPOSIT: "Security deposit receipt", OWNER_PAYMENT: "Owner payment receipt" };

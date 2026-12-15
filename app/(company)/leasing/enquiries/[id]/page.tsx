@@ -56,7 +56,7 @@ async function EnquiryContent({ params }: { params: Promise<{ id: string }> }) {
         { label: "Budget", value: enquiry.budgetMonthly !== undefined ? `${formatMoney(enquiry.budgetMonthly)} / month` : "—" },
         { label: "Wanted from", value: enquiry.wantedFrom ? <FormattedDate value={enquiry.wantedFrom} /> : "—" },
         { label: "Unit type", value: enquiry.unitType ?? "—" },
-        { label: "Source", value: enquiry.source === "AGENT" && enquiry.agentName ? `${SOURCE_LABEL.AGENT}: ${enquiry.agentName}` : SOURCE_LABEL[enquiry.source] },
+        { label: "Source", value: enquiry.agentParty || (enquiry.source === "AGENT" && enquiry.agentName) ? `${SOURCE_LABEL[enquiry.source]}: ${enquiry.agentParty?.name ?? enquiry.agentName}` : SOURCE_LABEL[enquiry.source] },
         { label: "Leasing officer", value: enquiry.assignedToName ?? "Not assigned" },
         { label: "Party", value: enquiry.party ? <Link href={`/leasing/parties/${enquiry.party.id}`} className="text-primary-600 hover:underline">{enquiry.party.code} · {enquiry.party.name}</Link> : "—" },
     ];

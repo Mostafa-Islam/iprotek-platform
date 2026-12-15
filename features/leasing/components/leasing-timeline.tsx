@@ -3,7 +3,7 @@
  * Purpose: The timeline of an enquiry / offer / contract (LeasingEvent rows from the API, newest first): what happened,
  *          who, when (company time zone).
  */
-import { ArrowRightLeft, Banknote, CalendarCheck, FileText, MessageSquare, Pencil, PlusCircle, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, Banknote, CalendarCheck, FileText, Handshake, MessageSquare, Pencil, PlusCircle, type LucideIcon } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import FormattedDate from "@/components/ui/formatted-date";
 import type { LeasingEvent, LeasingEventType } from "../types";
@@ -16,6 +16,7 @@ const ICON: Record<LeasingEventType, LucideIcon> = {
     DOCUMENT: FileText,
     NOTE: MessageSquare,
     RENT: Banknote, // Step 39
+    OWNER_BILLING: Handshake, // Step 40: owner invoices, commissions
 };
 
 export default function LeasingTimeline({ events }: { events: LeasingEvent[] }) {

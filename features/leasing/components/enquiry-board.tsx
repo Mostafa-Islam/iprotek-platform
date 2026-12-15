@@ -36,7 +36,7 @@ export default function EnquiryBoard({ data }: { data: Enquiry[] }) {
                 (!filters.buildingId || e.buildingId === filters.buildingId) &&
                 (!filters.source || e.source === filters.source) &&
                 (!filters.officer || e.assignedToId === filters.officer) &&
-                (!text || [e.code, e.prospectName, e.prospectPhone, e.agentName ?? "", ...e.units.map((u) => u.number)].some((v) => v.toLowerCase().includes(text)))
+                (!text || [e.code, e.prospectName, e.prospectPhone, e.agentParty?.name ?? e.agentName ?? "", ...e.units.map((u) => u.number)].some((v) => v.toLowerCase().includes(text)))
         );
     }, [data, filters]);
 
@@ -121,7 +121,7 @@ function EnquiryCard({ enquiry: e }: { enquiry: Enquiry }) {
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
                 {e.budgetMonthly !== undefined && <span>{formatMoney(e.budgetMonthly)} / month</span>}
-                <span>{e.source === "AGENT" && e.agentName ? e.agentName : SOURCE_LABEL[e.source]}</span>
+                <span>{(e.source === "AGENT" && (e.agentParty?.name ?? e.agentName)) || SOURCE_LABEL[e.source]}</span>
                 {e.viewingCount > 0 && (
                     <span className="inline-flex items-center gap-1">
                         <CalendarCheck className="size-3.5" />

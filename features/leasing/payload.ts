@@ -35,6 +35,7 @@ export const EMPTY_ENQUIRY: EnquiryFormValues = {
     unitType: "",
     source: "WALK_IN",
     agentName: "",
+    agentPartyId: "",
     assignedToId: "",
     notes: "",
 };
@@ -54,6 +55,7 @@ export const toEnquiryValues = (e: Enquiry): EnquiryFormValues => {
         unitType: e.unitType ?? "",
         source: e.source,
         agentName: e.agentName ?? "",
+        agentPartyId: e.agentPartyId ?? "",
         assignedToId: e.assignedToId ?? "",
         notes: e.notes ?? "",
     };
@@ -71,6 +73,7 @@ export const toEnquiryPayload = (v: EnquiryFormValues) => ({
     unitType: orNull(v.unitType),
     source: v.source,
     agentName: orNull(v.agentName),
+    agentPartyId: orNull(v.agentPartyId),
     assignedToId: orNull(v.assignedToId),
     notes: orNull(v.notes),
 });
@@ -86,7 +89,7 @@ export type ViewingPayload = ReturnType<typeof toViewingPayload>;
 // ---------- Offer ----------
 
 // A new offer: the unit's asking rent and the settings' defaults (deposit = N months of rent, recorded only)
-export function emptyOffer(defaults: LeasingSettings, unit?: { id: string; askingRent?: number }, wantedFrom?: string): OfferFormValues {
+export function emptyOffer(defaults: LeasingSettings, unit?: { id: string; askingRent?: number }, wantedFrom?: string, agentPartyId?: string): OfferFormValues {
     const rent = unit?.askingRent;
     return {
         unitId: unit?.id ?? "",
@@ -99,6 +102,7 @@ export function emptyOffer(defaults: LeasingSettings, unit?: { id: string; askin
         termMonths: defaults.defaultTermMonths,
         terms: "",
         validUntil: "",
+        agentPartyId: agentPartyId ?? "",
     };
 }
 
@@ -113,6 +117,7 @@ export const toOfferValues = (o: Offer): OfferFormValues => ({
     termMonths: o.termMonths,
     terms: o.terms ?? "",
     validUntil: o.validUntil,
+    agentPartyId: o.agentParty?.id ?? "",
 });
 
 export const toOfferPayload = (enquiryId: string, v: OfferFormValues) => ({
@@ -127,6 +132,7 @@ export const toOfferPayload = (enquiryId: string, v: OfferFormValues) => ({
     termMonths: v.termMonths,
     terms: orNull(v.terms),
     validUntil: orNull(v.validUntil),
+    agentPartyId: orNull(v.agentPartyId),
 });
 export type OfferPayload = ReturnType<typeof toOfferPayload>;
 
@@ -152,6 +158,7 @@ export const EMPTY_PARTY: PartyFormValues = {
     contactEmail: "",
     contactIdType: "",
     contactIdNumber: "",
+    isAgent: false,
     notes: "",
     status: "ACTIVE",
 };
@@ -180,6 +187,7 @@ export const toPartyValues = (p: Party): PartyFormValues => {
         contactEmail: p.contactEmail ?? "",
         contactIdType: (p.contactIdType ?? "") as IdType | "",
         contactIdNumber: p.contactIdNumber ?? "",
+        isAgent: p.isAgent,
         notes: p.notes ?? "",
         status: p.status,
     };
@@ -205,6 +213,7 @@ export function toPartyPayload(v: PartyFormValues) {
         contactEmail: company ? orNull(v.contactEmail) : null,
         contactIdType: company ? v.contactIdType || null : null,
         contactIdNumber: company ? orNull(v.contactIdNumber) : null,
+        isAgent: v.isAgent,
         notes: orNull(v.notes),
         status: v.status,
     };
@@ -253,6 +262,7 @@ export function emptyLeaseContract(defaults: LeasingSettings, offer?: Offer): Le
         notes: "",
         registrationNumber: "",
         registrationDate: "",
+        agentPartyId: offer?.agentParty?.id ?? "",
     };
 }
 
@@ -269,6 +279,7 @@ export function toLeaseContractPayload(v: LeaseContractFormValues, offerId?: str
         notes: orNull(v.notes),
         tenantPartyId: v.tenantMode === "party" ? orNull(v.tenantPartyId) : null,
         residentId: v.tenantMode === "resident" ? orNull(v.residentId) : null,
+        agentPartyId: orNull(v.agentPartyId), // commission terms = the settings' defaults
     };
     if (offerId) return { ...extras, offerId };
     return {

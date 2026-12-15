@@ -122,6 +122,8 @@ export const ENTITY_LABEL: Record<string, string> = {
     "rent-payment": "Rent payment", // Step 39
     "rent-cheque": "Rent cheque",
     "lease-deposit": "Deposit",
+    "owner-invoice": "Owner invoice", // Step 40
+    commission: "Commission",
     "audit-log": "Audit log",
 };
 
@@ -148,6 +150,7 @@ export function entityHref(type: string, id: string | null): string | null {
         "lease-enquiry": `/leasing/enquiries/${id}`,
         "lease-offer": `/leasing/offers/${id}`,
         contract: `/contracts/${id}`,
+        "owner-invoice": `/owner-invoices/${id}`, // Step 40
     };
     return pages[type] ?? null;
 }

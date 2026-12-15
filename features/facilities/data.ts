@@ -23,6 +23,7 @@ import type {
     FacilityFormOptions,
     MyBookings,
     MyFacilities,
+    BlockSource,
     UnitBlock,
 } from "./types";
 
@@ -89,8 +90,8 @@ export async function getClosures(filter: { facilityId?: string; buildingId?: st
     return rows.map((r) => noNulls<Closure>(r));
 }
 
-export async function getUnitBlocks(): Promise<UnitBlock[]> {
-    return (await apiGet<UnitBlock[]>("/facility-unit-blocks")) ?? [];
+export async function getUnitBlocks(filter: { source?: BlockSource } = {}): Promise<UnitBlock[]> {
+    return (await apiGet<UnitBlock[]>(`/facility-unit-blocks${filter.source ? `?source=${filter.source}` : ""}`)) ?? [];
 }
 
 // ---------- Residents ----------

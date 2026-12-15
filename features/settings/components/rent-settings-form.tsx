@@ -2,7 +2,8 @@
 /**
  * File: features/settings/components/rent-settings-form.tsx
  * Purpose: Settings → Leasing, second card (Step 39, key "rent"): grace days before rent is late, the default bank charge of a
- *          bounced cheque (recorded only) and four-eyes on deposit refunds. Read-only until "Edit" (needs "settings.edit").
+ *          bounced cheque (recorded only) four-eyes on deposit refunds, and the facility
+ *          block of units with overdue rent (Step 40). Read-only until "Edit" (needs "settings.edit").
  */
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -57,6 +58,31 @@ export default function RentSettingsForm({ initial, canEdit }: { initial: Settin
                         name="refundFourEyes"
                         render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Four-eyes on deposit refunds" description="The person who asked for a refund can't approve it" disabled={!editing} />}
                     />
+
+                    {/* ---------- Facility block for overdue rent (Step 40) ---------- */}
+                    <div className="space-y-4 border-t border-border pt-5">
+                        <Controller
+                            control={control}
+                            name="restrictOnArrears"
+                            render={({ field }) => (
+                                <Switch
+                                    checked={field.value}
+                                    onChange={field.onChange}
+                                    label="Block facility bookings when rent is overdue"
+                                    description="The unit's residents can't book until the rent is paid. Blocks set by hand are never touched. A change here counts within the hour."
+                                    disabled={!editing}
+                                />
+                            )}
+                        />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Overdue for more than (days)" htmlFor="restrictAfterDays" error={errors.restrictAfterDays?.message} hint="After the due date (and after the grace days)">
+                                <input id="restrictAfterDays" type="number" min={0} max={365} disabled={!editing} {...register("restrictAfterDays", { valueAsNumber: true })} className={cn(inputClass, "h-9")} />
+                            </Field>
+                            <Field label="At least (QAR)" htmlFor="restrictMinAmount" error={errors.restrictMinAmount?.message} hint="Total of the rent that is that late">
+                                <input id="restrictMinAmount" type="number" min={0} step="0.01" disabled={!editing} {...register("restrictMinAmount", { valueAsNumber: true })} className={cn(inputClass, "h-9")} />
+                            </Field>
+                        </div>
+                    </div>
 
                     {errors.root && <p role="alert" className="text-small font-medium text-danger">{errors.root.message}</p>}
                     <div className="flex items-center justify-end gap-2">

@@ -28,6 +28,7 @@ export default function DraftOfferButton({ enquiry, options }: { enquiry: Enquir
                         buildingId={enquiry.buildingId}
                         preferredUnitId={enquiry.units[0]?.id}
                         wantedFrom={enquiry.wantedFrom}
+                        agentPartyId={enquiry.agentPartyId}
                         options={options}
                         onCancel={() => setOpen(false)}
                         onSaved={({ id }) => {

@@ -1,14 +1,15 @@
 "use client";
 /**
  * File: features/facilities/components/unit-blocks-panel.tsx
- * Purpose: "Blocked units" (Step 37 — the hook for defaulters, requirement #11; set by hand for now): units whose
- *          residents can't make new bookings, with the reason they see. "Block a unit" (facilities.create; units with
+ * Purpose: "Blocked units" (Step 37, requirement #11): units whose residents can't make new bookings, with the reason they
+ *          see and the source — Manual (the office) or Rent arrears (set and cleared by the rent rule, Step 40: no button). "Block a unit" (facilities.create; units with
  *          current residents in the user's buildings) and "Allow again" (facilities.delete). Existing bookings stay.
  */
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Lock, LockOpen, Plus } from "lucide-react";
+import Badge from "@/components/ui/badge";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import FormattedDate from "@/components/ui/formatted-date";
 import Field, { inputClass } from "@/components/ui/form/field";
@@ -26,9 +27,9 @@ export default function UnitBlocksPanel({ blocks, options, can }: UnitBlocksPane
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
-    // Units with current residents (one entry per unit), not blocked yet
+    // Units with current residents (one entry per unit), not blocked by hand yet
     const units = useMemo(() => {
-        const blocked = new Set(blocks.map((b) => b.unitId));
+        const blocked = new Set(blocks.filter((b) => b.source === "MANUAL").map((b) => b.unitId));
         const list = new Map((options?.residents ?? []).filter((r) => !blocked.has(r.unitId)).map((r) => [r.unitId, r.unitNumber]));
         return [...list.entries()].map(([id, number]) => ({ id, number })).sort((a, b) => a.number.localeCompare(b.number));
     }, [options, blocks]);
@@ -43,7 +44,7 @@ export default function UnitBlocksPanel({ blocks, options, can }: UnitBlocksPane
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-small text-ink-3">Residents of a blocked unit can&apos;t make new bookings (e.g. unpaid service charges). Their existing bookings stay.</p>
+                <p className="text-small text-ink-3">Residents of a blocked unit can&apos;t make new bookings. Their existing bookings stay. “Rent arrears” blocks come and go with the rent (Settings → Leasing).</p>
                 {can.create && options && (
                     <button type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 text-small font-medium text-white hover:bg-primary-700">
                         <Plus className="size-4" /> Block a unit
@@ -61,6 +62,7 @@ export default function UnitBlocksPanel({ blocks, options, can }: UnitBlocksPane
                         <li key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                             <Lock className="size-4 text-danger-ink" />
                             <span className="w-28 font-mono font-semibold text-ink">{b.unitNumber}</span>
+                            <Badge tone={b.source === "ARREARS" ? "warning" : "neutral"}>{b.source === "ARREARS" ? "Rent arrears" : "Manual"}</Badge>
                             <span className="min-w-48 flex-1 text-small text-ink-2">
                                 {b.reason}
                                 <span className="text-caption text-ink-3">
@@ -68,7 +70,7 @@ export default function UnitBlocksPanel({ blocks, options, can }: UnitBlocksPane
                                     · {b.buildingName} · {b.blockedByName}, <FormattedDate value={b.createdAt} />
                                 </span>
                             </span>
-                            {can.delete && (
+                            {can.delete && b.source === "MANUAL" && (
                                 <button type="button" onClick={() => (setError(null), setRemoving(b))} className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border px-3 text-small font-medium text-ink-2 hover:bg-bg">
                                     <LockOpen className="size-3.5" /> Allow again
                                 </button>

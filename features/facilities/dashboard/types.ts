@@ -12,5 +12,6 @@ export type MyNextBooking = { id: string; code: string; status: BookingStatus; s
 export type FacilityDashboard = {
     toApprove?: FacilityDashboardList; // facilities.approve
     today?: FacilityDashboardList; // facilities.view
+    arrearsBlocks?: { total: number }; // facilities.view: units blocked for overdue rent (Step 40; none → left out)
     mine?: { total: number; rows: MyNextBooking[]; blockedReason: string | null }; // bookings.view, resident logins
 };
