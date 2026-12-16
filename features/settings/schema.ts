@@ -118,5 +118,10 @@ export const leasingEmailsSchema = z
     .refine((s) => s.reminder2Days > s.reminder1Days, { message: "The second reminder comes after the first one", path: ["reminder2Days"] });
 export type LeasingEmails = z.infer<typeof leasingEmailsSchema>;
 
+// ---------- "communication-emails" (Step 42, module "communication") ----------
+
+export const communicationEmailsSchema = z.object({ newsletters: z.boolean(), eventCancellations: z.boolean() });
+export type CommunicationEmails = z.infer<typeof communicationEmailsSchema>;
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails; "communication-emails": CommunicationEmails };

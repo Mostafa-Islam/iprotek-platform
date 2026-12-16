@@ -9,6 +9,7 @@ import {
     DoorOpen, Footprints, Settings, ClipboardList, CalendarClock, Package, FileBarChart, History, Truck,
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
     UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank, ReceiptText, FileSpreadsheet, Handshake,
+    Megaphone, Newspaper, PartyPopper, Inbox,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -96,6 +97,19 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Commissions", href: "/commissions", icon: Handshake, module: "leasing", permission: "owner-billing.view" },
             { label: "Units for Leasing", href: "/leasing/units", icon: LayoutGrid, module: "leasing", permission: "leasing.view" },
             { label: "Owners & Tenants", href: "/leasing/parties", icon: UsersRound, module: "leasing", permission: "leasing.view" },
+        ],
+    },
+
+    // Communication (module key "communication", Step 42): the office pages and the residents' own pages (community.view —
+    // hidden for staff who have the office page, e.g. admins and Auditors who get it through "*" / every view)
+    {
+        title: "Communication",
+        items: [
+            { label: "Announcements", href: "/announcements", icon: Megaphone, module: "communication", permission: "announcements.view" },
+            { label: "Newsletters", href: "/newsletters", icon: Newspaper, module: "communication", permission: "newsletters.view" },
+            { label: "Events", href: "/events", icon: PartyPopper, module: "communication", permission: "events.view" },
+            { label: "Messages", href: "/messages", icon: Inbox, module: "communication", permission: "community.view", hideWith: "newsletters.view" },
+            { label: "My Events", href: "/my-events", icon: PartyPopper, module: "communication", permission: "community.view", hideWith: "events.view" },
         ],
     },
 

@@ -3,6 +3,8 @@
  * URL: /dashboard  ("/" redirects here)
  * Purpose: Home page, built for each user's role, modules and data scope:
  *          - hero banner (greeting, company, weather chip, live date / time, Buildings / Units / Occupancy)
+ *          - residents of a company with the Communication module (Step 42) see the Welcome home instead of the banner: logo,
+ *            greeting, announcements, upcoming events (features/communication)
  *          - quick actions (by permission and module — features/dashboard/quick-actions.ts)
  *          - the widgets: data in the core catalog (features/dashboard/catalog.ts); THIS page maps each key to its
  *            component (core widgets and the module's own widgets — module data loads only when the company has the
@@ -15,6 +17,8 @@ import { Suspense } from "react";
 import { LayoutDashboard } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import { getCurrentUser, getTimeZone } from "@/features/auth/data";
+import ResidentWelcome from "@/features/communication/components/resident-welcome";
+import { getMyCommunity } from "@/features/communication/data";
 import { visibleWidgets } from "@/features/dashboard/catalog";
 import { ActivityWidget, DocumentsWidget, ModulesWidget, PeopleWidget } from "@/features/dashboard/components/core-widgets";
 import DashboardHero from "@/features/dashboard/components/dashboard-hero";
@@ -40,6 +44,7 @@ import {
     VisitsToBookWidget,
     WarrantyWidget,
 } from "@/features/maintenance/dashboard/components/maintenance-widgets";
+import { can, hasModule } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 // Catalog key → component (core here, module widgets from their module)
@@ -93,10 +98,13 @@ export default function DashboardPage() {
 async function Dashboard() {
     const [user, tz] = await Promise.all([getCurrentUser(), getTimeZone()]);
     const widgets = visibleWidgets(user).filter((w) => WIDGETS[w.key]);
+    // Only logins that may be a resident ask for it; resident null (e.g. a staff member) → the normal banner
+    const asksCommunity = user?.role?.scope === "own" && hasModule(user, "communication") && can(user, "community.view");
+    const community = asksCommunity ? await getMyCommunity() : undefined;
 
     return (
         <div className="space-y-5">
-            <DashboardHero user={user} tz={tz} />
+            {community?.resident ? <ResidentWelcome home={community} canAnswer={can(user, "community.edit")} /> : <DashboardHero user={user} tz={tz} />}
             <QuickActions user={user} />
 
             {widgets.length === 0 ? (

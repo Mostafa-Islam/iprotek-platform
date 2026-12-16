@@ -21,6 +21,7 @@ export const MODULES = {
     visitors: "Visitor Management",
     patrolling: "Patrolling",
     leasing: "Leasing & Contracts", // Step 38 (replaced the "tenants" placeholder)
+    communication: "Communication", // Step 42
     reports: "Reports",
     audit: "Audit Log",
     settings: "Settings", // core: company settings
@@ -115,6 +116,15 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         // Owner invoices, statements, remittances, commissions (Step 40). Add = generate invoices, record payments and
         // remittances · Edit = draft lines, cancel a draft, pay a commission · Approve = issue, void, approve / cancel commissions
         { key: "owner-billing", label: "Owner Invoices & Commissions", actions: ["view", "create", "edit", "approve", "export"] },
+    ],
+    // Communication (Step 42). Office: Add / Edit / Delete = drafts · Approve = publish, archive, send, schedule, cancel an event, and
+    // change something residents already see · Export = the attendee list of an event
+    communication: [
+        { key: "announcements", label: "Announcements", actions: ["view", "create", "edit", "delete", "approve"] },
+        { key: "newsletters", label: "Newsletters & Memos", actions: ["view", "create", "edit", "delete", "approve"] },
+        { key: "events", label: "Events", actions: ALL },
+        // Residents' Welcome home, Messages and My Events: only what is for them; Edit = answer an event
+        { key: "community", label: "My Community (residents)", actions: ["view", "edit"] },
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],
