@@ -124,6 +124,8 @@ export const ENTITY_LABEL: Record<string, string> = {
     "lease-deposit": "Deposit",
     "owner-invoice": "Owner invoice", // Step 40
     commission: "Commission",
+    email: "Email", // Step 41
+    "owner-report": "Owner report", // entity id = the agreement
     "audit-log": "Audit log",
 };
 
@@ -151,6 +153,7 @@ export function entityHref(type: string, id: string | null): string | null {
         "lease-offer": `/leasing/offers/${id}`,
         contract: `/contracts/${id}`,
         "owner-invoice": `/owner-invoices/${id}`, // Step 40
+        "owner-report": `/contracts/${id}`, // Step 41: the management agreement
     };
     return pages[type] ?? null;
 }

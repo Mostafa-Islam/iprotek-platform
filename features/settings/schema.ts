@@ -97,5 +97,26 @@ export const rentSettingsSchema = z.object({
 });
 export type RentSettings = z.infer<typeof rentSettingsSchema>;
 
+// ---------- "email" + "leasing-emails" (Step 41) — same limits as the API ----------
+
+export const emailSettingsSchema = z.object({
+    senderName: z.string().trim().max(80, "Maximum 80 characters").regex(/^[^<>"\r\n]*$/, "Without < > or quotes"), // "" = the company's display name
+    replyTo: z.union([z.literal(""), z.email("Enter a valid email address")], "Enter a valid email address"),
+});
+export type EmailSettings = z.infer<typeof emailSettingsSchema>;
+
+const reminderDays = z.int("Whole days").min(1, "At least 1 day").max(60, "At most 60 days");
+
+export const leasingEmailsSchema = z
+    .object({
+        ownerReport: z.boolean(),
+        ownerReportDay: z.int("Whole number").min(1, "From 1").max(28, "Up to 28"),
+        rentNotices: z.boolean(),
+        reminder1Days: reminderDays, // after the rent became overdue
+        reminder2Days: reminderDays,
+    })
+    .refine((s) => s.reminder2Days > s.reminder1Days, { message: "The second reminder comes after the first one", path: ["reminder2Days"] });
+export type LeasingEmails = z.infer<typeof leasingEmailsSchema>;
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails };

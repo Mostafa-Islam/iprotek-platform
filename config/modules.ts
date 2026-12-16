@@ -119,7 +119,11 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],
     // Only "Full Access" edits settings by default
-    settings: [{ key: "settings", label: "Company Settings", actions: ["view", "edit"] }],
+    settings: [
+        { key: "settings", label: "Company Settings", actions: ["view", "edit"] },
+        // Emails sent to owners and tenants (Step 41): addresses are personal data → never the Auditor; Edit = send again
+        { key: "email-log", label: "Email Log", actions: ["view", "edit"] },
+    ],
 };
 
 // Every permission string that exists, e.g. ["buildings.view", "buildings.create", …]

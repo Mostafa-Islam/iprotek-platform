@@ -2,7 +2,7 @@
 /**
  * File: features/platform/actions.ts
  * Purpose: WRITE — Server Actions of the Super Admin portal: create / edit a company, suspend / activate,
- *          a module's subscription, a new activation link for a pending admin, and support visits:
+ *          a module's subscription, a new activation link for a pending admin, a test email (Step 41), and support visits:
  *          enterCompany (support token → its own httpOnly cookie → company portal) and exitSupport.
  *          /platform/… calls always use the platform login token (lib/api.ts).
  */
@@ -53,6 +53,11 @@ export async function setCompanyModule(id: string, module: string, payload: unkn
 export async function newAdminLink(id: string, userId: string): Promise<ApiResult<{ url: string }>> {
     const result = await apiSend<{ activationToken: string }>("POST", `/platform/companies/${id}/admins/${userId}/activation-link`);
     return result.ok ? { ok: true, data: { url: activationUrl(result.data.activationToken) } } : result;
+}
+
+// A test email with the company's sender name (sent within a minute; the company sees it in its Email log)
+export async function sendTestEmail(id: string, to: string): Promise<ApiResult<unknown>> {
+    return apiSend("POST", `/platform/companies/${id}/test-email`, { to });
 }
 
 // "Enter company": starts a support visit, keeps its 1-hour token in its own cookie and opens the company portal

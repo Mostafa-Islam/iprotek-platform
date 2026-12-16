@@ -5,7 +5,7 @@
  */
 import type { BadgeTone } from "@/components/ui/badge";
 import type { ChequeStatus } from "./cheque-status";
-import type { AgingBucket, ChequeView, DeductionKind, Deposit, DepositEntryType, DepositView, InstallmentStatus, PaymentMethod, Receipt, RentView, SettlementStatus } from "./types";
+import type { AgingBucket, ChequeView, DeductionKind, Deposit, DepositEntryType, DepositView, InstallmentStatus, NoticeStage, PaymentMethod, Receipt, RentView, SettlementStatus } from "./types";
 
 export const INSTALLMENT_STATUS_LABEL: Record<InstallmentStatus, string> = { DUE: "Due", PART_PAID: "Part paid", PAID: "Paid", WAIVED: "Waived", CANCELLED: "Cancelled" };
 export const INSTALLMENT_STATUS_TONE: Record<InstallmentStatus, BadgeTone> = { DUE: "primary", PART_PAID: "warning", PAID: "success", WAIVED: "neutral", CANCELLED: "neutral" };
@@ -64,3 +64,6 @@ export const SETTLEMENT_LABEL: Record<SettlementStatus, string> = { REQUESTED: "
 export const SETTLEMENT_TONE: Record<SettlementStatus, BadgeTone> = { REQUESTED: "warning", APPROVED: "indigo", REJECTED: "danger", REFUNDED: "success" };
 
 export const RECEIPT_TITLE: Record<Receipt["kind"], string> = { RENT: "Rent receipt", BOOKING_DEPOSIT: "Booking deposit receipt", SECURITY_DEPOSIT: "Security deposit receipt", OWNER_PAYMENT: "Owner payment receipt" };
+
+// Overdue notices (Step 41)
+export const NOTICE_STAGE_LABEL: Record<NoticeStage, string> = { OVERDUE: "Overdue notice", REMINDER_1: "First reminder", REMINDER_2: "Second reminder" };

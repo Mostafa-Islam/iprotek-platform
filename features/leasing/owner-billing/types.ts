@@ -4,6 +4,7 @@
  *          (src/leasing/owner-billing, commissions). Amounts are numbers (QAR), plain dates "YYYY-MM-DD"; optional fields are
  *          undefined (data.ts). Fee, correction, net and "out of date" are computed by the API — no money rule here. Client-safe.
  */
+import type { EmailStatus } from "../../email-log/types.ts";
 import type { CompanyHeader, PaymentMethod } from "../rent/types.ts";
 import type { FeeType, PaymentFrequency } from "../types.ts";
 import type { CommissionStatus } from "./commission-status.ts";
@@ -120,6 +121,32 @@ export type OwnerStatementDetail = Omit<OwnerStatementRow, "remittance"> & {
     canRemit: boolean;
     remitDeducted: { deducted: number; amount: number };
     remitFull: { deducted: number; amount: number };
+};
+
+// ---------- Monthly reports (Step 41) ----------
+
+// RUNNING = the month isn't over · HELD = its invoice isn't issued · READY (the rule is the API's)
+export type MonthlyReportState = "RUNNING" | "HELD" | "READY";
+
+export type MonthlyReportRow = {
+    agreementId: string;
+    agreementCode: string;
+    ownerId: string;
+    ownerName: string;
+    ownerEmail?: string;
+    buildingName: string;
+    periodStart: string;
+    periodEnd: string;
+    invoice?: { id: string; code: string; status: InvoiceStatus };
+    state: MonthlyReportState;
+    sent?: { email?: { status: EmailStatus; to: string; sentAt?: string; lastError?: string; canResend: boolean }; createdAt: string; byName: string };
+};
+
+export type MonthlyReportList = {
+    month: string; // "YYYY-MM"
+    lastMonth: string;
+    automatic?: number; // sent by itself from this day on; missing = only by hand
+    rows: MonthlyReportRow[];
 };
 
 // ---------- Commissions ----------

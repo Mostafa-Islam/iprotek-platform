@@ -9,7 +9,7 @@ import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
 import { noNulls } from "../data";
 import type { Receipt } from "../rent/types";
-import type { Commission, CommissionView, InvoiceView, OwnerBillingOptions, OwnerInvoice, OwnerInvoiceDetail, OwnerStatementDetail, OwnerStatementRow } from "./types";
+import type { Commission, CommissionView, InvoiceView, MonthlyReportList, OwnerBillingOptions, OwnerInvoice, OwnerInvoiceDetail, OwnerStatementDetail, OwnerStatementRow } from "./types";
 
 export async function getOwnerInvoices(filter: { view?: InvoiceView; partyId?: string; agreementId?: string } = {}): Promise<OwnerInvoice[]> {
     return noNulls<OwnerInvoice[]>((await apiGet<unknown[]>(`/owner-invoices${apiQuery(filter)}`)) ?? []);
@@ -38,6 +38,12 @@ export async function getOwnerStatements(filter: { partyId?: string } = {}): Pro
 export async function getOwnerStatement(invoiceId: string): Promise<OwnerStatementDetail | undefined> {
     const row = await apiGet<unknown>(`/owner-statements/${invoiceId}`);
     return row ? noNulls<OwnerStatementDetail>(row) : undefined;
+}
+
+// Monthly owner reports (Step 41); a wrong month → undefined
+export async function getMonthlyReports(month?: string): Promise<MonthlyReportList | undefined> {
+    const list = await apiGet<unknown>(`/owner-monthly-reports${apiQuery({ month })}`);
+    return list ? noNulls<MonthlyReportList>(list) : undefined;
 }
 
 export async function getCommissions(filter: { view?: CommissionView; contractId?: string } = {}): Promise<Commission[]> {

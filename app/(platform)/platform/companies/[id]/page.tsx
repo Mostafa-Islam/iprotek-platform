@@ -43,6 +43,7 @@ async function CompanyDetailContent({ params }: Pick<PageProps<"/platform/compan
         suspend: platformCan(user, "platform.companies.suspend"),
         modules: platformCan(user, "platform.companies.modules"),
         enter: platformCan(user, "platform.companies.enter"),
+        testEmail: platformCan(user, "platform.email.test"), // Step 41
         mode: user?.platform?.role === "OWNER" ? "FULL" : "READ_ONLY",
     };
     const address = [company.buildingNo && `Building ${company.buildingNo}`, company.street, company.zone && `Zone ${company.zone}`, company.city].filter(Boolean).join(", ");

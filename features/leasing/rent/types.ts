@@ -5,6 +5,7 @@
  *          API's null into undefined). Balance, overdue, aging, top-up due and "return to the tenant" are computed by the API —
  *          the front end has no rent rule. Client-safe: no server imports.
  */
+import type { EmailStatus } from "../../email-log/types.ts";
 import type { ContractStatus, OfferStatus } from "../types.ts";
 import type { ChequeStatus } from "./cheque-status.ts";
 
@@ -233,6 +234,29 @@ export type Statement = {
     lines: { date: string; text: string; charge?: number; credit?: number; balance: number }[];
     balance: number; // positive = the tenant owes
     depositHeld: number;
+};
+
+// ---------- Overdue notices (Step 41) ----------
+
+export type NoticeStage = "OVERDUE" | "REMINDER_1" | "REMINDER_2";
+
+export type LeaseNotices = {
+    automatic: boolean; // switched on in Settings → Email
+    recipientEmail?: string; // missing = the tenant has no address
+    rows: {
+        id: string;
+        stage: NoticeStage;
+        installmentNumber: number;
+        periodStart: string;
+        periodEnd: string;
+        dueDate: string;
+        balance: number; // still to pay when it was made
+        toEmail: string;
+        emailStatus?: EmailStatus;
+        sentAt?: string;
+        note?: string; // why it failed / was cancelled
+        createdAt: string;
+    }[];
 };
 
 // What the user may do with money (rent.*)

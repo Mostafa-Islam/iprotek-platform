@@ -105,4 +105,4 @@ export type SupportVisit = {
 };
 
 // What the platform user may do on a company page (from their platform role)
-export type CompanyPermissions = { create: boolean; edit: boolean; suspend: boolean; modules: boolean; enter: boolean; mode: SupportMode };
+export type CompanyPermissions = { create: boolean; edit: boolean; suspend: boolean; modules: boolean; enter: boolean; testEmail: boolean; mode: SupportMode };

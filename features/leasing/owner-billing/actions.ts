@@ -66,6 +66,18 @@ export async function voidRemittance(id: string, reason: string) {
     return send("POST", `/owner-statements/remittances/${id}/void`, { reason });
 }
 
+// ---------- Monthly reports (Step 41) ----------
+
+// Makes the PDF, keeps it and emails it to the owner (once per agreement and month)
+export async function sendMonthlyReport(agreementId: string, month: string) {
+    return send("POST", `/owner-monthly-reports/${agreementId}/${month}/send`, {});
+}
+
+// The same PDF again, to the owner's current address
+export async function resendMonthlyReport(agreementId: string, month: string) {
+    return send("POST", `/owner-monthly-reports/${agreementId}/${month}/resend`, {});
+}
+
 // ---------- Commissions ----------
 
 export async function approveCommission(id: string) {

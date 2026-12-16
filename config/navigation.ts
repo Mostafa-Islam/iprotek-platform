@@ -149,6 +149,8 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Work Orders", href: "/settings/work-orders", permission: "settings.view", module: "maintenance" },
                     { label: "Defects", href: "/settings/defects", permission: "settings.view", module: "maintenance" },
                     { label: "Leasing", href: "/settings/leasing", permission: "settings.view", module: "leasing" },
+                    { label: "Email", href: "/settings/email", permission: "settings.view" }, // Step 41
+                    { label: "Email Log", href: "/settings/email-log", permission: "email-log.view" },
                 ],
             },
         ],

@@ -15,6 +15,7 @@ export const PLATFORM_PERMISSIONS = [
     "platform.companies.suspend",
     "platform.companies.modules",
     "platform.companies.enter",
+    "platform.email.test", // Step 41 (Platform Owner only)
 ] as const;
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
 

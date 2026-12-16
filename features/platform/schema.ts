@@ -58,6 +58,9 @@ export const moduleFormSchema = z
     .refine((d) => !d.startsAt || !d.expiresAt || d.expiresAt >= d.startsAt, { path: ["expiresAt"], message: "The expiry date must be on or after the start date" });
 export type ModuleFormValues = z.infer<typeof moduleFormSchema>;
 
+// Send test email (Step 41)
+export const testEmailSchema = z.object({ to: z.email("Enter a valid email address") });
+
 // Suspend: a reason
 export const suspendSchema = z.object({ reason: z.string().trim().min(5, "Say why (at least 5 characters)").max(300, "Maximum 300 characters") });
 

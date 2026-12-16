@@ -1,6 +1,6 @@
 /**
  * File: app/(company)/contracts/[id]/page.tsx
- * URL: /contracts/<id>  (?tab=schedule|cheques|payments)
+ * URL: /contracts/<id>  (?tab=schedule|cheques|payments|notices)
  * Purpose: One contract (leasing.view, Step 38b-2): status + THE expiry badge (from the API), the API's "tenant moved out"
  *          warning, terms (frozen once signed), parties, place, dates / registration, the renewal chain, documents (only
  *          with contract-documents.view — no thumbnails, every open is audited) and the timeline. Buttons by the flow +
@@ -9,6 +9,7 @@
  *          "overdue" badge — features/leasing/rent; without rent.view the page shows the overview only.
  *          Step 40: the "Agent commission" card of a lease (agent editable while DRAFT / SIGNED; the commission itself needs
  *          owner-billing.view); a management agreement links to its owner's statements.
+ *          Step 41: the Notices tab — overdue notices emailed to the tenant (rent.view).
  */
 import { Suspense } from "react";
 import Link from "next/link";
@@ -31,9 +32,10 @@ import LeaseCommissionCard from "@/features/leasing/owner-billing/components/lea
 import { getCommissions } from "@/features/leasing/owner-billing/data";
 import ChequesPanel from "@/features/leasing/rent/components/cheques-panel";
 import LeaseDepositCard from "@/features/leasing/rent/components/lease-deposit-card";
+import NoticesPanel from "@/features/leasing/rent/components/notices-panel";
 import PaymentsPanel from "@/features/leasing/rent/components/payments-panel";
 import SchedulePanel from "@/features/leasing/rent/components/schedule-panel";
-import { getLeaseMoney } from "@/features/leasing/rent/data";
+import { getLeaseMoney, getLeaseNotices } from "@/features/leasing/rent/data";
 import { CONTRACT_KIND_LABEL, CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, FEE_TYPE_LABEL, FREQUENCY_LABEL, SERVICE_LABEL } from "@/features/leasing/tones";
 import type { ContractRef } from "@/features/leasing/types";
 import { formatMoney, todayKey } from "@/lib/format";
@@ -81,7 +83,7 @@ async function ContractContent({ params, searchParams }: { params: Promise<{ id:
     if (!contract) notFound();
     const lease = contract.kind === "TENANT_LEASE";
     // The money of a lease: only with rent.view (the API answers 403 otherwise)
-    const money = lease && userCan(user, "rent.view") ? await getLeaseMoney(id) : undefined;
+    const [money, notices] = lease && userCan(user, "rent.view") ? await Promise.all([getLeaseMoney(id), getLeaseNotices(id)]) : [];
     const rentCan = { create: userCan(user, "rent.create"), edit: userCan(user, "rent.edit"), approve: userCan(user, "rent.approve") };
     // The agent can change while DRAFT / SIGNED; the commission exists after the activation (owner-billing.view)
     const agentOpen = lease && ["DRAFT", "SIGNED"].includes(contract.status) && userCan(user, "leasing.edit");
@@ -230,6 +232,7 @@ async function ContractContent({ params, searchParams }: { params: Promise<{ id:
                         { id: "schedule", label: "Schedule", count: money.installments.length || undefined, content: <SchedulePanel money={money} can={rentCan} /> },
                         { id: "cheques", label: "Cheques", count: money.cheques.length || undefined, content: <ChequesPanel money={money} can={rentCan} /> },
                         { id: "payments", label: "Payments", count: money.payments.length || undefined, content: <PaymentsPanel money={money} can={rentCan} /> },
+                        ...(notices ? [{ id: "notices", label: "Notices", count: notices.rows.length || undefined, content: <NoticesPanel notices={notices} /> }] : []),
                     ]}
                 />
             ) : (

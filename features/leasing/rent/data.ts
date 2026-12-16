@@ -9,7 +9,7 @@ import "server-only";
 import { apiGet } from "@/lib/api";
 import { apiQuery } from "@/lib/url-filters";
 import { noNulls } from "../data";
-import type { AgingBucket, Cheque, ChequeView, DepositRow, DepositView, LeaseMoney, OfferDeposit, Receipt, RentList, RentView, Statement } from "./types";
+import type { AgingBucket, Cheque, ChequeView, DepositRow, DepositView, LeaseMoney, LeaseNotices, OfferDeposit, Receipt, RentList, RentView, Statement } from "./types";
 
 export async function getRent(filter: { view?: RentView; aging?: AgingBucket } = {}): Promise<RentList> {
     const list = await apiGet<unknown>(`/rent${apiQuery(filter)}`);
@@ -20,6 +20,12 @@ export async function getRent(filter: { view?: RentView; aging?: AgingBucket } =
 export async function getLeaseMoney(contractId: string): Promise<LeaseMoney | undefined> {
     const row = await apiGet<unknown>(`/rent/contracts/${contractId}`);
     return row ? noNulls<LeaseMoney>(row) : undefined;
+}
+
+// Overdue notices emailed to the tenant (Step 41)
+export async function getLeaseNotices(contractId: string): Promise<LeaseNotices | undefined> {
+    const row = await apiGet<unknown>(`/rent/contracts/${contractId}/notices`);
+    return row ? noNulls<LeaseNotices>(row) : undefined;
 }
 
 export async function getCheques(filter: { view?: ChequeView } = {}): Promise<Cheque[]> {
