@@ -172,8 +172,11 @@ export type DepositRow = Deposit & {
     createdAt: string;
 };
 
+// A deduction proposed by a move-out form (Step 43): a suggestion for the settlement, no money moves
+export type DepositClaim = { id: string; sourceCode: string; reason: string; amount: number; createdByName: string; createdAt: string };
+
 // The deposit card of a lease
-export type LeaseDeposit = Deposit & { agreed?: number; carriedOver: number; topUpDue: number; canReceive: boolean; canSettle: boolean; rentOwed: number; requestedByMe: boolean };
+export type LeaseDeposit = Deposit & { agreed?: number; carriedOver: number; topUpDue: number; canReceive: boolean; canSettle: boolean; rentOwed: number; requestedByMe: boolean; claims: DepositClaim[] };
 
 export type OfferDeposit = { canReceive: boolean; deposit?: DepositRow };
 

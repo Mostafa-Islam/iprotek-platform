@@ -13,6 +13,8 @@ import { WR_STATUS_LABEL } from "@/features/maintenance/work-requests/tones";
 import { WR_STATUSES } from "@/features/maintenance/work-requests/types";
 import { pickFlag, pickList } from "@/lib/url-filters";
 import PageHeader from "@/components/ui/page-header";
+import JobsToRate from "@/features/ratings/components/jobs-to-rate";
+import { getMyRatings } from "@/features/ratings/data";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import AddWorkRequestButton from "@/features/maintenance/work-requests/components/add-work-request-button";
 import WorkRequestStats from "@/features/maintenance/work-requests/components/work-request-stats";
@@ -37,7 +39,7 @@ async function WorkRequestsContent({ searchParams }: { searchParams: Promise<Rec
     // "own" scope = a requester: only their own requests, no requester column
     const requesterView = user?.role?.scope === "own";
 
-    const [requests, options, tz] = await Promise.all([getWorkRequests({ status }), canCreate ? getWorkRequestFormOptions() : undefined, getTimeZone()]);
+    const [requests, options, tz, ratings] = await Promise.all([getWorkRequests({ status }), canCreate ? getWorkRequestFormOptions() : undefined, getTimeZone(), requesterView && userCan(user, "ratings.create") ? getMyRatings() : undefined]);
 
     return (
         <>
@@ -48,6 +50,9 @@ async function WorkRequestsContent({ searchParams }: { searchParams: Promise<Rec
             />
 
             <UrlFilterNote labels={status ? [status.map((s) => WR_STATUS_LABEL[s]).join(", ")] : []} clearHref="/work-requests" />
+
+            {/* A resident's finished jobs still to rate (core, Step 43) */}
+            {ratings && <JobsToRate jobs={ratings.waiting} />}
 
             <WorkRequestStats data={requests} tz={tz} />
 

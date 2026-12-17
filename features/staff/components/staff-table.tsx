@@ -21,6 +21,8 @@ import { STAFF_SKILL_OPTIONS, STAFF_STATUS_LABEL, STAFF_STATUS_OPTIONS, STAFF_ST
 import PortalBadge from "@/features/auth/components/portal-badge";
 import type { PortalRoleOption } from "@/features/auth/portal";
 import type { Staff } from "../types";
+import RatingLink from "@/features/ratings/components/rating-link";
+import type { Average } from "@/features/ratings/types";
 import StaffRowActions from "./staff-row-actions";
 
 const col = columnHelper<Staff>();
@@ -34,9 +36,10 @@ type StaffTableProps = {
     buildings: Building[];
     roles?: PortalRoleOption[]; // given → portal access in the ⋯ menu
     showWorkOrders?: boolean;   // Maintenance module + work-orders.view
+    ratings?: Record<string, Average>; // ratings.view: staff id → average (Step 43)
 };
 
-export default function StaffTable({ data, buildings, roles, showWorkOrders = false }: StaffTableProps) {
+export default function StaffTable({ data, buildings, roles, showWorkOrders = false, ratings }: StaffTableProps) {
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
     // Rows after the filter bar
@@ -140,6 +143,17 @@ export default function StaffTable({ data, buildings, roles, showWorkOrders = fa
                 }),
 
                 // Status + date it last changed
+                // Average of the residents' ratings (Step 43; only with ratings.view)
+                ...(ratings
+                    ? [
+                          col.accessor((x) => ratings[x.id]?.average ?? 0, {
+                              id: "rating",
+                              header: ({ column }) => <ColumnHeader column={column} title="Rating" />,
+                              cell: ({ row }) => <RatingLink rating={ratings[row.original.id]} by="staffId" />,
+                              meta: { className: "w-28" },
+                          }),
+                      ]
+                    : []),
                 col.accessor("status", {
                     header: ({ column }) => <ColumnHeader column={column} title="Status" />,
                     cell: ({ row }) => (
@@ -161,7 +175,7 @@ export default function StaffTable({ data, buildings, roles, showWorkOrders = fa
                     meta: { className: "w-20" },
                 }),
             ]),
-        [buildings, roles, showWorkOrders]
+        [buildings, roles, showWorkOrders, ratings]
     );
 
     const activeFilters = Object.values(filters).some(Boolean);

@@ -26,6 +26,8 @@ import { ArrearsBlocksWidget, BookingsToApproveWidget, MyBookingsWidget, TodaysB
 import { LeasesExpiringWidget, LeasingUnitsWidget, OffersToApproveWidget } from "@/features/leasing/dashboard/components/leasing-widgets";
 import { CommissionsDueWidget, InvoicesToIssueWidget, UnpaidOwnerInvoicesWidget } from "@/features/leasing/dashboard/components/owner-billing-widgets";
 import { BouncedChequesWidget, ChequesToDepositWidget, DepositsToRefundWidget, OverdueRentWidget } from "@/features/leasing/dashboard/components/rent-widgets";
+import { LowRatingsWidget, RateJobsWidget } from "@/features/ratings/components/rating-widgets";
+import { MyServicesWidget, OpenFormsWidget, ServicesToApproveWidget, TodaysServicesWidget } from "@/features/services/dashboard/components/service-widgets";
 import QuickActions from "@/features/dashboard/components/quick-actions";
 import { SIZE_CLASS, WidgetSkeleton } from "@/features/dashboard/components/widget-card";
 import {
@@ -79,6 +81,13 @@ const WIDGETS: Record<string, () => Promise<React.ReactNode>> = {
     "owner-invoices-to-issue": InvoicesToIssueWidget, // Step 40
     "owner-invoices-unpaid": UnpaidOwnerInvoicesWidget,
     "commissions-due": CommissionsDueWidget,
+    // Resident Services + ratings (Step 43)
+    "services-to-approve": ServicesToApproveWidget,
+    "services-today": TodaysServicesWidget,
+    "open-forms": OpenFormsWidget,
+    "my-services": MyServicesWidget,
+    "low-ratings": LowRatingsWidget,
+    "rate-jobs": RateJobsWidget,
     activity: ActivityWidget,
     people: PeopleWidget,
     documents: DocumentsWidget,

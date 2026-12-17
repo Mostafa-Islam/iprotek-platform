@@ -32,6 +32,8 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "maintenance-kpis", title: "Asset & Maintenance today", module: "maintenance", scope: "company", size: "full", skeleton: "kpis", anyOf: ["work-orders.view", "ppm.view", "work-requests.approve", "assets.view", "spare-parts.view"] },
     { key: "work-trend", title: "Work orders — last 30 days", module: "maintenance", scope: "company", size: "wide", skeleton: "chart", anyOf: ["work-orders.view"] },
     { key: "overdue-work-orders", title: "Needs attention", module: "maintenance", scope: "company", size: "third", anyOf: ["work-orders.view"] },
+    // ---------- Residents: finished jobs to rate (core, Step 43) ----------
+    { key: "rate-jobs", title: "How did we do?", scope: "own", size: "full", anyOf: ["ratings.create"] },
     // ---------- Asset & Maintenance: own view ----------
     { key: "my-work", title: "My work", module: "maintenance", scope: "own", size: "half", anyOf: ["work-orders.view"] },
     { key: "my-requests", title: "My requests", module: "maintenance", scope: "own", size: "half", anyOf: ["work-requests.view"] },
@@ -52,6 +54,12 @@ export const DASHBOARD_WIDGETS: WidgetInfo[] = [
     { key: "bookings-today", title: "Today's bookings", module: "facilities", scope: "company", size: "half", anyOf: ["facilities.view"] },
     { key: "my-bookings", title: "My bookings", module: "facilities", scope: "own", size: "half", anyOf: ["bookings.view"] },
     { key: "arrears-blocks", title: "Blocked for overdue rent", module: "facilities", scope: "company", size: "third", anyOf: ["facilities.view"] }, // Step 40
+    // ---------- Resident Services + ratings (Step 43) ----------
+    { key: "services-to-approve", title: "Service requests to approve", module: "services", scope: "company", size: "half", anyOf: ["service-requests.approve"] },
+    { key: "services-today", title: "Today's services", module: "services", size: "half", anyOf: ["service-requests.view"] }, // technicians too: theirs
+    { key: "open-forms", title: "Open move-in / move-out forms", module: "services", scope: "company", size: "half", anyOf: ["inspections.view"] },
+    { key: "low-ratings", title: "Low ratings", scope: "company", size: "half", anyOf: ["ratings.view"] },
+    { key: "my-services", title: "My services", module: "services", scope: "own", size: "half", anyOf: ["my-services.view"] },
     // ---------- Leasing & Contracts (Step 38) — the API sends each section only with its permission ----------
     { key: "leases-expiring", title: "Leases expiring", module: "leasing", scope: "company", size: "wide", anyOf: ["leasing.view"] },
     { key: "leasing-units", title: "Units for leasing", module: "leasing", scope: "company", size: "third", skeleton: "tiles", anyOf: ["leasing.view"] },

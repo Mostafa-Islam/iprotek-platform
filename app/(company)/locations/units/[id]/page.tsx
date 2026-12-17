@@ -13,7 +13,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Boxes, FileText, NotebookPen, Ruler, UserRound, Users, Wrench } from "lucide-react";
+import { Boxes, FileText, NotebookPen, Ruler, TriangleAlert, UserRound, Users, Wrench } from "lucide-react";
 import Badge from "@/components/ui/badge";
 import DetailHeader from "@/components/ui/detail-header";
 import EmptyState from "@/components/ui/empty-state";
@@ -28,6 +28,7 @@ import AddResidentButton from "@/features/users/components/add-resident-button";
 import ResidentsTable from "@/features/users/components/residents-table";
 import AssetsTable from "@/features/maintenance/components/assets-table";
 import { getAssets } from "@/features/maintenance/data";
+import { getInspections } from "@/features/services/data";
 import { getResidents } from "@/features/users/data";
 import HistoryPanel from "@/features/history/components/history-panel";
 import HistorySkeleton from "@/features/history/components/history-skeleton";
@@ -66,13 +67,16 @@ async function UnitDetail({ params, searchParams }: { params: Promise<{ id: stri
 
   // This unit's residents and assets + the location lists for the Add / Edit User form
   // (all buildings: Edit can move a resident to another building's unit)
-  const [residents, buildings, levels, units, assets, workOrders] = await Promise.all([
+  // Resident Services (Step 43): a move-out form nobody closed yet → a warning
+  const showForms = hasModule(user, "services") && userCan(user, "inspections.view");
+  const [residents, buildings, levels, units, assets, workOrders, openMoveOuts] = await Promise.all([
     getResidents({ unitId: unit.id }),
     getBuildings(),
     getLevels(),
     getUnits(),
     showAssets ? getAssets({ unitId: unit.id }) : [],
     showWorkOrders ? getWorkOrders({ unitId: unit.id }) : [],
+    showForms ? getInspections({ unitId: unit.id, kind: "MOVE_OUT", status: "OPEN" }).then((l) => l.rows) : [],
   ]);
   const activeResidents = residents.filter((r) => r.status === "active").length;
   const openWorkOrders = workOrders.filter((w) => OPEN_STATUSES.includes(w.status)).length;
@@ -96,6 +100,16 @@ async function UnitDetail({ params, searchParams }: { params: Promise<{ id: stri
           </Can>
         }
       />
+
+      {/* ---------- Open move-out form ---------- */}
+      {openMoveOuts.map((f) => (
+        <p key={f.id} role="alert" className="mb-4 flex flex-wrap items-center gap-2 rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small font-medium text-warning-ink">
+          <TriangleAlert className="size-4" /> The move-out form of {f.residentName} isn&apos;t closed yet.
+          <Link href={`/inspections/${f.id}`} className="underline">
+            Open {f.code}
+          </Link>
+        </p>
+      ))}
 
       {/* ---------- Stat cards ---------- */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

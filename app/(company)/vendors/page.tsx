@@ -14,6 +14,7 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import AddVendorButton from "@/features/maintenance/vendors/components/add-vendor-button";
 import VendorsTable from "@/features/maintenance/vendors/components/vendors-table";
 import { getVendors, getVendorServices } from "@/features/maintenance/vendors/data";
+import { getAverages } from "@/features/ratings/data";
 import { hasModule } from "@/lib/permissions";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
@@ -31,7 +32,7 @@ async function VendorsContent() {
         return <EmptyState icon={Truck} title="Module not enabled" description="Vendors come with the Asset & Maintenance module." />;
     }
     const can = { create: userCan(user, "vendors.create"), edit: userCan(user, "vendors.edit"), delete: userCan(user, "vendors.delete") };
-    const [vendors, services] = await Promise.all([getVendors(), getVendorServices()]);
+    const [vendors, services, ratings] = await Promise.all([getVendors(), getVendorServices(), userCan(user, "ratings.view") ? getAverages("vendor") : undefined]);
 
     return (
         <>
@@ -47,7 +48,7 @@ async function VendorsContent() {
                     )
                 }
             />
-            <VendorsTable data={vendors} services={services} can={can} showWorkOrders={userCan(user, "work-orders.view")} />
+            <VendorsTable data={vendors} services={services} can={can} showWorkOrders={userCan(user, "work-orders.view")} ratings={ratings} />
         </>
     );
 }

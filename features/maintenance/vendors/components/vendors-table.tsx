@@ -13,6 +13,8 @@ import ColumnHeader from "@/components/ui/data-table/column-header";
 import { columnHelper } from "@/components/ui/data-table/features";
 import FilterSelect from "@/components/ui/filter-select";
 import { inputClass } from "@/components/ui/form/field";
+import RatingLink from "@/features/ratings/components/rating-link";
+import type { Average } from "@/features/ratings/types";
 import { cn } from "@/lib/utils";
 import { VENDOR_STATUS_LABEL, VENDOR_STATUS_OPTIONS, VENDOR_STATUS_TONE } from "../tones";
 import type { Vendor, VendorPermissions, VendorService } from "../types";
@@ -24,9 +26,9 @@ const col = columnHelper<Vendor>();
 type Filters = { search: string; serviceId: string; status: string };
 const NO_FILTERS: Filters = { search: "", serviceId: "", status: "" };
 
-type VendorsTableProps = { data: Vendor[]; services: VendorService[]; can: VendorPermissions; showWorkOrders: boolean };
+type VendorsTableProps = { data: Vendor[]; services: VendorService[]; can: VendorPermissions; showWorkOrders: boolean; ratings?: Record<string, Average> };
 
-export default function VendorsTable({ data, services, can, showWorkOrders }: VendorsTableProps) {
+export default function VendorsTable({ data, services, can, showWorkOrders, ratings }: VendorsTableProps) {
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
     // Rows after the filter bar
@@ -111,6 +113,17 @@ export default function VendorsTable({ data, services, can, showWorkOrders }: Ve
                     ),
                 }),
 
+                // Average of the residents' ratings (Step 43; only with ratings.view)
+                ...(ratings
+                    ? [
+                          col.accessor((x) => ratings[x.id]?.average ?? 0, {
+                              id: "rating",
+                              header: ({ column }) => <ColumnHeader column={column} title="Rating" />,
+                              cell: ({ row }) => <RatingLink rating={ratings[row.original.id]} by="vendorId" />,
+                              meta: { className: "w-28" },
+                          }),
+                      ]
+                    : []),
                 col.accessor("status", {
                     header: ({ column }) => <ColumnHeader column={column} title="Status" />,
                     cell: ({ getValue }) => (
@@ -128,7 +141,7 @@ export default function VendorsTable({ data, services, can, showWorkOrders }: Ve
                     meta: { className: "w-20" },
                 }),
             ]),
-        [services, can, showWorkOrders]
+        [services, can, showWorkOrders, ratings]
     );
 
     const active = Object.values(filters).some(Boolean);

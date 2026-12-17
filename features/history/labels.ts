@@ -14,7 +14,9 @@ import {
     Bug,
     CalendarCheck,
     CalendarRange,
+    ClipboardCheck,
     ClipboardList,
+    ConciergeBell,
     DoorClosed,
     DoorOpen,
     FileSignature,
@@ -40,6 +42,8 @@ export const HISTORY_TYPE_LABEL: Record<HistoryEventType, string> = {
     defect: "Defects (DLP)",
     booking: "Facility bookings",
     lease: "Leases & contracts",
+    service: "Service requests",
+    inspection: "Move-in / move-out forms",
     asset: "Assets",
     parts: "Parts used",
     resident: "Residents",
@@ -57,6 +61,8 @@ const TYPE_STYLE: Record<HistoryEventType, { icon: LucideIcon; tone: string }> =
     defect: { icon: Bug, tone: "bg-warning-soft text-warning" },
     booking: { icon: CalendarRange, tone: "bg-teal-soft text-teal" },
     lease: { icon: FileSignature, tone: "bg-purple-soft text-purple" },
+    service: { icon: ConciergeBell, tone: "bg-teal-soft text-teal" },
+    inspection: { icon: ClipboardCheck, tone: "bg-indigo-soft text-indigo" },
     asset: { icon: Boxes, tone: "bg-indigo-soft text-indigo" },
     parts: { icon: Package, tone: "bg-teal-soft text-teal" },
     resident: { icon: LogIn, tone: "bg-success-soft text-success" },
@@ -83,7 +89,7 @@ const KIND_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
 
 export function eventStyle(e: Pick<HistoryEvent, "type" | "kind">) {
     // Work orders keep their type icon; for other types the kind (moved out, deleted…) says more
-    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request" || e.type === "defect" || e.type === "booking" || e.type === "lease") return TYPE_STYLE[e.type];
+    if (e.type === "work-order" || e.type === "ppm" || e.type === "work-request" || e.type === "defect" || e.type === "booking" || e.type === "lease" || e.type === "service" || e.type === "inspection") return TYPE_STYLE[e.type];
     return KIND_STYLE[e.kind] ?? TYPE_STYLE[e.type];
 }
 
@@ -115,6 +121,8 @@ export const KIND_LABEL: Record<string, string> = {
     reported: "Reported",
     // Facility bookings (Step 37)
     booked: "Booked",
+    // Service requests (Step 43)
+    ordered: "Ordered",
     // Leases / contracts (Step 38)
     created: "Drafted",
     note: "Note",
@@ -155,6 +163,10 @@ export const HISTORY_STATUS_LABEL: Record<string, string> = {
     RENEWED: "Renewed",
     TERMINATED: "Terminated",
     EXPIRED: "Expired",
+    // Service requests (REQUESTED / APPROVED / IN_PROGRESS… are shared) and move-in / move-out forms (OPEN / SIGNED are shared)
+    SCHEDULED: "Scheduled",
+    DONE: "Done",
+    UNSIGNED: "Closed, not signed by the resident",
 };
 
 export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
@@ -184,6 +196,9 @@ export const HISTORY_STATUS_TONE: Record<string, BadgeTone> = {
     RENEWED: "teal",
     TERMINATED: "danger",
     EXPIRED: "neutral",
+    SCHEDULED: "primary",
+    DONE: "success",
+    UNSIGNED: "indigo",
 };
 
 // Status filter: work-order statuses, then request-only ones, then defect-only ones, then booking-only ones, then contract ones
@@ -193,6 +208,7 @@ export const HISTORY_STATUS_OPTIONS = [
     "REPORTED", "ELIGIBLE", "NOT_ELIGIBLE", "SENT", "INSPECTED", "RECTIFIED", "REOPENED",
     "REQUESTED", "CONFIRMED", "NO_SHOW",
     "DRAFT", "SIGNED", "ACTIVE", "RENEWED", "TERMINATED", "EXPIRED",
+    "SCHEDULED", "DONE", "UNSIGNED",
 ].map((value) => ({
     value,
     label: HISTORY_STATUS_LABEL[value],

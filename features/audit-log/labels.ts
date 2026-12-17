@@ -128,6 +128,10 @@ export const ENTITY_LABEL: Record<string, string> = {
     "owner-invoice": "Owner invoice", // Step 40
     commission: "Commission",
     email: "Email", // Step 41
+    rating: "Rating", // Step 43
+    service: "Service",
+    "service-request": "Service request",
+    inspection: "Move-in / move-out form",
     "owner-report": "Owner report", // entity id = the agreement
     "audit-log": "Audit log",
 };

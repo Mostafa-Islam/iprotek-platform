@@ -6,7 +6,7 @@
  *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
  *          here as data; their pages live in the module.
  */
-import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, FileSpreadsheet, Gauge, Handshake, HardHat, Hourglass, Landmark, Package, PiggyBank, ReceiptText, Boxes, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, FileSpreadsheet, Gauge, Handshake, HardHat, Hourglass, Landmark, Package, PiggyBank, ReceiptText, Boxes, Star, UserRoundSearch, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -42,6 +42,8 @@ export const REPORTS: ReportInfo[] = [
     { key: "management-fee-income", title: "Management Fee Income", description: "Management fees, extra works and commissions invoiced per month and agreement, and what is unpaid", module: "leasing", icon: ReceiptText, api: "/owner-reports/management-fee-income" },
     { key: "commissions", title: "Commissions", description: "Agents' commissions of the leases activated in the period: to pay, paid, and who pays them", module: "leasing", icon: Handshake, api: "/owner-reports/commissions" },
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
+    // Step 43 (core: work orders and service requests, whatever the company has; the API also needs ratings.view)
+    { key: "ratings", title: "Ratings", description: "What residents say: average stars per technician, vendor, category and service, and the low ratings", module: "users", icon: Star, api: "/rating-reports/ratings" },
 ];
 
 // One report by key (undefined = unknown → 404)

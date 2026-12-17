@@ -10,6 +10,7 @@ import {
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
     UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank, ReceiptText, FileSpreadsheet, Handshake,
     Megaphone, Newspaper, PartyPopper, Inbox,
+    ConciergeBell, ListChecks, ClipboardCheck, Star, ShoppingBag, FileCheck,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -43,6 +44,7 @@ export const COMPANY_NAV: NavSection[] = [
             { label: "Staff", href: "/staff", icon: HardHat, module: "users", permission: "staff.view" },
             { label: "Admins", href: "/admins", icon: UserCog, module: "users", permission: "admins.view" },
             { label: "Roles & Permissions", href: "/roles", icon: ShieldCheck, module: "users", permission: "roles.view" },
+            { label: "Ratings", href: "/ratings", icon: Star, module: "users", permission: "ratings.view" }, // Step 43 (core: any module's jobs)
         ],
     },
 
@@ -113,6 +115,20 @@ export const COMPANY_NAV: NavSection[] = [
         ],
     },
 
+    // Resident Services (module key "services", Step 43): the office pages and the residents' own pages (my-* — hidden for staff who
+    // have the office page, e.g. admins and Auditors who get them through "*" / every view)
+    {
+        title: "Resident Services",
+        items: [
+            { label: "Service Requests", href: "/service-requests", icon: ListChecks, module: "services", permission: "service-requests.view" },
+            { label: "Services", href: "/services", icon: ConciergeBell, module: "services", permission: "services.view" },
+            { label: "Move-in / Move-out", href: "/inspections", icon: ClipboardCheck, module: "services", permission: "inspections.view" },
+            { label: "Order a Service", href: "/order-service", icon: ShoppingBag, module: "services", permission: "my-services.create", hideWith: "service-requests.view" },
+            { label: "My Services", href: "/my-services", icon: ConciergeBell, module: "services", permission: "my-services.view", hideWith: "service-requests.view" },
+            { label: "My Forms", href: "/my-inspections", icon: FileCheck, module: "services", permission: "my-inspections.view", hideWith: "service-requests.view" },
+        ],
+    },
+
     // Future modules — shown disabled with "Soon"
     {
         title: "Modules",
@@ -150,6 +166,7 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Owner Statements", href: "/reports/owner-statement-summary", permission: "reports.view", module: "leasing" },
                     { label: "Management Fees", href: "/reports/management-fee-income", permission: "reports.view", module: "leasing" },
                     { label: "Commissions", href: "/reports/commissions", permission: "reports.view", module: "leasing" },
+                    { label: "Ratings", href: "/reports/ratings", permission: "ratings.view" }, // Step 43 (core)
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27
@@ -163,6 +180,8 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Work Orders", href: "/settings/work-orders", permission: "settings.view", module: "maintenance" },
                     { label: "Defects", href: "/settings/defects", permission: "settings.view", module: "maintenance" },
                     { label: "Leasing", href: "/settings/leasing", permission: "settings.view", module: "leasing" },
+                    { label: "Resident Services", href: "/settings/services", permission: "settings.view", module: "services" }, // Step 43
+                    { label: "Ratings", href: "/settings/ratings", permission: "settings.view" },
                     { label: "Email", href: "/settings/email", permission: "settings.view" }, // Step 41
                     { label: "Email Log", href: "/settings/email-log", permission: "email-log.view" },
                 ],

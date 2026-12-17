@@ -5,7 +5,7 @@
  *          checks the permission again and removes "new" from the URL when the form closes). hideWith = hidden when the
  *          user ALSO has that permission (the residents' "Book a facility" for office users, like the sidebar).
  */
-import { BarChart3, Bug, CalendarPlus, ClipboardList, FilePlus2, Megaphone, Package, UserRoundSearch, Wrench, type LucideIcon } from "lucide-react";
+import { BarChart3, Bug, CalendarPlus, ClipboardList, ConciergeBell, FilePlus2, Megaphone, Package, UserRoundSearch, Wrench, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 import type { CurrentUser } from "@/features/auth/types";
 import { can, hasModule } from "@/lib/permissions";
@@ -24,6 +24,9 @@ export const QUICK_ACTIONS: QuickAction[] = [
     { key: "new-enquiry", label: "New enquiry", href: "/leasing?new=1", icon: UserRoundSearch, module: "leasing", permission: "leasing.create" },
     { key: "new-contract", label: "New contract", href: "/contracts?new=1", icon: FilePlus2, module: "leasing", permission: "leasing.create" },
     { key: "new-announcement", label: "New announcement", href: "/announcements?new=1", icon: Megaphone, module: "communication", permission: "announcements.create" }, // Step 42
+    // Step 43: the office orders for a resident; residents order themselves
+    { key: "order-for-resident", label: "Order a service", href: "/service-requests?new=1", icon: ConciergeBell, module: "services", permission: "service-requests.create" },
+    { key: "order-service", label: "Order a service", href: "/order-service", icon: ConciergeBell, module: "services", permission: "my-services.create", hideWith: "service-requests.create" },
     { key: "reports", label: "Reports", href: "/reports", icon: BarChart3, permission: "reports.view" },
 ];
 

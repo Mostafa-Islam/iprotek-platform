@@ -22,6 +22,7 @@ export const MODULES = {
     patrolling: "Patrolling",
     leasing: "Leasing & Contracts", // Step 38 (replaced the "tenants" placeholder)
     communication: "Communication", // Step 42
+    services: "Resident Services", // Step 43
     reports: "Reports",
     audit: "Audit Log",
     settings: "Settings", // core: company settings
@@ -70,6 +71,8 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         { key: "staff", label: "Staff", actions: CRUD }, // core: used by Maintenance and TimeTec TA
         { key: "admins", label: "Admins", actions: CRUD },
         { key: "roles", label: "Roles & Permissions", actions: ["view", "create", "edit", "delete"] },
+        // Ratings of finished jobs (Step 43, core): View = the office list and report · Edit = handle a low rating · Add = residents rate
+        { key: "ratings", label: "Ratings", actions: ["view", "create", "edit"] },
     ],
     maintenance: [
         { key: "assets", label: "Assets", actions: CRUD },
@@ -125,6 +128,16 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         { key: "events", label: "Events", actions: ALL },
         // Residents' Welcome home, Messages and My Events: only what is for them; Edit = answer an event
         { key: "community", label: "My Community (residents)", actions: ["view", "edit"] },
+    ],
+    // Resident Services (Step 43). Requests: Add = order for a resident · Edit = start, done, photos, notes · Approve = approve / reject,
+    // assign, charge, cancel. Forms (signatures, photos of homes = personal data, never the Auditor): Add = by hand · Edit = fill in,
+    // sign, use damages · Approve = close without the resident, cancel
+    services: [
+        { key: "services", label: "Service Catalogue", actions: ["view", "create", "edit", "delete"] },
+        { key: "service-requests", label: "Service Requests", actions: ["view", "create", "edit", "approve"] },
+        { key: "my-services", label: "My Services (residents)", actions: ["view", "create"] },
+        { key: "inspections", label: "Move-in / Move-out Forms", actions: ["view", "create", "edit", "approve"] },
+        { key: "my-inspections", label: "My Forms (residents)", actions: ["view"] },
     ],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],

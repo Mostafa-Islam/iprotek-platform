@@ -16,6 +16,7 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import { getBuildings } from "@/features/locations/data";
 import AddStaffButton from "@/features/staff/components/add-staff-button";
 import StaffTable from "@/features/staff/components/staff-table";
+import { getAverages } from "@/features/ratings/data";
 import { getStaff } from "@/features/staff/data";
 import { getRoles } from "@/features/roles/data";
 import { hasModule } from "@/lib/permissions";
@@ -35,7 +36,7 @@ async function StaffContent({ searchParams }: { searchParams: Promise<Record<str
     const status = pickOne((await searchParams).status, z.enum(["ACTIVE", "INACTIVE"]));
     const user = await getCurrentUser();
     const canGrant = userCan(user, "admins.create") && userCan(user, "roles.view");
-    const [staff, buildings, roles] = await Promise.all([getStaff({ status }), getBuildings(), canGrant ? getRoles() : undefined]);
+    const [staff, buildings, roles, ratings] = await Promise.all([getStaff({ status }), getBuildings(), canGrant ? getRoles() : undefined, userCan(user, "ratings.view") ? getAverages("staff") : undefined]);
     // Only enabled roles can be given to a login
     const roleOptions = roles?.filter((r) => r.enabled).map((r) => ({ id: r.id, name: r.name }));
     const showWorkOrders = hasModule(user, "maintenance") && userCan(user, "work-orders.view");
@@ -56,7 +57,7 @@ async function StaffContent({ searchParams }: { searchParams: Promise<Record<str
 
             <UrlFilterNote labels={status ? [status === "ACTIVE" ? "Active" : "Inactive"] : []} clearHref="/staff" />
 
-            <StaffTable data={staff} buildings={buildings} roles={roleOptions} showWorkOrders={showWorkOrders} />
+            <StaffTable data={staff} buildings={buildings} roles={roleOptions} showWorkOrders={showWorkOrders} ratings={ratings} />
         </>
     );
 }

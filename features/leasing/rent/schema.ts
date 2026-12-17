@@ -39,7 +39,7 @@ export type ChequesFormValues = z.infer<typeof chequesFormSchema>;
 
 export const settlementFormSchema = z.object({
     deductions: z.array(
-        z.object({ kind: z.enum(DEDUCTION_KINDS), amount, reason: z.string().trim().min(3, "Say what it is for").max(300), workOrderCode: z.string().trim().max(30) }),
+        z.object({ kind: z.enum(DEDUCTION_KINDS), amount, reason: z.string().trim().min(3, "Say what it is for").max(300), workOrderCode: z.string().trim().max(30), claimId: z.string() }), // claimId = a proposed deduction (Step 43)
     ),
     notes: z.string().trim().max(2000),
 });

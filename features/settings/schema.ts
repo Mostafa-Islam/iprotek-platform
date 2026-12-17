@@ -123,5 +123,50 @@ export type LeasingEmails = z.infer<typeof leasingEmailsSchema>;
 export const communicationEmailsSchema = z.object({ newsletters: z.boolean(), eventCancellations: z.boolean() });
 export type CommunicationEmails = z.infer<typeof communicationEmailsSchema>;
 
+// ---------- "ratings" (core), "services" + "inspections" (module "services") — Step 43, same limits as the API ----------
+
+export const ratingsSettingsSchema = z.object({
+    lowRatingEmail: z.boolean(),
+    defaultEmail: z.union([z.literal(""), z.email("Enter a valid email address")], "Enter a valid email address"),
+    buildingEmails: z.array(z.object({ buildingId: z.string().min(1, "Choose a building"), email: z.email("Enter a valid email address") })),
+}).refine((s) => new Set(s.buildingEmails.map((b) => b.buildingId)).size === s.buildingEmails.length, { message: "One address per building", path: ["buildingEmails"] });
+export type RatingsSettings = z.infer<typeof ratingsSettingsSchema>;
+
+export const servicesSettingsSchema = z.object({ blockOnArrears: z.boolean() });
+export type ServicesSettings = z.infer<typeof servicesSettingsSchema>;
+
+export type InspectionsSettings = { emailSignedForm: boolean; rooms: { name: string; items: string[] }[]; keys: string[] };
+
+// The form types the lists as text, one per line
+const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+const noRepeat = (names: string[]) => new Set(names.map((n) => n.toLowerCase())).size === names.length;
+
+export const inspectionsFormSchema = z.object({
+    emailSignedForm: z.boolean(),
+    rooms: z
+        .array(
+            z.object({
+                name: z.string().trim().min(1, "Type the room").max(60, "Maximum 60 characters"),
+                items: z
+                    .string()
+                    .refine((t) => lines(t).length > 0, "Add at least one item")
+                    .refine((t) => lines(t).length <= 30, "At most 30 items")
+                    .refine((t) => lines(t).every((l) => l.length <= 100), "At most 100 characters per item")
+                    .refine((t) => noRepeat(lines(t)), "An item is there twice"),
+            }),
+        )
+        .min(1, "Add at least one room")
+        .max(30, "At most 30 rooms")
+        .refine((r) => noRepeat(r.map((x) => x.name.trim())), "A room is there twice"),
+    keys: z
+        .string()
+        .refine((t) => lines(t).length <= 20, "At most 20 keys")
+        .refine((t) => lines(t).every((l) => l.length <= 60), "At most 60 characters per line")
+        .refine((t) => noRepeat(lines(t)), "A key is there twice"),
+});
+export type InspectionsFormValues = z.infer<typeof inspectionsFormSchema>;
+export const toInspectionsForm = (s: InspectionsSettings): InspectionsFormValues => ({ emailSignedForm: s.emailSignedForm, rooms: s.rooms.map((r) => ({ name: r.name, items: r.items.join("\n") })), keys: s.keys.join("\n") });
+export const toInspectionsSettings = (v: InspectionsFormValues): InspectionsSettings => ({ emailSignedForm: v.emailSignedForm, rooms: v.rooms.map((r) => ({ name: r.name.trim(), items: lines(r.items) })), keys: lines(v.keys) });
+
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails; "communication-emails": CommunicationEmails };
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails; "communication-emails": CommunicationEmails; ratings: RatingsSettings; services: ServicesSettings; inspections: InspectionsSettings };

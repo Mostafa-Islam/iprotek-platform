@@ -101,8 +101,13 @@ export async function forfeitBookingDeposit(depositId: string, reason: string) {
     return post(`/lease-deposits/${depositId}/forfeit`, { reason });
 }
 
-export async function requestSettlement(depositId: string, body: { deductions: { kind: DeductionKind; amount: number; reason: string; workOrderCode: string | null }[]; notes: string | null }) {
+export async function requestSettlement(depositId: string, body: { deductions: { kind: DeductionKind; amount: number; reason: string; workOrderCode: string | null; claimId: string | null }[]; notes: string | null }) {
     return post(`/lease-deposits/${depositId}/settlement`, body);
+}
+
+// A deduction proposed by a move-out form that the office doesn't want to use (Step 43)
+export async function dismissClaim(id: string, reason: string) {
+    return post(`/lease-deposits/claims/${id}/dismiss`, { reason });
 }
 
 export async function approveSettlement(id: string, note: string) {

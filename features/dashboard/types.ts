@@ -5,6 +5,7 @@
  */
 import type { BadgeTone } from "@/components/ui/badge";
 import type { AuditRow } from "@/features/audit-log/types";
+import type { JobToRate, Rating } from "@/features/ratings/types";
 
 export type CoreDashboard = {
     locations?: { buildings: number; units: number | null; occupiedUnits: number; rentableUnits: number; occupancyRate: number };
@@ -13,6 +14,8 @@ export type CoreDashboard = {
     // residents.view + resident-documents.view: residents with an expired / expiring document (= /users?documents=…)
     // and the 5 documents that expire first (expiry rule in the API)
     documents?: { expired: number; expiring: number; top: DocumentAlertRow[] };
+    lowRatings?: { total: number; rows: Rating[] }; // ratings.view: 1–2 stars, not handled yet (Step 43)
+    toRate?: { total: number; rows: JobToRate[] }; // ratings.create: a resident's finished jobs still to rate
 };
 
 // One row of "Documents expiring" (kind values = the API's ResidentDocumentKind)

@@ -12,9 +12,9 @@ import FormattedDate from "@/components/ui/formatted-date";
 import Modal from "@/components/ui/modal";
 import { formatMoney } from "@/lib/format";
 import { REASON_MIN } from "../../schema";
-import { approveSettlement, payOutSettlement, rejectSettlement } from "../actions";
+import { approveSettlement, dismissClaim, payOutSettlement, rejectSettlement } from "../actions";
 import { DEDUCTION_LABEL, depositBadge, METHOD_LABEL, SETTLEMENT_LABEL, SETTLEMENT_TONE } from "../tones";
-import type { LeaseMoney, RentCan, Settlement } from "../types";
+import type { DepositClaim, LeaseMoney, RentCan, Settlement } from "../types";
 import DepositLedger, { depositFields, receiveDepositStep } from "./deposit-ledger";
 import SettlementForm from "./settlement-form";
 import StepDialog, { SMALL_BUTTON, SMALL_MAIN_BUTTON, type Step } from "./step-dialog";
@@ -32,6 +32,14 @@ export default function LeaseDepositCard({ money, can }: { money: LeaseMoney; ca
         fields: [{ name: "note", label: "Note", type: "textarea" }],
         confirmLabel: "Approve",
         run: (v) => approveSettlement(s.id, v.note),
+    });
+    const dismiss = (c: DepositClaim): Step => ({
+        title: "Dismiss the proposed deduction",
+        summary: `${formatMoney(c.amount)} · ${c.reason}`,
+        fields: [{ name: "reason", label: "Reason", type: "textarea", required: true, min: REASON_MIN }],
+        confirmLabel: "Dismiss",
+        danger: true,
+        run: (v) => dismissClaim(c.id, v.reason),
     });
     const reject = (s: Settlement): Step => ({
         title: "Reject the refund",
@@ -83,6 +91,26 @@ export default function LeaseDepositCard({ money, can }: { money: LeaseMoney; ca
                     </button>
                 )}
             </div>
+
+            {/* ---------- Deductions proposed by the move-out form (Step 43): used in the settlement, or dismissed ---------- */}
+            {d.claims.map((c) => (
+                <div key={c.id} className="rounded-control border border-warning-line bg-warning-soft px-3 py-2 text-small text-warning-ink">
+                    <p className="flex justify-between gap-3 font-medium">
+                        <span>Proposed: {c.reason}</span>
+                        <span className="whitespace-nowrap">{formatMoney(c.amount)}</span>
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center justify-between gap-2 text-caption">
+                        <span>
+                            {c.sourceCode} · {c.createdByName}
+                        </span>
+                        {can.edit && (
+                            <button type="button" onClick={() => setStep(dismiss(c))} className="font-medium underline">
+                                Dismiss
+                            </button>
+                        )}
+                    </p>
+                </div>
+            ))}
 
             <DepositLedger deposit={d} canVoid={can.approve && d.state !== "closed" && !openSettlement} onStep={setStep} />
 
@@ -138,7 +166,7 @@ export default function LeaseDepositCard({ money, can }: { money: LeaseMoney; ca
 
             <StepDialog step={step} onClose={() => setStep(null)} />
             <Modal open={settling} onClose={() => setSettling(false)} className="max-w-3xl" icon={HandCoins} title="Settle deposit" description={`${money.contractCode} · ${money.tenantName}`}>
-                {d.id && <SettlementForm depositId={d.id} held={d.heldAmount} rentOwed={d.rentOwed} onClose={() => setSettling(false)} />}
+                {d.id && <SettlementForm depositId={d.id} held={d.heldAmount} rentOwed={d.rentOwed} claims={d.claims} onClose={() => setSettling(false)} />}
             </Modal>
         </div>
     );

@@ -2,14 +2,14 @@
  * File: app/(company)/reports/[report]/page.tsx
  * URL: /reports/<work-orders | technicians | ppm | assets | parts | work-requests | defects | facility-usage |
  *      occupancy | lease-expiry | pipeline | rent-collection | arrears-aging | cheque-register | deposits-held |
- *      owner-statement-summary | management-fee-income | commissions>
+ *      owner-statement-summary | management-fee-income | commissions | ratings>
  *      (?from=&to=&buildingId=&categoryId=&status=&staffId=&period=; default = the last 30 days)
  * Purpose: One Maintenance report (module "maintenance", reports.view): filter bar, KPI tiles, CSS bars and tables —
  *          all numbers computed by the API inside the user's data scope. "Export Excel" (reports.export) and "Print".
  *          Unknown report → 404; without the module / permission the API's 403 shows the "No access" page.
  *          "facility-usage" (Facility Booking, Step 37) is drawn by its module's FacilityUsageReport (a core page may map
  *          catalog keys to a module's components, like the dashboard); occupancy / lease-expiry / pipeline (Leasing, Step 38)
- *          and the rent (Step 39) and owner billing reports (Step 40) by LeasingReport; every other key is a Maintenance report.
+ *          and the rent (Step 39) and owner billing reports (Step 40) by LeasingReport; "ratings" (core, Step 43) by RatingsReport; every other key is a Maintenance report.
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -23,6 +23,7 @@ import LeasingReport from "@/features/leasing/reports/components/leasing-report"
 import type { LeasingReportKey } from "@/features/leasing/reports/data";
 import { REPORT_FILTERS, reportSelects } from "@/features/maintenance/reports/filters-config";
 import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
+import RatingsReport from "@/features/ratings/components/ratings-report";
 import { reportInfo } from "@/features/reports/catalog";
 import ReportActions from "@/features/reports/components/report-actions";
 import ReportFiltersBar from "@/features/reports/components/report-filters";
@@ -60,6 +61,12 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
     if (info.module === "facilities") {
         const usage = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), facilityId: text("facilityId"), status: text("status") };
         return <FacilityUsageReport info={info} filters={usage} today={today} />;
+    }
+
+    // Ratings (core, Step 43): whatever residents rated
+    if (report === "ratings") {
+        const ratings = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), source: text("source"), staffId: text("staffId"), vendorId: text("vendorId") };
+        return <RatingsReport info={info} filters={ratings} today={today} />;
     }
 
     // Leasing's reports: its own page body. Expiry looks ahead (today → +90 days), the pipeline back (last 90 days)

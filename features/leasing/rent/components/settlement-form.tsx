@@ -14,12 +14,12 @@ import { cn } from "@/lib/utils";
 import { requestSettlement } from "../actions";
 import { settlementFormSchema, type SettlementFormValues } from "../schema";
 import { DEDUCTION_LABEL } from "../tones";
-import { DEDUCTION_KINDS } from "../types";
+import { DEDUCTION_KINDS, type DepositClaim } from "../types";
 import { FormFooter, SMALL_BUTTON } from "./step-dialog";
 
-type SettlementFormProps = { depositId: string; held: number; rentOwed: number; onClose: () => void };
+type SettlementFormProps = { depositId: string; held: number; rentOwed: number; claims: DepositClaim[]; onClose: () => void };
 
-export default function SettlementForm({ depositId, held, rentOwed, onClose }: SettlementFormProps) {
+export default function SettlementForm({ depositId, held, rentOwed, claims, onClose }: SettlementFormProps) {
     const {
         control,
         register,
@@ -28,8 +28,14 @@ export default function SettlementForm({ depositId, held, rentOwed, onClose }: S
         formState: { errors, isSubmitting },
     } = useForm<SettlementFormValues>({
         resolver: zodResolver(settlementFormSchema),
-        // Rent still owed → offered as the first deduction (at most what is held)
-        defaultValues: { deductions: rentOwed > 0 ? [{ kind: "UNPAID_RENT", amount: Math.min(rentOwed, held), reason: "Rent not paid at the end of the lease", workOrderCode: "" }] : [], notes: "" },
+        // Rent still owed → offered as the first deduction (at most what is held); then the damages sent from the move-out form
+        defaultValues: {
+            deductions: [
+                ...(rentOwed > 0 ? [{ kind: "UNPAID_RENT" as const, amount: Math.min(rentOwed, held), reason: "Rent not paid at the end of the lease", workOrderCode: "", claimId: "" }] : []),
+                ...claims.map((c) => ({ kind: "DAMAGE" as const, amount: c.amount, reason: c.reason, workOrderCode: "", claimId: c.id })),
+            ],
+            notes: "",
+        },
     });
     const { fields, append, remove } = useFieldArray({ control, name: "deductions" });
     const deductions = useWatch({ control, name: "deductions" });
@@ -37,7 +43,7 @@ export default function SettlementForm({ depositId, held, rentOwed, onClose }: S
     const refund = Math.round((held - deducted) * 100) / 100;
 
     const onSubmit = async (v: SettlementFormValues) => {
-        const result = await requestSettlement(depositId, { deductions: v.deductions.map((d) => ({ ...d, workOrderCode: d.workOrderCode || null })), notes: v.notes || null });
+        const result = await requestSettlement(depositId, { deductions: v.deductions.map((d) => ({ ...d, workOrderCode: d.workOrderCode || null, claimId: d.claimId || null })), notes: v.notes || null });
         if (!result.ok) return setError("root", { message: result.error });
         onClose();
     };
@@ -46,6 +52,8 @@ export default function SettlementForm({ depositId, held, rentOwed, onClose }: S
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
             <div className="space-y-4 overflow-y-auto p-6">
                 {rentOwed > 0 && <p className="rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink">The tenant still owes {formatMoney(rentOwed)} of rent.</p>}
+
+                {claims.length > 0 && <p className="text-small text-ink-2">{claims.length} damage(s) from the move-out form {[...new Set(claims.map((c) => c.sourceCode))].join(", ")} are filled in — change or remove them if needed.</p>}
 
                 {/* ---------- Deductions ---------- */}
                 <div className="space-y-3">
@@ -70,7 +78,7 @@ export default function SettlementForm({ depositId, held, rentOwed, onClose }: S
                             </div>
                         );
                     })}
-                    <button type="button" onClick={() => append({ kind: "DAMAGE", amount: NaN, reason: "", workOrderCode: "" })} className={SMALL_BUTTON}>
+                    <button type="button" onClick={() => append({ kind: "DAMAGE", amount: NaN, reason: "", workOrderCode: "", claimId: "" })} className={SMALL_BUTTON}>
                         <Plus className="size-4" />
                         Add deduction
                     </button>
