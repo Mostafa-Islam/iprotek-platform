@@ -16,8 +16,9 @@ import { readToken } from "@/lib/token";
 const PUBLIC_PATHS = ["/login", "/activate"];
 
 // Public addresses with a key of their own (Step 44): a partner's page (the long token of its link), WhatsApp's webhook (signed by Meta),
-// and the service worker with its offline page (the same files for everybody)
-const PUBLIC_PREFIXES = ["/redeem/", "/api/redeem/", "/api/webhooks/", "/sw.js", "/offline.html"];
+// the service worker with its offline page, the office app's manifest and robots.txt (the same files for everybody; browsers fetch a
+// manifest without the login cookie)
+const PUBLIC_PREFIXES = ["/redeem/", "/api/redeem/", "/api/webhooks/", "/sw.js", "/offline.html", "/manifest.webmanifest", "/robots.txt"];
 
 // The installed app's manifest and icon (a random key); /api/app/snapshot is the resident's own data and needs the login
 const PUBLIC_APP = /^\/api\/app\/[0-9a-f-]{36}\/(manifest|icon)$/;

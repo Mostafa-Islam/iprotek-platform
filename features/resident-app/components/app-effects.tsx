@@ -74,9 +74,12 @@ export function InstallPrompt() {
     const apple = useSyncExternalStore(() => () => undefined, () => isApple() && !isInstalled() && !localStorage.getItem(DISMISSED), () => false);
 
     useEffect(() => {
+        // Keep the event only when our own card will show it. Closed once → leave it alone, so the browser's own "Install app" stays
+        // available (calling preventDefault() always hid it for good, Step 45)
         const keep = (e: Event) => {
+            if (localStorage.getItem(DISMISSED)) return;
             e.preventDefault();
-            if (!localStorage.getItem(DISMISSED)) setEvent(e as InstallEvent);
+            setEvent(e as InstallEvent);
         };
         window.addEventListener("beforeinstallprompt", keep);
         return () => window.removeEventListener("beforeinstallprompt", keep);

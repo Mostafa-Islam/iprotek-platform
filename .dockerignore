@@ -1,0 +1,16 @@
+# File: .dockerignore
+# Purpose: What never goes into the front-end image (Step 45): secrets, local build output, packages, tests, docs.
+.env
+.env.*
+!.env.example
+node_modules
+.next
+coverage
+*.tsbuildinfo
+*.log
+**/*.test.mts
+.git
+.vscode
+.idea
+README.md
+AGENTS.md

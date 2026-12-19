@@ -29,6 +29,8 @@ export default function PortalShell({ userPromise, userMenu, bell, children }: P
     }
     return (
         <>
+            {/* The office's own installable app (Step 45); residents get their company's manifest from the resident shell. React moves it into <head> */}
+            <link rel="manifest" href="/manifest.webmanifest" />
             <ForgetSnapshot />
             <CompanyShell userPromise={userPromise} userMenu={userMenu} bell={bell}>
                 {children}

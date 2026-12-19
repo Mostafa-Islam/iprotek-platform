@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { API_URL, apiSend, forwardedFor } from "@/lib/api";
 import { SESSION_COOKIE, SUPPORT_COOKIE } from "@/lib/session";
+import { secureCookies } from "@/lib/demo-mode";
 import { safeNextPath } from "@/lib/safe-next";
 import { readToken } from "@/lib/token";
 
@@ -58,7 +59,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     jar.delete(SUPPORT_COOKIE);
     jar.set(SESSION_COOKIE, accessToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production", // HTTPS only in production
+        secure: secureCookies(), // HTTPS only: production / COOKIE_SECURE (Step 45)
         sameSite: "lax",
         path: "/",
         maxAge: EIGHT_HOURS,

@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { activationUrl } from "@/features/auth/activation";
 import { type ApiResult, apiSend } from "@/lib/api";
+import { secureCookies } from "@/lib/demo-mode";
 import { SUPPORT_COOKIE, SUPPORT_MAX_AGE } from "@/lib/session";
 
 // Portal pages that show companies
@@ -73,7 +74,7 @@ export async function enterCompany(id: string, reason: string): Promise<ApiResul
     if (!result.ok) return result;
     (await cookies()).set(SUPPORT_COOKIE, result.data.token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: secureCookies(), // HTTPS only: production / COOKIE_SECURE (Step 45)
         sameSite: "lax",
         path: "/",
         maxAge: SUPPORT_MAX_AGE,

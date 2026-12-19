@@ -1,6 +1,8 @@
 // Root HTML layout for the whole app: loads Inter font, global styles and page metadata.
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Arabic } from "next/font/google";
+import DemoBanner from "@/components/layout/demo-banner";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -22,7 +24,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {/* Demo / staging strip (DEMO_MODE=on, Step 45); nothing otherwise */}
+        <Suspense fallback={null}>
+          <DemoBanner />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
