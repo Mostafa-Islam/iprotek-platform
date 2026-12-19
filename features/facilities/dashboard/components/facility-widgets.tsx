@@ -18,6 +18,7 @@ import { windowText } from "../../slots";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "../../tones";
 import type { Booking } from "../../types";
 import { getFacilityDashboard } from "../data";
+import { Tx } from "@/i18n/tx";
 
 const viewAll = (href: string, total: number) => ({ href, label: `View all (${total})` });
 
@@ -72,7 +73,7 @@ export async function MyBookingsWidget() {
     const tz = await getTimeZone();
     return (
         <WidgetCard title="My bookings" icon={CalendarCheck2} iconTone="primary" viewAll={viewAll("/my-bookings", mine.total)} extra={!mine.blockedReason && <BookLink />}>
-            {mine.blockedReason && <p className="mb-3 text-small text-danger-ink">New bookings are blocked for your unit: {mine.blockedReason}</p>}
+            {mine.blockedReason && <p className="mb-3 text-small text-danger-ink"><Tx>New bookings are blocked for your unit: {mine.blockedReason}</Tx></p>}
             <TopList
                 rows={mine.rows.map(
                     (b): TopRow => ({
@@ -93,7 +94,7 @@ export async function MyBookingsWidget() {
 function BookLink() {
     return (
         <Link href="/book" className="inline-flex items-center gap-1 text-small font-medium text-primary-600 hover:underline">
-            <CalendarPlus className="size-3.5" aria-hidden /> Book
+            <CalendarPlus className="size-3.5" aria-hidden /> <Tx>Book</Tx>
         </Link>
     );
 }

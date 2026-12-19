@@ -23,6 +23,8 @@ type ApiWorkRequest = {
     categoryColor: string | null;
     priority: WorkOrderPriority | null;
     status: WorkRequestStatus;
+    kind: WorkRequest["kind"]; // Step 44
+    source: WorkRequest["source"];
     buildingId: string;
     buildingName: string;
     levelId: string | null;
@@ -93,6 +95,8 @@ function toWorkRequest(r: ApiWorkRequest): WorkRequest {
         categoryColor: opt(r.categoryColor) as CategoryColor | undefined,
         priority: opt(r.priority),
         status: r.status,
+        kind: r.kind,
+        source: r.source,
         buildingId: r.buildingId,
         buildingName: r.buildingName,
         levelId: opt(r.levelId),

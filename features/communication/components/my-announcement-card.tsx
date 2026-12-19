@@ -14,8 +14,10 @@ import { myImageUrl } from "../paths";
 import type { MyAnnouncement } from "../types";
 import { useAction } from "../use-action";
 import RichText from "./rich-text";
+import { Tx, useTr } from "@/i18n/tx";
 
 export default function MyAnnouncementCard({ announcement: a }: { announcement: MyAnnouncement }) {
+    const tr = useTr();
     const { pending, error, run } = useAction();
     const important = a.priority === "IMPORTANT";
 
@@ -28,33 +30,33 @@ export default function MyAnnouncementCard({ announcement: a }: { announcement: 
             <div className="space-y-3 p-5">
                 <div className="flex flex-wrap items-center gap-2">
                     {/* A dot until it is read */}
-                    {!a.read && <span className="size-2 rounded-full bg-primary-600" title="New" />}
+                    {!a.read && <span className="size-2 rounded-full bg-primary-600" title={tr("New")} />}
                     <h3 dir="auto" className="text-h3 font-semibold text-ink">
                         {a.title}
                     </h3>
                     {important && <Badge tone="danger">Important</Badge>}
                     {a.pinned && (
                         <Badge tone="primary">
-                            <Pin className="size-3" /> Pinned
+                            <Pin className="size-3" /> <Tx>Pinned</Tx>
                         </Badge>
                     )}
                 </div>
                 <RichText text={a.body} />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-3">
-                    <span>{formatDate(a.startsOn)}</span>
+                    <span><Tx>{formatDate(a.startsOn)}</Tx></span>
                     {a.read ? (
                         <span className="flex items-center gap-1">
-                            <CheckCheck className="size-4" /> Read
+                            <CheckCheck className="size-4" /> <Tx>Read</Tx>
                         </span>
                     ) : (
                         <button type="button" onClick={() => run(() => markAnnouncementRead(a.id))} disabled={pending} className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border px-3 font-medium text-primary-600 hover:bg-primary-50 disabled:opacity-60">
-                            {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Mark as read
+                            {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} <Tx>Mark as read</Tx>
                         </button>
                     )}
                 </div>
                 {error && (
                     <p role="alert" className="text-small text-danger">
-                        {error}
+                        <Tx>{error}</Tx>
                     </p>
                 )}
             </div>

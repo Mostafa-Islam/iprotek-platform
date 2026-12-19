@@ -21,6 +21,7 @@ import { requestChangeFormSchema, type RequestChangeFormValues } from "../schema
 import { APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_TONE } from "../tones";
 import type { ResidentAppointment } from "../types";
 import { windowText } from "../window";
+import { Tx, useTr } from "@/i18n/tx";
 
 export default function MyAppointmentsList({ appointments }: { appointments: ResidentAppointment[] }) {
     const tz = useTimeZone();
@@ -43,7 +44,7 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
         <>
             {error && (
                 <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small font-medium text-danger-ink">
-                    {error}
+                    <Tx>{error}</Tx>
                 </p>
             )}
             <ul className="grid gap-4 md:grid-cols-2">
@@ -53,7 +54,7 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
                             <div>
                                 <p className="font-semibold text-ink">{a.title}</p>
                                 <p className="text-caption text-ink-3">
-                                    {a.kind === "preventive" ? "Preventive maintenance" : "Repair / maintenance"} · {a.unitNumber}, {a.buildingName}
+                                    <Tx>{a.kind === "preventive" ? "Preventive maintenance" : "Repair / maintenance"} · {a.unitNumber}, {a.buildingName}</Tx>
                                 </p>
                             </div>
                             <Badge tone={a.changeRequested ? "warning" : APPOINTMENT_STATUS_TONE[a.status]} dot>
@@ -63,7 +64,7 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
 
                         <p className="flex items-center gap-2 text-body font-medium text-ink">
                             <CalendarClock className="size-4 text-primary-600" />
-                            {windowText(a.startsAt, a.endsAt, tz, "The office will propose a new time")}
+                            <Tx>{windowText(a.startsAt, a.endsAt, tz, "The office will propose a new time")}</Tx>
                         </p>
                         {a.who && (
                             <p className="mt-1 flex items-center gap-2 text-small text-ink-2">
@@ -71,7 +72,7 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
                                 {a.who}
                             </p>
                         )}
-                        {a.residentNote && a.changeRequested && <p className="mt-2 text-caption text-ink-3">Your note: {a.residentNote}</p>}
+                        {a.residentNote && a.changeRequested && <p className="mt-2 text-caption text-ink-3"><Tx>Your note: {a.residentNote}</Tx></p>}
 
                         {/* ---------- Actions ---------- */}
                         {(a.canConfirm || a.canRequestChange) && (
@@ -79,13 +80,13 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
                                 {a.canConfirm && (
                                     <button type="button" disabled={pending} onClick={() => confirm(a.id)} className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 text-small font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                                         {pending ? <Loader2 className="size-4 animate-spin" /> : <CalendarCheck className="size-4" />}
-                                        Confirm this time
+                                        <Tx>Confirm this time</Tx>
                                     </button>
                                 )}
                                 {a.canRequestChange && (
                                     <button type="button" onClick={() => setChanging(a)} className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-4 text-small font-medium text-ink-2 hover:bg-bg">
                                         <CalendarX2 className="size-4" />
-                                        Ask for another time
+                                        <Tx>Ask for another time</Tx>
                                     </button>
                                 )}
                             </div>
@@ -103,6 +104,7 @@ export default function MyAppointmentsList({ appointments }: { appointments: Res
 
 // "Which days or times suit you?" → the office books again
 function RequestChangeForm({ id, onClose }: { id: string; onClose: () => void }) {
+    const tr = useTr();
     const {
         register,
         handleSubmit,
@@ -120,17 +122,17 @@ function RequestChangeForm({ id, onClose }: { id: string; onClose: () => void })
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
             <div className="p-6">
                 <Field label="Which days or times suit you?" htmlFor="note" required error={errors.note?.message} hint="The office will propose a new time">
-                    <textarea id="note" rows={3} {...register("note")} aria-invalid={!!errors.note} placeholder="e.g. any morning next week" className={cn(inputClass, "py-2")} />
+                    <textarea id="note" rows={3} {...register("note")} aria-invalid={!!errors.note} placeholder={tr("e.g. any morning next week")} className={cn(inputClass, "py-2")} />
                 </Field>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
                 {errors.root && <p role="alert" className="me-auto text-small font-medium text-danger">{errors.root.message}</p>}
                 <button type="button" onClick={onClose} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
-                    Back
+                    <Tx>Back</Tx>
                 </button>
                 <button type="submit" disabled={isSubmitting} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                     {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                    Send
+                    <Tx>Send</Tx>
                 </button>
             </div>
         </form>

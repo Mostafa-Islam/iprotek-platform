@@ -23,6 +23,7 @@ import LeasingReport from "@/features/leasing/reports/components/leasing-report"
 import type { LeasingReportKey } from "@/features/leasing/reports/data";
 import { REPORT_FILTERS, reportSelects } from "@/features/maintenance/reports/filters-config";
 import type { ReportFilters, ReportKey } from "@/features/maintenance/reports/types";
+import PrivilegeReport from "@/features/privileges/reports/components/privilege-report";
 import RatingsReport from "@/features/ratings/components/ratings-report";
 import { reportInfo } from "@/features/reports/catalog";
 import ReportActions from "@/features/reports/components/report-actions";
@@ -67,6 +68,12 @@ async function ReportContent({ params, searchParams }: { params: Promise<{ repor
     if (report === "ratings") {
         const ratings = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), source: text("source"), staffId: text("staffId"), vendorId: text("vendorId") };
         return <RatingsReport info={info} filters={ratings} today={today} />;
+    }
+
+    // Privileges & Classes (Step 44): the module's own page body
+    if (info.module === "privileges") {
+        const privileges = { from: text("from") ?? daysBefore(today, 29), to: text("to") ?? today, buildingId: text("buildingId"), partnerId: text("partnerId") };
+        return <PrivilegeReport info={info} filters={privileges} today={today} />;
     }
 
     // Leasing's reports: its own page body. Expiry looks ahead (today → +90 days), the pipeline back (last 90 days)

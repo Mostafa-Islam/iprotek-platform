@@ -14,11 +14,12 @@ import OrderPanel from "@/features/services/components/order-panel";
 import { getMyCatalogue, getMyServices, getMySlots } from "@/features/services/data";
 import { durationText, priceText } from "@/features/services/tones";
 import { pickOne } from "@/lib/url-filters";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: params and searchParams are read inside <Suspense> (Cache Components)
 export default function OrderServiceTimesPage({ params, searchParams }: PageProps<"/order-service/[id]">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading times…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading times…</Tx></p>}>
             <Times params={params} searchParams={searchParams} />
         </Suspense>
     );
@@ -42,9 +43,9 @@ async function Times({ params, searchParams }: { params: Promise<{ id: string }>
                 badges={service.requiresApproval && <Badge tone="warning">Office approval</Badge>}
                 actions={<></>}
             />
-            {service.description && <p className="mb-4 max-w-3xl text-ink-2">{service.description}</p>}
-            {!service.canOrder && <p className="mb-4 rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink">Your resident type can&apos;t order this service.</p>}
-            {mine.blockedReason && <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">New orders are blocked for your unit: {mine.blockedReason}</p>}
+            {service.description && <p dir="auto" className="mb-4 max-w-3xl text-ink-2">{service.description}</p>}
+            {!service.canOrder && <p className="mb-4 rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink"><Tx>Your resident type can&apos;t order this service.</Tx></p>}
+            {mine.blockedReason && <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink"><Tx>New orders are blocked for your unit: {mine.blockedReason}</Tx></p>}
             <OrderPanel service={service} slots={slots} canOrder={service.canOrder && !mine.blockedReason} />
         </>
     );

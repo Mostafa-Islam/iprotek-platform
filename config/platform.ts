@@ -31,6 +31,9 @@ export const SELLABLE_MODULES: { key: ModuleKey; label: string; built: boolean }
     { key: "leasing", label: "Leasing & Contracts", built: true }, // Step 38 (replaced "tenants")
     { key: "communication", label: "Communication", built: true }, // Step 42
     { key: "services", label: "Resident Services", built: true }, // Step 43
+    { key: "privileges", label: "Privileges & Classes", built: true }, // Step 44 (also the two below)
+    { key: "assistant", label: "AI Assistant", built: true },
+    { key: "whatsapp", label: "WhatsApp", built: true },
 ];
 
 // Support visits: a full visit (Platform Owner) needs a reason of at least 10 characters (same as the API)

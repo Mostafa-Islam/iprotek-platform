@@ -17,13 +17,14 @@ import { NEWSLETTER_KIND_LABEL } from "@/features/communication/types";
 import { formatDateTime } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function MessagesPage() {
     return (
         <>
             <PageHeader title="Messages" description="Newsletters and memos from your building's management" />
-            <Suspense fallback={<p className="text-ink-3">Loading your messages…</p>}>
+            <Suspense fallback={<p className="text-ink-3"><Tx>Loading your messages…</Tx></p>}>
                 <MessagesContent />
             </Suspense>
         </>
@@ -49,13 +50,13 @@ async function MessagesContent() {
                                 {m.title}
                             </span>
                             <span className="flex items-center gap-2 text-caption text-ink-3">
-                                {formatDateTime(m.sentAt, tz)}
+                                <Tx>{formatDateTime(m.sentAt, tz)}</Tx>
                                 {m.files > 0 && (
                                     <span className="flex items-center gap-1">
                                         <Paperclip className="size-3" /> {m.files}
                                     </span>
                                 )}
-                                {!m.read && <span className="sr-only">Not read yet</span>}
+                                {!m.read && <span className="sr-only"><Tx>Not read yet</Tx></span>}
                             </span>
                         </span>
                         <Badge>{NEWSLETTER_KIND_LABEL[m.kind]}</Badge>

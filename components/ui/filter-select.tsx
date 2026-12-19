@@ -6,6 +6,7 @@
  */
 import { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 type FilterSelectProps = {
     label: string; // plural, e.g. "Buildings" → first option "All buildings"
@@ -17,10 +18,10 @@ type FilterSelectProps = {
 export default function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
     return (
         <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cn(inputClass, "h-9 w-auto min-w-36")}>
-            <option value="">All {label.toLowerCase()}</option>
+            <option value=""><Tx>All {label.toLowerCase()}</Tx></option>
             {options.map((o) => (
                 <option key={o.value} value={o.value}>
-                    {o.label}
+                    <Tx>{o.label}</Tx>
                 </option>
             ))}
         </select>

@@ -13,6 +13,7 @@ import { formatLongDate } from "@/lib/format";
 import { getCoreDashboard } from "../data";
 import LiveClock from "./live-clock";
 import WeatherChip from "./weather-chip";
+import { Tx } from "@/i18n/tx";
 
 export default function DashboardHero({ user, tz }: { user: CurrentUser | undefined; tz: string }) {
     const firstName = user?.name.split(" ")[0] ?? "";
@@ -26,7 +27,7 @@ export default function DashboardHero({ user, tz }: { user: CurrentUser | undefi
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 {/* ---------- Greeting, company, weather, date ---------- */}
                 <div className="min-w-0">
-                    <p className="text-small font-medium text-white/80">Welcome{firstName ? `, ${firstName}` : ""}</p>
+                    <p className="text-small font-medium text-white/80"><Tx>Welcome{firstName ? `, ${firstName}` : ""}</Tx></p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
                         <h1 className="text-h1 font-bold sm:text-display">{user?.company?.name ?? ""}</h1>
                         <Suspense fallback={null}>

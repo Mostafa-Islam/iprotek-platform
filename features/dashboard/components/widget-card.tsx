@@ -15,6 +15,7 @@ import Badge from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { WidgetSize, WidgetSkeletonKind } from "../catalog";
 import type { KpiTone, TopRow } from "../types";
+import { Tx } from "@/i18n/tx";
 
 // Grid width of each size (12 columns on large screens)
 export const SIZE_CLASS: Record<WidgetSize, string> = {
@@ -49,13 +50,13 @@ export function WidgetCard({ title, icon: Icon, iconTone = "primary", viewAll, e
                             <Icon className="size-4" aria-hidden />
                         </span>
                     )}
-                    {title}
+                    <Tx>{title}</Tx>
                 </h2>
                 <div className="flex flex-wrap items-center gap-3">
                     {extra}
                     {viewAll && (
                         <Link href={viewAll.href} className="inline-flex items-center gap-1 text-small font-medium text-primary-600 hover:underline">
-                            {viewAll.label ?? "View all"}
+                            <Tx>{viewAll.label ?? "View all"}</Tx>
                             <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
                         </Link>
                     )}
@@ -74,7 +75,7 @@ export function WidgetEmpty({ children, icon: Icon, tone }: { children: React.Re
                     <Icon className="size-5" aria-hidden />
                 </span>
             )}
-            <p>{children}</p>
+            <p><Tx>{children}</Tx></p>
         </div>
     );
 }
@@ -161,13 +162,13 @@ export function KpiTile({ label, value, caption, href, tone = "primary", icon: I
             </span>
         ));
     const number = <p className={cn("font-bold tabular-nums", size === "main" ? "text-display" : "text-h2", calm ? "text-ink" : (NUMBER[tone] ?? "text-ink"))}>{value}</p>;
-    const captionLine = (calm ?? caption) && <p className={cn("text-caption", calm ? "font-medium text-success-ink" : "text-ink-3")}>{calm ?? caption}</p>;
+    const captionLine = (calm ?? caption) && <p className={cn("text-caption", calm ? "font-medium text-success-ink" : "text-ink-3")}><Tx>{calm ?? caption}</Tx></p>;
 
     const body =
         size === "main" ? (
             <>
                 <div className="flex items-center justify-between gap-3">
-                    <p className="text-small font-medium text-ink-2">{label}</p>
+                    <p className="text-small font-medium text-ink-2"><Tx>{label}</Tx></p>
                     {badge}
                 </div>
                 <div className="mt-2">{number}</div>
@@ -177,7 +178,7 @@ export function KpiTile({ label, value, caption, href, tone = "primary", icon: I
             <div className="flex items-center gap-3">
                 {badge}
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-small font-medium text-ink-2">{label}</p>
+                    <p className="truncate text-small font-medium text-ink-2"><Tx>{label}</Tx></p>
                     {captionLine}
                 </div>
                 {number}
@@ -215,14 +216,15 @@ export function TopList({ rows, empty, accent = "primary" }: { rows: TopRow[]; e
                 <li key={r.key}>
                     <Link
                         href={r.href}
-                        className={cn("flex items-center gap-3 rounded-control border-s-4 bg-bg/60 px-3 py-2.5 transition-colors hover:bg-primary-50", ACCENT[r.accent ?? accent])}
+                        className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-control border-s-4 bg-bg/60 px-3 py-2.5 transition-colors hover:bg-primary-50", ACCENT[r.accent ?? accent])}
                     >
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-small font-medium text-ink">{r.primary}</p>
-                            {r.secondary && <p className="truncate text-caption text-ink-3">{r.secondary}</p>}
+                        {/* Phones: the title has its own line, badge and date go below it */}
+                        <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                            <p dir="auto" className="truncate text-small font-medium text-ink">{r.primary}</p>
+                            {r.secondary && <p className="truncate text-caption text-ink-3"><Tx>{r.secondary}</Tx></p>}
                         </div>
                         {r.badge && <Badge tone={r.badge.tone}>{r.badge.label}</Badge>}
-                        {r.right && <span className={cn("text-caption whitespace-nowrap tabular-nums", r.rightTone === "danger" ? "font-semibold text-danger" : "text-ink-2")}>{r.right}</span>}
+                        {r.right && <span className={cn("text-caption whitespace-nowrap tabular-nums", r.rightTone === "danger" ? "font-semibold text-danger" : "text-ink-2")}><Tx>{r.right}</Tx></span>}
                     </Link>
                 </li>
             ))}

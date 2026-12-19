@@ -79,6 +79,7 @@ export type CompanyDetail = {
     updatedAt: string;
     timeZone: string; // General settings
     modules: CompanyModuleInfo[];
+    assistantKeyAllowed: boolean; // the AI assistant may use iProtek's own key (Step 44)
     usage: CompanyUsage;
     admins: CompanyAdmin[];
 };

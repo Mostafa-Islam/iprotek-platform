@@ -17,9 +17,12 @@ export type CurrentUser = {
     email: string;
     kind: UserKind;
     // timeZone from General settings; modules = core + the sellable modules active today (subscriptions)
-    company: { code: string; name: string; timeZone: string; modules: ModuleKey[] } | null;
+    // app = look of the installable resident app (Step 44; not during a support visit)
+    company: { code: string; name: string; timeZone: string; modules: ModuleKey[]; app?: { key: string; color: string | null; hasIcon: boolean } } | null;
     role: { name: string; scope: "all" | "assigned" | "own"; permissions: string[] } | null;
     staffId: string | null; // this login belongs to a staff member (technician) → "My work orders"
+    residentId: string | null; // an ACTIVE resident's login → the resident app (Step 44)
+    locale: "en" | "ar" | null; // language of the resident app; null = not chosen
     platform: { role: PlatformRole; permissions: string[] } | null; // Super Admin portal only
     // Support visit only: the banner shows it (expiresAt = ISO date-time, 1 hour after entering)
     support: { sessionId: string; mode: SupportMode; reason: string | null; expiresAt: string; companyId: string } | null;

@@ -5,6 +5,7 @@
  */
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 const ALL = [1, 2, 3, 4, 5];
 
@@ -33,7 +34,7 @@ const WORDS = ["", "Very bad", "Bad", "OK", "Good", "Very good"];
 export function StarInput({ value, onChange }: { value: number; onChange: (stars: number) => void }) {
     return (
         <fieldset className="flex flex-wrap items-center gap-1">
-            <legend className="sr-only">Your rating</legend>
+            <legend className="sr-only"><Tx>Your rating</Tx></legend>
             {ALL.map((n) => (
                 <label key={n} className="cursor-pointer rounded-control p-1 has-focus-visible:ring-3 has-focus-visible:ring-primary-100">
                     <input type="radio" name="stars" value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only" />
@@ -41,7 +42,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (stars
                     <Star aria-hidden className={cn("size-9 transition-colors", n <= value ? "fill-warning text-warning" : "text-border-strong hover:text-warning")} />
                 </label>
             ))}
-            <span className="ms-2 text-small font-medium text-ink-2">{WORDS[value] || "Choose 1 to 5 stars"}</span>
+            <span className="ms-2 text-small font-medium text-ink-2"><Tx>{WORDS[value] || "Choose 1 to 5 stars"}</Tx></span>
         </fieldset>
     );
 }

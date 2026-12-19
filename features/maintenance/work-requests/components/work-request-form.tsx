@@ -23,6 +23,7 @@ import { createWorkRequest, updateWorkRequest } from "../actions";
 import { emptyWorkRequestValues, toWorkRequestFormValues, toWorkRequestPayload, type WorkRequestPreset } from "../payload";
 import { workRequestFormSchema, type WorkRequestFormValues } from "../schema";
 import { MAX_PHOTO_MB, MAX_PHOTOS, type WorkRequest, type WorkRequestFormOptions } from "../types";
+import { Tx, useTr } from "@/i18n/tx";
 
 type WorkRequestFormProps = {
     options: WorkRequestFormOptions;
@@ -33,6 +34,7 @@ type WorkRequestFormProps = {
 };
 
 export default function WorkRequestForm({ options, request, preset, onCancel, onSaved }: WorkRequestFormProps) {
+    const tr = useTr();
     const [photos, setPhotos] = useState<File[]>([]);
     const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -86,15 +88,15 @@ export default function WorkRequestForm({ options, request, preset, onCancel, on
                 {/* ---------- What ---------- */}
                 <FormSection icon={ClipboardList} title="What is the problem?">
                     <Field label="Title" htmlFor="title" required error={errors.title?.message}>
-                        <input id="title" {...register("title")} aria-invalid={!!errors.title} placeholder="e.g. Kitchen tap dripping" className={cn(inputClass, "h-10")} />
+                        <input id="title" {...register("title")} aria-invalid={!!errors.title} placeholder={tr("e.g. Kitchen tap dripping")} className={cn(inputClass, "h-10")} />
                     </Field>
                     <Field label="Description" htmlFor="description" required error={errors.description?.message}>
-                        <textarea id="description" rows={4} {...register("description")} aria-invalid={!!errors.description} placeholder="What happens, since when, anything the technician should know" className={cn(inputClass, "py-2")} />
+                        <textarea id="description" rows={4} {...register("description")} aria-invalid={!!errors.description} placeholder={tr("What happens, since when, anything the technician should know")} className={cn(inputClass, "py-2")} />
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Category" htmlFor="categoryId">
                             <select id="categoryId" {...register("categoryId")} className={cn(inputClass, "h-10")}>
-                                <option value="">Not sure</option>
+                                <option value=""><Tx>Not sure</Tx></option>
                                 {options.categories.map((c) => (
                                     <option key={c.id} value={c.id}>
                                         {c.name}
@@ -104,7 +106,7 @@ export default function WorkRequestForm({ options, request, preset, onCancel, on
                         </Field>
                         <Field label="How urgent?" htmlFor="priority" hint="The reviewer decides the final priority">
                             <select id="priority" {...register("priority")} className={cn(inputClass, "h-10")}>
-                                <option value="">Not sure</option>
+                                <option value=""><Tx>Not sure</Tx></option>
                                 {WO_PRIORITY_OPTIONS.map((p) => (
                                     <option key={p.value} value={p.value}>
                                         {p.label}
@@ -117,7 +119,7 @@ export default function WorkRequestForm({ options, request, preset, onCancel, on
 
                 {/* ---------- Where ---------- */}
                 <FormSection icon={MapPin} title="Where?">
-                    {options.requesterKind === "resident" && <p className="text-small text-ink-3">Your own unit, or a common area of your building.</p>}
+                    {options.requesterKind === "resident" && <p className="text-small text-ink-3"><Tx>Your own unit, or a common area of your building.</Tx></p>}
                     <LocationPicker
                         buildings={options.buildings}
                         levels={options.levels}
@@ -147,11 +149,11 @@ export default function WorkRequestForm({ options, request, preset, onCancel, on
             <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
                 {errors.root && <p role="alert" className="me-auto text-small font-medium text-danger">{errors.root.message}</p>}
                 <button type="button" onClick={onCancel} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
-                    Cancel
+                    <Tx>Cancel</Tx>
                 </button>
                 <button type="submit" disabled={isSubmitting} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                     {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                    {request ? "Save Changes" : "Send Request"}
+                    <Tx>{request ? "Save Changes" : "Send Request"}</Tx>
                 </button>
             </div>
         </form>

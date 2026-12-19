@@ -8,7 +8,7 @@
  *          permission of an importable entity (units, residents, staff + assets, vendors, parts with the module).
  */
 import { Suspense } from "react";
-import { Bug, ConciergeBell, FileSpreadsheet, KeyRound, Mail, MailCheck, Settings2, ShieldCheck, Star, Tags, Warehouse, Wrench } from "lucide-react";
+import { Bot, Bug, ConciergeBell, FileSpreadsheet, KeyRound, Mail, MailCheck, MessageCircle, Settings2, ShieldCheck, Smartphone, Star, Tags, Warehouse, Wrench } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import PageHeader from "@/components/ui/page-header";
 import { getCurrentUser, userCan } from "@/features/auth/data";
@@ -73,6 +73,9 @@ async function SettingsCards() {
             description: "Checklist of the move-in / move-out forms, the signed form by email, block for overdue rent",
             show: hasModule(user, "services") && userCan(user, "settings.view"),
         },
+        { href: "/settings/assistant", icon: Bot, title: "AI Assistant", description: "On / off, model, daily limit, tone and the API key", show: hasModule(user, "assistant") && userCan(user, "settings.view") },
+        { href: "/settings/whatsapp", icon: MessageCircle, title: "WhatsApp", description: "Number, keys, webhook address and message templates", show: hasModule(user, "whatsapp") && userCan(user, "settings.view") },
+        { href: "/settings/resident-app", icon: Smartphone, title: "Resident App", description: "Colour and icon of the app residents install, and their notifications", show: userCan(user, "settings.view") },
         { href: "/settings/ratings", icon: Star, title: "Ratings", description: "Who gets an email when a resident gives 1 or 2 stars", show: userCan(user, "settings.view") },
         { href: "/settings/email", icon: Mail, title: "Email", description: "Sender name, reply-to, and which emails are sent by themselves", show: userCan(user, "settings.view") },
         { href: "/settings/email-log", icon: MailCheck, title: "Email Log", description: "Emails sent to owners and tenants, and sending one again", show: userCan(user, "email-log.view") },

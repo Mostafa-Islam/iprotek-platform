@@ -14,13 +14,14 @@ import MyEventCard from "@/features/communication/components/my-event-card";
 import { getMyEvents } from "@/features/communication/data";
 import type { MyEvent } from "@/features/communication/types";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function MyEventsPage() {
     return (
         <>
             <PageHeader title="My Events" description="Events of your community, and whether you are coming" />
-            <Suspense fallback={<p className="text-ink-3">Loading events…</p>}>
+            <Suspense fallback={<p className="text-ink-3"><Tx>Loading events…</Tx></p>}>
                 <MyEventsContent />
             </Suspense>
         </>
@@ -41,7 +42,7 @@ async function MyEventsContent() {
     const section = (title: string, list: MyEvent[]) =>
         list.length > 0 && (
             <section className="mb-8">
-                <h2 className="mb-3 text-h3 font-semibold text-ink">{title}</h2>
+                <h2 className="mb-3 text-h3 font-semibold text-ink"><Tx>{title}</Tx></h2>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {list.map((e) => (
                         <MyEventCard key={e.id} event={e} canAnswer={canAnswer} />

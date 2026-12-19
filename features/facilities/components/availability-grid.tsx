@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { shiftDate, weekdayOf } from "../slots";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE, CELL_CLASS, CELL_LABEL } from "../tones";
 import type { Availability, AvailabilityDay, Cell } from "../types";
+import { Tx, useTr } from "@/i18n/tx";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -22,6 +23,9 @@ const dayLabel = (date: string) => {
     const [, m, d] = date.split("-").map(Number);
     return `${DAYS[weekdayOf(date)]} ${d} ${MONTHS[m - 1]}`;
 };
+
+// "Free" here means "not taken"; in the phrases it is the price
+const cellText = (label: string) => <Tx>{label === "Free" ? "Free time" : label}</Tx>;
 
 type AvailabilityGridProps = {
     availability: Availability;
@@ -33,6 +37,7 @@ type AvailabilityGridProps = {
 };
 
 export default function AvailabilityGrid({ availability, from, days, baseHref, capacity, onPick }: AvailabilityGridProps) {
+    const tr = useTr();
     const today = availability.today;
     const href = (date: string, n: 1 | 7) => `${baseHref}${baseHref.includes("?") ? "&" : "?"}from=${date}&days=${n}`;
     const shared = capacity > 1;
@@ -41,20 +46,20 @@ export default function AvailabilityGrid({ availability, from, days, baseHref, c
         <div className="space-y-4">
             {/* ---------- Navigation + legend ---------- */}
             <div className="flex flex-wrap items-center gap-2">
-                <Link href={href(shiftDate(from, -days), days)} aria-label="Earlier" className="grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-bg">
+                <Link href={href(shiftDate(from, -days), days)} aria-label={tr("Earlier")} className="grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-bg">
                     <ChevronLeft className="size-4 rtl:rotate-180" />
                 </Link>
                 <Link href={href(today, days)} className="inline-flex h-9 items-center rounded-control border border-border bg-surface px-3 text-small font-medium text-ink-2 hover:bg-bg">
-                    Today
+                    <Tx>Today</Tx>
                 </Link>
-                <Link href={href(shiftDate(from, days), days)} aria-label="Later" className="grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-bg">
+                <Link href={href(shiftDate(from, days), days)} aria-label={tr("Later")} className="grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-bg">
                     <ChevronRight className="size-4 rtl:rotate-180" />
                 </Link>
                 <p className="flex items-center gap-2 px-2 font-semibold text-ink">
                     <CalendarDays className="size-4 text-ink-3" />
-                    {days === 1 ? dayLabel(from) : `${dayLabel(from)} – ${dayLabel(shiftDate(from, 6))}`}
+                    <Tx>{days === 1 ? dayLabel(from) : `${dayLabel(from)} – ${dayLabel(shiftDate(from, 6))}`}</Tx>
                 </p>
-                <div className="ms-auto flex rounded-control border border-border p-0.5" role="group" aria-label="Grid size">
+                <div className="ms-auto flex rounded-control border border-border p-0.5" role="group" aria-label={tr("Grid size")}>
                     {([1, 7] as const).map((n) => (
                         <Link
                             key={n}
@@ -62,18 +67,18 @@ export default function AvailabilityGrid({ availability, from, days, baseHref, c
                             aria-current={days === n ? "true" : undefined}
                             className={cn("rounded-[8px] px-3 py-1 text-small font-medium", days === n ? "bg-primary-600 text-white" : "text-ink-2 hover:bg-bg")}
                         >
-                            {n === 1 ? "Day" : "Week"}
+                            <Tx>{n === 1 ? "Day" : "Week"}</Tx>
                         </Link>
                     ))}
                 </div>
             </div>
-            <ul className="flex flex-wrap gap-3 text-caption text-ink-3" aria-label="Legend">
+            <ul className="flex flex-wrap gap-3 text-caption text-ink-3" aria-label={tr("Legend")}>
                 {(["free", "full", "closed", "past"] as const).map((s) => (
                     <li key={s} className="flex items-center gap-1.5">
-                        <span className={cn("size-3 rounded border", CELL_CLASS[s])} /> {CELL_LABEL[s]}
+                        <span className={cn("size-3 rounded border", CELL_CLASS[s])} /> {cellText(CELL_LABEL[s])}
                     </li>
                 ))}
-                {shared && <li>· numbers = places left</li>}
+                {shared && <li><Tx>· numbers = places left</Tx></li>}
             </ul>
 
             {/* ---------- Grid ---------- */}
@@ -83,7 +88,7 @@ export default function AvailabilityGrid({ availability, from, days, baseHref, c
                 <div className="grid gap-3 overflow-x-auto sm:grid-cols-7">
                     {availability.days.map((d) => (
                         <div key={d.date} className="min-w-28">
-                            <p className={cn("mb-2 text-center text-small font-semibold", d.date === today ? "text-primary-600" : "text-ink-2")}>{dayLabel(d.date)}</p>
+                            <p className={cn("mb-2 text-center text-small font-semibold", d.date === today ? "text-primary-600" : "text-ink-2")}><Tx>{dayLabel(d.date)}</Tx></p>
                             <DayColumn day={d} shared={shared} onPick={onPick} />
                         </div>
                     ))}
@@ -93,7 +98,7 @@ export default function AvailabilityGrid({ availability, from, days, baseHref, c
             {/* Closures in view */}
             {availability.closures.length > 0 && (
                 <p className="text-caption text-ink-3">
-                    Closed in this period: {availability.closures.map((c) => c.reason).join(" · ")}
+                    <Tx>Closed in this period:</Tx> {availability.closures.map((c) => c.reason).join(" · ")}
                 </p>
             )}
         </div>
@@ -102,7 +107,7 @@ export default function AvailabilityGrid({ availability, from, days, baseHref, c
 
 // The cells of one day (+ the office's bookings of that day)
 function DayColumn({ day, shared, onPick, wide }: { day?: AvailabilityDay; shared: boolean; onPick?: AvailabilityGridProps["onPick"]; wide?: boolean }) {
-    if (!day || day.cells.length === 0) return <p className="rounded-control border border-dashed border-border px-3 py-4 text-center text-small text-ink-3">Closed all day</p>;
+    if (!day || day.cells.length === 0) return <p className="rounded-control border border-dashed border-border px-3 py-4 text-center text-small text-ink-3"><Tx>Closed all day</Tx></p>;
     return (
         <div className="space-y-3">
             <ul className={cn("grid gap-1.5", wide ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6" : "grid-cols-1")}>
@@ -116,9 +121,9 @@ function DayColumn({ day, shared, onPick, wide }: { day?: AvailabilityDay; share
             {/* Office: who booked that day */}
             {wide && day.bookings && (
                 <div className="rounded-control border border-border">
-                    <p className="border-b border-border px-3 py-2 text-small font-semibold text-ink">Bookings this day ({day.bookings.length})</p>
+                    <p className="border-b border-border px-3 py-2 text-small font-semibold text-ink"><Tx>Bookings this day ({day.bookings.length})</Tx></p>
                     {day.bookings.length === 0 ? (
-                        <p className="px-3 py-3 text-small text-ink-3">No bookings.</p>
+                        <p className="px-3 py-3 text-small text-ink-3"><Tx>No bookings.</Tx></p>
                     ) : (
                         <ul className="divide-y divide-border">
                             {day.bookings.map((b) => (
@@ -131,7 +136,7 @@ function DayColumn({ day, shared, onPick, wide }: { day?: AvailabilityDay; share
                                     </Link>
                                     <span className="flex-1 text-ink-2">
                                         {b.residentName} · {b.unitNumber}
-                                        {b.pax > 1 && <span className="text-ink-3"> · {b.pax} people</span>}
+                                        {b.pax > 1 && <span className="text-ink-3"> <Tx>· {b.pax} people</Tx></span>}
                                     </span>
                                     <Badge tone={BOOKING_STATUS_TONE[b.status]} dot>
                                         {BOOKING_STATUS_LABEL[b.status]}
@@ -153,7 +158,7 @@ function CellBox({ cell, shared, onClick }: { cell: Cell; shared: boolean; onCli
             <span className="font-semibold">
                 {cell.start}–{cell.end}
             </span>
-            <span className="block text-caption">{cell.state === "free" && shared ? `${cell.left} left` : CELL_LABEL[cell.state]}</span>
+            <span className="block text-caption">{cellText(cell.state === "free" && shared ? `${cell.left} left` : CELL_LABEL[cell.state])}</span>
         </>
     );
     const cls = cn("block w-full rounded-control border px-2 py-1.5 text-start text-small", CELL_CLASS[cell.state]);

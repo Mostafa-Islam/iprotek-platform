@@ -13,6 +13,7 @@ import { myMessageFileUrl, newsletterFileUrl } from "../paths";
 import { MAX_NEWSLETTER_FILE_MB, MAX_NEWSLETTER_FILES, MAX_NEWSLETTER_TOTAL_MB, type StoredFile } from "../types";
 import { useAction } from "../use-action";
 import { SECONDARY_BUTTON } from "./parts";
+import { Tx, useTr } from "@/i18n/tx";
 
 export default function NewsletterFiles({ newsletterId, files, canEdit }: { newsletterId: string; files: StoredFile[]; canEdit: boolean }) {
     const input = useRef<HTMLInputElement>(null);
@@ -35,7 +36,7 @@ export default function NewsletterFiles({ newsletterId, files, canEdit }: { news
 
     return (
         <SectionCard icon={Paperclip} title="Attachments" description={`PDF or image · up to ${MAX_NEWSLETTER_FILES} files of ${MAX_NEWSLETTER_FILE_MB} MB, ${MAX_NEWSLETTER_TOTAL_MB} MB in total${used ? ` · ${formatFileSize(used)} used` : ""}`}>
-            {files.length === 0 ? <p className="text-small text-ink-3">No files.</p> : <FileList files={files} urlBase={{ kind: "office", id: newsletterId }} onRemove={canEdit && !pending ? (f) => run(() => removeNewsletterFile(newsletterId, f.id)) : undefined} />}
+            {files.length === 0 ? <p className="text-small text-ink-3"><Tx>No files.</Tx></p> : <FileList files={files} urlBase={{ kind: "office", id: newsletterId }} onRemove={canEdit && !pending ? (f) => run(() => removeNewsletterFile(newsletterId, f.id)) : undefined} />}
             {canEdit && files.length < MAX_NEWSLETTER_FILES && (
                 <div className="mt-4">
                     <input
@@ -50,13 +51,13 @@ export default function NewsletterFiles({ newsletterId, files, canEdit }: { news
                         }}
                     />
                     <button type="button" onClick={() => input.current?.click()} disabled={pending} className={SECONDARY_BUTTON}>
-                        {pending ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} Add files
+                        {pending ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} <Tx>Add files</Tx>
                     </button>
                 </div>
             )}
             {error && (
                 <p role="alert" className="mt-3 text-small text-danger">
-                    {error}
+                    <Tx>{error}</Tx>
                 </p>
             )}
         </SectionCard>
@@ -67,6 +68,7 @@ export default function NewsletterFiles({ newsletterId, files, canEdit }: { news
 type FileListProps = { files: StoredFile[]; urlBase: { kind: "office" | "resident"; id: string }; onRemove?: (file: StoredFile) => void };
 
 export function FileList({ files, urlBase, onRemove }: FileListProps) {
+    const tr = useTr();
     const urlOf = urlBase.kind === "office" ? newsletterFileUrl : myMessageFileUrl;
     return (
         <ul className="space-y-2">
@@ -80,7 +82,7 @@ export function FileList({ files, urlBase, onRemove }: FileListProps) {
                         </a>
                         <span className="text-caption text-ink-3">{formatFileSize(f.size)}</span>
                         {onRemove && (
-                            <button type="button" onClick={() => onRemove(f)} aria-label={`Remove ${f.fileName}`} className="rounded p-1 text-ink-3 hover:bg-danger-soft hover:text-danger">
+                            <button type="button" onClick={() => onRemove(f)} aria-label={tr(`Remove ${f.fileName}`)} className="rounded p-1 text-ink-3 hover:bg-danger-soft hover:text-danger">
                                 <X className="size-4" />
                             </button>
                         )}

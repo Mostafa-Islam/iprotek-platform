@@ -12,6 +12,7 @@ import PhotoGrid, { type GridPhoto } from "@/components/ui/photo-grid";
 import { deleteWorkRequestPhoto } from "../actions";
 import { photoUrl } from "../paths";
 import type { WorkRequestPhoto } from "../types";
+import { Tx } from "@/i18n/tx";
 
 type PhotoGalleryProps = { requestId: string; photos: WorkRequestPhoto[]; canRemove: boolean };
 
@@ -36,7 +37,7 @@ export default function PhotoGallery({ requestId, photos, canRemove }: PhotoGall
             <ConfirmDialog
                 open={!!confirm}
                 title="Remove photo?"
-                message={<>Remove &quot;{confirm?.fileName}&quot; from this request?</>}
+                message={<><Tx>Remove &quot;{confirm?.fileName}&quot; from this request?</Tx></>}
                 confirmLabel="Remove"
                 pending={pending}
                 error={error}

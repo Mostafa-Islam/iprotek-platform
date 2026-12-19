@@ -7,11 +7,12 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronRight, Home, PanelLeft } from "lucide-react";
+import { ChevronRight, Home, PanelLeft } from "lucide-react";
 
 type TopbarProps = {
     userMenu?: React.ReactNode;   // real logged-in user + logout (server component from the layout)
     onToggle: () => void;         // collapses/expands the sidebar
+    bell?: React.ReactNode;       // notifications (company portal only; the Super Admin portal has none)
     homeHref?: string;            // 🏠 link (company portal: /dashboard, Super Admin portal: /platform)
 };
 
@@ -19,7 +20,7 @@ type TopbarProps = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const format = (s: string) => (UUID.test(s) ? "Details" : s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 
-export default function Topbar({ userMenu, onToggle, homeHref = "/dashboard" }: TopbarProps) {
+export default function Topbar({ userMenu, bell, onToggle, homeHref = "/dashboard" }: TopbarProps) {
     // "/locations/units" → ["locations", "units"] for the breadcrumb
     const pathname = usePathname();
     const segments = pathname.split("/").filter(Boolean);
@@ -50,10 +51,8 @@ export default function Topbar({ userMenu, onToggle, homeHref = "/dashboard" }: 
 
             {/* Right side — ms-auto pushes it to the end */}
             <div className="ms-auto flex items-center gap-4">
-                {/* Notifications: no count until real notifications exist (both portals use this topbar) */}
-                <button type="button" aria-label="Notifications (coming soon)" title="Notifications (coming soon)" className="relative rounded-control p-2 text-ink-2 hover:bg-primary-50">
-                    <Bell className="size-5" />
-                </button>
+                {/* My notifications with the number of unread ones (Step 44) */}
+                {bell}
 
                 {/* Logged-in user: avatar, name, company, logout */}
                 {userMenu}

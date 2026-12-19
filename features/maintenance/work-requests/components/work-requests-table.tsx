@@ -19,8 +19,9 @@ import { inputClass } from "@/components/ui/form/field";
 import { cn } from "@/lib/utils";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_OPTIONS, WO_PRIORITY_TONE, WO_STATUS_LABEL } from "../../work-orders/tones";
 import { DEFECT_STATUS_LABEL } from "../../defects/tones";
-import { WR_STATUS_LABEL, WR_STATUS_OPTIONS, WR_STATUS_TONE } from "../tones";
+import { WR_SOURCE_LABEL, WR_STATUS_LABEL, WR_STATUS_OPTIONS, WR_STATUS_TONE } from "../tones";
 import type { WorkRequest, WorkRequestStatus } from "../types";
+import { Tx, useTr } from "@/i18n/tx";
 
 const col = columnHelper<WorkRequest>();
 
@@ -33,6 +34,7 @@ type WorkRequestsTableProps = {
 };
 
 export default function WorkRequestsTable({ data, showRequester }: WorkRequestsTableProps) {
+    const tr = useTr();
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
     // Filter options from the rows
@@ -70,7 +72,9 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                         <div className="max-w-72">
                             <p className="truncate font-semibold text-ink">{row.original.title}</p>
                             {row.original.categoryName && <Badge tone={row.original.categoryColor ?? "neutral"}>{row.original.categoryName}</Badge>}
-                            {row.original.photoCount > 0 && <span className="ms-2 text-caption text-ink-3">{row.original.photoCount} photo(s)</span>}
+                            {row.original.kind === "ENQUIRY" && <Badge tone="indigo" className="ms-1">Question</Badge>}
+                            {WR_SOURCE_LABEL[row.original.source] && <Badge tone="teal" className="ms-1">{WR_SOURCE_LABEL[row.original.source]}</Badge>}
+                            {row.original.photoCount > 0 && <span className="ms-2 text-caption text-ink-3"><Tx>{row.original.photoCount} photo(s)</Tx></span>}
                         </div>
                     ),
                 }),
@@ -83,7 +87,7 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                               cell: ({ row }) => (
                                   <div>
                                       <p className="font-medium text-ink">{row.original.requesterName}</p>
-                                      <p className="text-caption text-ink-3">{row.original.requesterResidentId ? "Resident" : row.original.requesterStaffId ? "Staff" : "Admin"}</p>
+                                      <p className="text-caption text-ink-3"><Tx>{row.original.requesterResidentId ? "Resident" : row.original.requesterStaffId ? "Staff" : "Admin"}</Tx></p>
                                   </div>
                               ),
                           }),
@@ -92,11 +96,11 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
 
                 col.accessor((r) => [r.buildingName, r.levelName, r.unitNumber].filter(Boolean).join(" "), {
                     id: "location",
-                    header: () => <span>Location</span>,
+                    header: () => <span><Tx>Location</Tx></span>,
                     cell: ({ row }) => (
                         <div>
                             <p className="font-medium text-ink">{row.original.buildingName}</p>
-                            <p className="text-caption text-ink-3">{[row.original.levelName, row.original.unitNumber].filter(Boolean).join(" • ") || "Whole building"}</p>
+                            <p className="text-caption text-ink-3"><Tx>{[row.original.levelName, row.original.unitNumber].filter(Boolean).join(" • ") || "Whole building"}</Tx></p>
                         </div>
                     ),
                     enableSorting: false,
@@ -119,12 +123,12 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                             </Badge>
                             {row.original.workOrder && (
                                 <p className="mt-1 text-caption text-ink-3">
-                                    <span className="font-mono">{row.original.workOrder.woNumber}</span> · {WO_STATUS_LABEL[row.original.workOrder.status]}
+                                    <span className="font-mono">{row.original.workOrder.woNumber}</span> <Tx>· {WO_STATUS_LABEL[row.original.workOrder.status]}</Tx>
                                 </p>
                             )}
                             {row.original.defect && (
                                 <p className="mt-1 text-caption text-ink-3">
-                                    <span className="font-mono">{row.original.defect.defectNumber}</span> · {DEFECT_STATUS_LABEL[row.original.defect.status]}
+                                    <span className="font-mono">{row.original.defect.defectNumber}</span> <Tx>· {DEFECT_STATUS_LABEL[row.original.defect.status]}</Tx>
                                 </p>
                             )}
                         </div>
@@ -144,7 +148,7 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
 
                 col.display({
                     id: "actions",
-                    header: () => <span>View</span>,
+                    header: () => <span><Tx>View</Tx></span>,
                     cell: ({ row }) => (
                         <Link
                             href={`/work-requests/${row.original.id}`}
@@ -192,10 +196,10 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                 <div className="relative">
                     <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
                     <input
-                        aria-label="Search requests"
+                        aria-label={tr("Search requests")}
                         value={filters.search}
                         onChange={(e) => set("search", e.target.value)}
-                        placeholder={showRequester ? "Search number, title, requester" : "Search number or title"}
+                        placeholder={tr(showRequester ? "Search number, title, requester" : "Search number or title")}
                         className={cn(inputClass, "h-9 w-64 ps-9")}
                     />
                 </div>
@@ -204,7 +208,7 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                 <FilterSelect label="Priorities" value={filters.priority} options={WO_PRIORITY_OPTIONS} onChange={(v) => set("priority", v)} />
                 {active && (
                     <button type="button" onClick={() => setFilters(NO_FILTERS)} className="h-9 px-2 text-small font-medium text-primary-600 hover:underline">
-                        Clear filters
+                        <Tx>Clear filters</Tx>
                     </button>
                 )}
             </div>
@@ -216,8 +220,8 @@ export default function WorkRequestsTable({ data, showRequester }: WorkRequestsT
                 emptyState={
                     <div className="flex flex-col items-center gap-2">
                         <ClipboardList className="size-8 text-ink-3" />
-                        <p className="font-medium text-ink">No requests found</p>
-                        <p className="text-small">{showRequester ? "Try changing the filters." : "Send a new request when something needs fixing."}</p>
+                        <p className="font-medium text-ink"><Tx>No requests found</Tx></p>
+                        <p className="text-small"><Tx>{showRequester ? "Try changing the filters." : "Send a new request when something needs fixing."}</Tx></p>
                     </div>
                 }
             />

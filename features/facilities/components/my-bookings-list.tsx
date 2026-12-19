@@ -18,6 +18,7 @@ import { cancelMyBooking } from "../actions";
 import { windowText } from "../slots";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE, KIND_ICON } from "../tones";
 import type { MyBooking } from "../types";
+import { Tx } from "@/i18n/tx";
 
 export default function MyBookingsList({ bookings, canBook }: { bookings: MyBooking[]; canBook: boolean }) {
     const tz = useTimeZone();
@@ -39,7 +40,7 @@ export default function MyBookingsList({ bookings, canBook }: { bookings: MyBook
                 action={
                     canBook ? (
                         <Link href="/book" className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700">
-                            <CalendarPlus className="size-4" /> Book a facility
+                            <CalendarPlus className="size-4" /> <Tx>Book a facility</Tx>
                         </Link>
                     ) : undefined
                 }
@@ -74,24 +75,24 @@ export default function MyBookingsList({ bookings, canBook }: { bookings: MyBook
                         {BOOKING_STATUS_LABEL[b.status]}
                     </Badge>
                 </div>
-                <p className="font-medium text-ink">{windowText(b.startsAt, b.endsAt, tz)}</p>
+                <p className="font-medium text-ink"><Tx>{windowText(b.startsAt, b.endsAt, tz)}</Tx></p>
                 <p className="mt-1 flex flex-wrap items-center gap-3 text-small text-ink-2">
                     <span className="flex items-center gap-1">
-                        <Users className="size-4 text-ink-3" /> {b.residentName}
-                        {b.guests > 0 && ` + ${b.guests} guest(s)`}
+                        <Users className="size-4 text-ink-3" /> <Tx>{b.residentName}
+                        {b.guests > 0 && ` + ${b.guests} guest(s)`}</Tx>
                     </span>
-                    {b.fee !== undefined && <span>Fee {formatMoney(b.fee)}</span>}
-                    {b.deposit !== undefined && <span>Deposit {formatMoney(b.deposit)}</span>}
+                    {b.fee !== undefined && <span><Tx>Fee {formatMoney(b.fee)}</Tx></span>}
+                    {b.deposit !== undefined && <span><Tx>Deposit {formatMoney(b.deposit)}</Tx></span>}
                 </p>
-                {b.reason && (b.status === "REJECTED" || b.status === "CANCELLED") && <p className="mt-2 text-caption text-ink-3">Reason: {b.reason}</p>}
-                {b.closureFlag && <p className="mt-2 text-caption font-medium text-warning-ink">The facility is closed at this time — the office will contact you.</p>}
+                {b.reason && (b.status === "REJECTED" || b.status === "CANCELLED") && <p className="mt-2 text-caption text-ink-3"><Tx>Reason: {b.reason}</Tx></p>}
+                {b.closureFlag && <p className="mt-2 text-caption font-medium text-warning-ink"><Tx>The facility is closed at this time — the office will contact you.</Tx></p>}
                 {b.canCancel ? (
                     <button type="button" onClick={() => (setError(null), setCancelling(b))} className="mt-4 inline-flex h-9 items-center gap-2 rounded-control border border-border px-4 text-small font-medium text-danger-ink hover:bg-danger-soft">
-                        <Ban className="size-4" /> Cancel booking
+                        <Ban className="size-4" /> <Tx>Cancel booking</Tx>
                     </button>
                 ) : (
                     (b.status === "REQUESTED" || b.status === "CONFIRMED") &&
-                    new Date(b.startsAt).getTime() > now && <p className="mt-3 text-caption text-ink-3">Less than {b.cancelCutoffHours} hour(s) to go — call the office to cancel.</p>
+                    new Date(b.startsAt).getTime() > now && <p className="mt-3 text-caption text-ink-3"><Tx>Less than {b.cancelCutoffHours} hour(s) to go — call the office to cancel.</Tx></p>
                 )}
             </li>
         );
@@ -100,12 +101,12 @@ export default function MyBookingsList({ bookings, canBook }: { bookings: MyBook
     return (
         <>
             <section className="space-y-3">
-                <h2 className="text-h3 font-semibold text-ink">Upcoming ({upcoming.length})</h2>
-                {upcoming.length === 0 ? <p className="text-small text-ink-3">Nothing booked ahead.</p> : <ul className="grid gap-4 md:grid-cols-2">{upcoming.map(card)}</ul>}
+                <h2 className="text-h3 font-semibold text-ink"><Tx>Upcoming ({upcoming.length})</Tx></h2>
+                {upcoming.length === 0 ? <p className="text-small text-ink-3"><Tx>Nothing booked ahead.</Tx></p> : <ul className="grid gap-4 md:grid-cols-2">{upcoming.map(card)}</ul>}
             </section>
             {past.length > 0 && (
                 <section className="mt-8 space-y-3">
-                    <h2 className="text-h3 font-semibold text-ink">Past and cancelled</h2>
+                    <h2 className="text-h3 font-semibold text-ink"><Tx>Past and cancelled</Tx></h2>
                     <ul className="grid gap-4 md:grid-cols-2">{past.map(card)}</ul>
                 </section>
             )}
@@ -113,7 +114,7 @@ export default function MyBookingsList({ bookings, canBook }: { bookings: MyBook
             <ConfirmDialog
                 open={!!cancelling}
                 title="Cancel booking"
-                message={<>Cancel {cancelling?.facilityName}, {cancelling ? windowText(cancelling.startsAt, cancelling.endsAt, tz) : ""}?</>}
+                message={<><Tx>Cancel {cancelling?.facilityName}, {cancelling ? windowText(cancelling.startsAt, cancelling.endsAt, tz) : ""}?</Tx></>}
                 confirmLabel="Cancel booking"
                 pending={pending}
                 error={error}

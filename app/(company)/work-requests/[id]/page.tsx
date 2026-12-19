@@ -24,15 +24,16 @@ import RequesterActions from "@/features/maintenance/work-requests/components/re
 import ReviewActions from "@/features/maintenance/work-requests/components/review-actions";
 import { getWorkRequest, getWorkRequestFormOptions } from "@/features/maintenance/work-requests/data";
 import { OPEN_REQUEST_STATUSES } from "@/features/maintenance/work-requests/status";
-import { WR_STATUS_LABEL, WR_STATUS_TONE } from "@/features/maintenance/work-requests/tones";
+import { WR_SOURCE_LABEL, WR_STATUS_LABEL, WR_STATUS_TONE } from "@/features/maintenance/work-requests/tones";
 import { MAX_PHOTOS } from "@/features/maintenance/work-requests/types";
 import { getWorkOrderFormOptions } from "@/features/maintenance/work-orders/data";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE } from "@/features/maintenance/work-orders/tones";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: the URL "id" is read inside <Suspense> (Cache Components)
 export default function WorkRequestDetailPage({ params }: PageProps<"/work-requests/[id]">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading request…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading request…</Tx></p>}>
             <WorkRequestDetail params={params} />
         </Suspense>
     );
@@ -74,6 +75,8 @@ async function WorkRequestDetail({ params }: { params: Promise<{ id: string }> }
                             {WR_STATUS_LABEL[request.status]}
                         </Badge>
                         {request.priority && <Badge tone={WO_PRIORITY_TONE[request.priority]}>{WO_PRIORITY_LABEL[request.priority]} priority</Badge>}
+                        {request.kind === "ENQUIRY" && <Badge tone="indigo">Question</Badge>}
+                        {!mine && WR_SOURCE_LABEL[request.source] && <Badge tone="teal">{WR_SOURCE_LABEL[request.source]}</Badge>}
                     </>
                 }
                 actions={

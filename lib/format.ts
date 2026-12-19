@@ -11,6 +11,8 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
 // Used until the company's own time zone is known (and for companies that never set one)
 export const DEFAULT_TIME_ZONE = "Asia/Qatar";
 
@@ -43,6 +45,18 @@ export function formatDate(iso: string, tz: string = DEFAULT_TIME_ZONE): string 
 export function formatDateTime(iso: string, tz: string = DEFAULT_TIME_ZONE): string {
     const { y, m, d, hh, mm } = zonedParts(iso, tz);
     return `${d} ${MONTHS[m - 1]} ${y}, ${hh}:${mm}`;
+}
+
+// The resident app in two languages (Step 44): "25 Nov 2026" / "25 نوفمبر 2026" (Arabic month names as used in Qatar, Western digits)
+export function formatDateIn(locale: "en" | "ar", iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    if (locale === "en") return formatDate(iso, tz);
+    const { y, m, d } = zonedParts(iso, tz);
+    return `${d} ${MONTHS_AR[m - 1]} ${y}`;
+}
+
+// "2 Dec 2026, 08:15" / "2 ديسمبر 2026، 08:15"
+export function formatDateTimeIn(locale: "en" | "ar", iso: string, tz: string = DEFAULT_TIME_ZONE): string {
+    return locale === "en" ? formatDateTime(iso, tz) : `${formatDateIn("ar", iso, tz)}، ${formatTime(iso, tz)}`;
 }
 
 // "2026-12-02T05:15:00Z" → "08:15" (time only, company time zone — e.g. the weather reading)

@@ -3,6 +3,7 @@
  * Purpose: Standard page title block — blue title, gray subtitle, action buttons on the right.
  * Used at the top of every list and detail page.
  */
+import { Tx } from "@/i18n/tx";
 type PageHeaderProps = {
     title: string;
     description?: string;
@@ -14,8 +15,8 @@ export default function PageHeader({ title, description, actions }: PageHeaderPr
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             {/* Title + subtitle */}
             <div>
-                <h1 className="text-h1 font-bold text-primary-600">{title}</h1>
-                {description && <p className="mt-1 text-ink-2">{description}</p>}
+                <h1 className="text-h1 font-bold text-primary-600"><Tx>{title}</Tx></h1>
+                {description && <p className="mt-1 text-ink-2"><Tx>{description}</Tx></p>}
             </div>
 
             {/* Actions on the right */}

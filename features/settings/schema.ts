@@ -169,4 +169,37 @@ export const toInspectionsForm = (s: InspectionsSettings): InspectionsFormValues
 export const toInspectionsSettings = (v: InspectionsFormValues): InspectionsSettings => ({ emailSignedForm: v.emailSignedForm, rooms: v.rooms.map((r) => ({ name: r.name.trim(), items: lines(r.items) })), keys: lines(v.keys) });
 
 // Key → value type (used by data.ts / actions.ts)
-export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails; "communication-emails": CommunicationEmails; ratings: RatingsSettings; services: ServicesSettings; inspections: InspectionsSettings };
+// ---------- "notifications" (core), "assistant", "whatsapp" — Step 44, same limits as the API ----------
+
+export const notificationsSettingsSchema = z.object({ emails: z.boolean(), eventReminderHours: z.int("Whole number").min(1, "At least 1").max(72, "At most 72") });
+export type NotificationsSettings = z.infer<typeof notificationsSettingsSchema>;
+
+export const ASSISTANT_MODELS = [
+    { value: "claude-haiku-5-5", label: "Claude Haiku 5.5 (default)" },
+    { value: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+    { value: "claude-opus-5-5", label: "Claude Opus 5.5" },
+] as const;
+
+export const assistantSettingsSchema = z.object({
+    enabled: z.boolean(),
+    provider: z.enum(["anthropic", "fake"]),
+    model: z.enum(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]),
+    dailyLimit: z.int("Whole number").min(1, "At least 1").max(200, "At most 200"),
+    tone: z.string().trim().max(2000, "Maximum 2000 characters"),
+    showAmounts: z.boolean(),
+});
+export type AssistantSettings = z.infer<typeof assistantSettingsSchema>;
+
+const templateName = z.string().trim().regex(/^[a-z0-9_]*$/, "Small letters, numbers and _ only");
+export const whatsappSettingsSchema = z.object({
+    enabled: z.boolean(),
+    provider: z.enum(["meta", "fake"]),
+    phoneNumberId: z.string().trim().max(50).regex(/^\d*$/, "Digits only"),
+    displayNumber: z.string().trim().max(30, "Maximum 30 characters"),
+    notifications: z.boolean(),
+    templates: z.object({ approved: templateName, converted: templateName, done: templateName, rejected: templateName }),
+    templateLanguage: z.string().trim().min(2, "e.g. en").max(10),
+});
+export type WhatsAppSettings = z.infer<typeof whatsappSettingsSchema>;
+
+export type SettingValues = { general: GeneralSettings; "work-orders": WorkOrderSettings; defects: DefectSettings; leasing: LeasingSettings; rent: RentSettings; email: EmailSettings; "leasing-emails": LeasingEmails; "communication-emails": CommunicationEmails; ratings: RatingsSettings; services: ServicesSettings; inspections: InspectionsSettings; notifications: NotificationsSettings; assistant: AssistantSettings; whatsapp: WhatsAppSettings };

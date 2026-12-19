@@ -23,6 +23,9 @@ export const MODULES = {
     leasing: "Leasing & Contracts", // Step 38 (replaced the "tenants" placeholder)
     communication: "Communication", // Step 42
     services: "Resident Services", // Step 43
+    privileges: "Privileges & Classes", // Step 44
+    assistant: "AI Assistant", // Step 44
+    whatsapp: "WhatsApp", // Step 44
     reports: "Reports",
     audit: "Audit Log",
     settings: "Settings", // core: company settings
@@ -139,6 +142,21 @@ export const MODULE_FEATURES: Record<ModuleKey, Feature[]> = {
         { key: "inspections", label: "Move-in / Move-out Forms", actions: ["view", "create", "edit", "approve"] },
         { key: "my-inspections", label: "My Forms (residents)", actions: ["view"] },
     ],
+    // Privileges & Classes (Step 44). Cards: Add / Edit / Delete = tiers, partners, offers · Edit = also give, renew and end cards, make a
+    // partner's page link. Classes: Edit = also attendees, attendance, cancel a date · Export = the attendee list
+    privileges: [
+        { key: "privileges", label: "Privilege Cards & Partners", actions: CRUD },
+        { key: "classes", label: "Classes", actions: CRUD },
+        { key: "my-privileges", label: "My Card & Classes (residents)", actions: ["view", "create"] },
+    ],
+    // AI assistant (Step 44). Transcripts = what residents wrote (personal data, every opening is in the audit log; never the Auditor)
+    assistant: [
+        { key: "assistant", label: "Assistant: Knowledge & Usage", actions: ["view", "edit"] },
+        { key: "assistant-transcripts", label: "Assistant Conversations", actions: ["view"] },
+        { key: "my-assistant", label: "Ask the Assistant (residents)", actions: ["view", "create"] },
+    ],
+    // WhatsApp (Step 44): phone numbers and messages = personal data, never the Auditor; Edit = reply
+    whatsapp: [{ key: "whatsapp", label: "WhatsApp Inbox", actions: ["view", "edit"] }],
     reports: [{ key: "reports", label: "Reports", actions: ["view", "export"] }],
     audit: [{ key: "audit-log", label: "Audit Log", actions: ["view", "export"] }],
     // Only "Full Access" edits settings by default

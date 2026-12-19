@@ -102,7 +102,7 @@ async function CompanyDetailContent({ params }: Pick<PageProps<"/platform/compan
                         id: "modules",
                         label: "Modules",
                         count: company.modules.filter((m) => m.active).length,
-                        content: <CompanyModules companyId={company.id} modules={company.modules} canEdit={can.modules} />,
+                        content: <CompanyModules companyId={company.id} modules={company.modules} assistantKeyAllowed={company.assistantKeyAllowed} canEdit={can.modules} />,
                     },
                     {
                         id: "usage",

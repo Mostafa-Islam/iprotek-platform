@@ -121,6 +121,12 @@ export async function apiFetchRaw(path: string): Promise<Response> {
     return fetch(`${API_URL}${path}`, { headers: (await auth(path)).headers });
 }
 
+// POST whose answer is streamed (the assistant's chat, Step 44): the response as it is. "signal" stops it when the browser leaves
+export async function apiStream(path: string, body: string, signal: AbortSignal): Promise<Response> {
+    const { headers } = await auth(path);
+    return fetch(`${API_URL}${path}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body, signal, cache: "no-store" });
+}
+
 // Shortcut for POST (kept so existing actions don't change)
 export function apiPost<T>(path: string, body: unknown): Promise<ApiResult<T>> {
     return apiSend<T>("POST", path, body);

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { orderService } from "../actions";
 import { priceText, shiftDate } from "../tones";
 import type { OfferedService, Slot, Slots } from "../types";
+import { Tx, useTr } from "@/i18n/tx";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const arrow = "grid size-9 place-items-center rounded-control border border-border bg-surface text-ink-2 hover:bg-bg aria-disabled:pointer-events-none aria-disabled:opacity-40";
@@ -25,6 +26,7 @@ const arrow = "grid size-9 place-items-center rounded-control border border-bord
 type Pick = { date: string; slot: Slot };
 
 export default function OrderPanel({ service, slots, canOrder }: { service: OfferedService; slots: Slots; canOrder: boolean }) {
+    const tr = useTr();
     const [pick, setPick] = useState<Pick | null>(null);
     const from = slots.days[0].date;
     const href = (date: string) => `/order-service/${service.id}?from=${date}`;
@@ -33,14 +35,14 @@ export default function OrderPanel({ service, slots, canOrder }: { service: Offe
         <>
             {/* ---------- Week ---------- */}
             <div className="mb-4 flex items-center gap-2">
-                <Link href={href(shiftDate(from, -7))} aria-label="Earlier" aria-disabled={from <= slots.today} tabIndex={from <= slots.today ? -1 : undefined} className={arrow}>
+                <Link href={href(shiftDate(from, -7))} aria-label={tr("Earlier")} aria-disabled={from <= slots.today} tabIndex={from <= slots.today ? -1 : undefined} className={arrow}>
                     <ChevronLeft className="size-4 rtl:rotate-180" />
                 </Link>
-                <Link href={href(shiftDate(from, 7))} aria-label="Later" aria-disabled={shiftDate(from, 7) > slots.lastDay} tabIndex={shiftDate(from, 7) > slots.lastDay ? -1 : undefined} className={arrow}>
+                <Link href={href(shiftDate(from, 7))} aria-label={tr("Later")} aria-disabled={shiftDate(from, 7) > slots.lastDay} tabIndex={shiftDate(from, 7) > slots.lastDay ? -1 : undefined} className={arrow}>
                     <ChevronRight className="size-4 rtl:rotate-180" />
                 </Link>
                 <p className="ms-2 font-semibold text-ink">
-                    {formatDate(from)} – {formatDate(slots.days.at(-1)!.date)}
+                    <Tx>{formatDate(from)} – {formatDate(slots.days.at(-1)!.date)}</Tx>
                 </p>
             </div>
 
@@ -48,10 +50,10 @@ export default function OrderPanel({ service, slots, canOrder }: { service: Offe
                 {slots.days.map((d) => (
                     <section key={d.date} className="rounded-card border border-border bg-surface p-3">
                         <h2 className="mb-2 text-small font-semibold text-ink">
-                            {DAYS[new Date(`${d.date}T00:00:00Z`).getUTCDay()]} {formatDate(d.date)}
+                            <Tx>{DAYS[new Date(`${d.date}T00:00:00Z`).getUTCDay()]} {formatDate(d.date)}</Tx>
                         </h2>
                         {d.cells.length === 0 || d.date > slots.lastDay ? (
-                            <p className="text-caption text-ink-3">{d.cells.length === 0 ? "Closed" : "Not open yet"}</p>
+                            <p className="text-caption text-ink-3"><Tx>{d.cells.length === 0 ? "Closed" : "Not open yet"}</Tx></p>
                         ) : (
                             <div className="grid grid-cols-3 gap-2 sm:grid-cols-2">
                                 {d.cells.map((c) => (
@@ -66,7 +68,7 @@ export default function OrderPanel({ service, slots, canOrder }: { service: Offe
                                         )}
                                     >
                                         {c.start}
-                                        {c.state === "full" && <span className="block text-caption">Full</span>}
+                                        {c.state === "full" && <span className="block text-caption"><Tx>Full</Tx></span>}
                                     </button>
                                 ))}
                             </div>
@@ -120,9 +122,9 @@ function OrderDialog({ service, pick, onClose }: { service: OfferedService; pick
                     <textarea id="notes" rows={3} value={v.notes} maxLength={1000} onChange={(e) => setV({ ...v, notes: e.target.value })} className={cn(inputClass, "py-2")} />
                 </Field>
                 <ul className="space-y-1 rounded-control bg-bg px-4 py-3 text-caption text-ink-2">
-                    <li>• Price: {priceText(service.price)}{service.price !== null && " — the office puts it on your bill"}</li>
-                    {service.requiresApproval && <li>• The office confirms your order — you see it in My Services.</li>}
-                    <li>• You can cancel up to {service.cancelCutoffHours} hour(s) before the start.</li>
+                    <li><Tx>• Price: {priceText(service.price)}{service.price !== null && " — the office puts it on your bill"}</Tx></li>
+                    {service.requiresApproval && <li><Tx>• The office confirms your order — you see it in My Services.</Tx></li>}
+                    <li><Tx>• You can cancel up to {service.cancelCutoffHours} hour(s) before the start.</Tx></li>
                 </ul>
             </div>
             <DialogFooter label={service.requiresApproval ? "Send order" : "Order"} pending={pending} error={error} disabled={car && (!v.carPlate.trim() || !v.parkingSpot.trim())} onClose={onClose} />

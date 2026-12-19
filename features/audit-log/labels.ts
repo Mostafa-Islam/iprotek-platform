@@ -132,6 +132,17 @@ export const ENTITY_LABEL: Record<string, string> = {
     service: "Service",
     "service-request": "Service request",
     inspection: "Move-in / move-out form",
+    // Step 44
+    secret: "Key of an external service",
+    "notification-setting": "Notification settings",
+    "privilege-tier": "Card tier",
+    "privilege-card": "Privilege card",
+    "privilege-partner": "Partner",
+    "privilege-offer": "Partner offer",
+    "community-class": "Class",
+    knowledge: "Assistant knowledge",
+    "assistant-conversation": "Assistant conversation",
+    "whatsapp-contact": "WhatsApp conversation",
     "owner-report": "Owner report", // entity id = the agreement
     "audit-log": "Audit log",
 };

@@ -13,6 +13,7 @@ import { useAction } from "@/lib/use-action";
 import { cancelMyRequest } from "../actions";
 import { CATEGORY_ICON, priceText, REQUEST_STATUS_LABEL, REQUEST_STATUS_TONE, visitText } from "../tones";
 import type { MyRequest } from "../types";
+import { Tx } from "@/i18n/tx";
 
 const FINAL = ["DONE", "REJECTED", "CANCELLED"];
 
@@ -41,16 +42,16 @@ export default function MyRequestsList({ requests }: { requests: MyRequest[] }) 
                         {REQUEST_STATUS_LABEL[r.status]}
                     </Badge>
                 </div>
-                <p className="font-medium text-ink">{visitText(r.startsAt, r.endsAt, tz)}</p>
-                <p className="mt-1 text-small text-ink-2">{[priceText(r.price), r.carPlate && `${r.carPlate} at ${r.parkingSpot}`, r.assigneeName].filter(Boolean).join(" · ")}</p>
-                {r.reason && <p className="mt-2 text-caption text-ink-3">Reason: {r.reason}</p>}
-                {r.doneNotes && <p className="mt-2 text-caption text-ink-3">{r.doneNotes}</p>}
+                <p className="font-medium text-ink"><Tx>{visitText(r.startsAt, r.endsAt, tz)}</Tx></p>
+                <p className="mt-1 text-small text-ink-2"><Tx>{[priceText(r.price), r.carPlate && `\u2066${r.carPlate}\u2069 · ${r.parkingSpot}`, r.assigneeName].filter(Boolean).join(" · ")}</Tx></p>
+                {r.reason && <p className="mt-2 text-caption text-ink-3"><Tx>Reason: {r.reason}</Tx></p>}
+                {r.doneNotes && <p dir="auto" className="mt-2 text-caption text-ink-3">{r.doneNotes}</p>}
                 {r.canCancel ? (
                     <button type="button" onClick={() => (setError(null), setCancelling(r))} className="mt-4 inline-flex h-9 items-center gap-2 rounded-control border border-border px-4 text-small font-medium text-danger-ink hover:bg-danger-soft">
-                        <Ban className="size-4" /> Cancel
+                        <Ban className="size-4" /> <Tx>Cancel</Tx>
                     </button>
                 ) : (
-                    !FINAL.includes(r.status) && r.status !== "IN_PROGRESS" && <p className="mt-3 text-caption text-ink-3">Too late to cancel here (up to {r.cancelCutoffHours} hour(s) before) — call the office.</p>
+                    !FINAL.includes(r.status) && r.status !== "IN_PROGRESS" && <p className="mt-3 text-caption text-ink-3"><Tx>Too late to cancel here (up to {r.cancelCutoffHours} hour(s) before) — call the office.</Tx></p>
                 )}
             </li>
         );
@@ -59,12 +60,12 @@ export default function MyRequestsList({ requests }: { requests: MyRequest[] }) 
     return (
         <>
             <section className="space-y-3">
-                <h2 className="text-h3 font-semibold text-ink">Coming up ({open.length})</h2>
-                {open.length === 0 ? <p className="text-small text-ink-3">Nothing ordered.</p> : <ul className="grid gap-4 md:grid-cols-2">{open.map(card)}</ul>}
+                <h2 className="text-h3 font-semibold text-ink"><Tx>Coming up ({open.length})</Tx></h2>
+                {open.length === 0 ? <p className="text-small text-ink-3"><Tx>Nothing ordered.</Tx></p> : <ul className="grid gap-4 md:grid-cols-2">{open.map(card)}</ul>}
             </section>
             {past.length > 0 && (
                 <section className="mt-8 space-y-3">
-                    <h2 className="text-h3 font-semibold text-ink">Finished and cancelled</h2>
+                    <h2 className="text-h3 font-semibold text-ink"><Tx>Finished and cancelled</Tx></h2>
                     <ul className="grid gap-4 md:grid-cols-2">{past.map(card)}</ul>
                 </section>
             )}

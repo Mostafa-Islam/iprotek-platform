@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { FileIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx, useTr } from "@/i18n/tx";
 
 type FileDropProps = {
     icon: LucideIcon;
@@ -25,6 +26,7 @@ const formatSize = (bytes: number) =>
     bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 
 export default function FileDrop({ icon: Icon, title, hint, accept, value, onChange, multiple = true }: FileDropProps) {
+    const tr = useTr();
     const inputRef = useRef<HTMLInputElement>(null);
     const [dragging, setDragging] = useState(false); // highlight while a file is dragged over
 
@@ -60,9 +62,9 @@ export default function FileDrop({ icon: Icon, title, hint, accept, value, onCha
                 <span className="mb-3 grid size-12 place-items-center rounded-full bg-primary-100 text-primary-600">
                     <Icon className="size-5" />
                 </span>
-                <p className="font-medium text-ink">{title}</p>
-                <p className="mt-1 text-small text-ink-2">{multiple ? "Click or drag & drop multiple files" : "Click or drag & drop a file"}</p>
-                <p className="mt-0.5 text-caption text-ink-3">{hint}</p>
+                <p className="font-medium text-ink"><Tx>{title}</Tx></p>
+                <p className="mt-1 text-small text-ink-2"><Tx>{multiple ? "Click or drag & drop multiple files" : "Click or drag & drop a file"}</Tx></p>
+                <p className="mt-0.5 text-caption text-ink-3"><Tx>{hint}</Tx></p>
 
                 {/* Hidden real file input */}
                 <input
@@ -86,7 +88,7 @@ export default function FileDrop({ icon: Icon, title, hint, accept, value, onCha
                             <FileIcon className="size-4 text-ink-3" />
                             <span className="flex-1 truncate">{file.name}</span>
                             <span className="text-caption text-ink-3">{formatSize(file.size)}</span>
-                            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove file" className="rounded p-1 text-ink-3 hover:bg-danger-soft hover:text-danger">
+                            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={tr("Remove file")} className="rounded p-1 text-ink-3 hover:bg-danger-soft hover:text-danger">
                                 <X className="size-3.5" />
                             </button>
                         </li>

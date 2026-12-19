@@ -12,6 +12,7 @@ import Modal from "@/components/ui/modal";
 import { useOpenFromUrl } from "@/lib/use-open-from-url";
 import type { WorkRequestPreset } from "../payload";
 import type { WorkRequestFormOptions } from "../types";
+import { Tx } from "@/i18n/tx";
 import WorkRequestForm from "./work-request-form";
 
 type AddWorkRequestButtonProps = { options: WorkRequestFormOptions; defaultOpen?: boolean; preset?: WorkRequestPreset; label?: string };
@@ -36,7 +37,7 @@ export default function AddWorkRequestButton({ options, defaultOpen = false, pre
                 className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700"
             >
                 <Plus className="size-4" />
-                {label}
+                <Tx>{label}</Tx>
             </button>
 
             {/* Mounts only while open → always starts empty */}
@@ -57,7 +58,7 @@ export default function AddWorkRequestButton({ options, defaultOpen = false, pre
             {message && (
                 <div role="status" className="fixed end-6 bottom-6 z-50 flex items-center gap-2 rounded-control border border-success-line bg-success-soft px-4 py-3 text-small font-medium text-success-ink shadow-pop">
                     <CheckCircle2 className="size-4" />
-                    {message}
+                    <Tx>{message}</Tx>
                 </div>
             )}
         </>

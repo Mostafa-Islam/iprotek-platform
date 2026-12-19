@@ -70,7 +70,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     if (next && (kind === "platform" ? isPlatformPath(next) : !isPlatformPath(next))) redirect(next);
 
     // Otherwise: iProtek staff → Super Admin portal; company users → their portal
-    redirect(kind === "platform" ? "/platform" : "/locations/buildings");
+    redirect(kind === "platform" ? "/platform" : "/dashboard"); // every role has a dashboard; residents can't open /locations
 }
 
 // Ends an open support visit (if any), removes the cookies and goes back to the login page

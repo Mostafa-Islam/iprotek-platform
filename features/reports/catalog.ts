@@ -6,7 +6,7 @@
  *          the Maintenance module owns "/reports/:key", other modules have their own prefix). A new module adds its reports
  *          here as data; their pages live in the module.
  */
-import { Banknote, Bug, CalendarCheck, CalendarClock, CalendarRange, ClipboardList, DoorOpen, FileSpreadsheet, Gauge, Handshake, HardHat, Hourglass, Landmark, Package, PiggyBank, ReceiptText, Boxes, Star, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { Banknote, Bug, CalendarCheck, CalendarCheck2, CalendarClock, CalendarRange, ClipboardList, Crown, DoorOpen, FileSpreadsheet, Gauge, Handshake, HardHat, Hourglass, Landmark, Package, PiggyBank, ReceiptText, Boxes, Star, TicketPercent, UserRoundSearch, type LucideIcon } from "lucide-react";
 import type { ModuleKey } from "@/config/modules";
 
 export type ReportInfo = {
@@ -44,6 +44,10 @@ export const REPORTS: ReportInfo[] = [
     { key: "defects", title: "Contractor Defects (DLP)", description: "Defects reported after handover per contractor: open, overdue, fixed within the fix-by date, days to rectify, back-charges", module: "maintenance", icon: Bug },
     // Step 43 (core: work orders and service requests, whatever the company has; the API also needs ratings.view)
     { key: "ratings", title: "Ratings", description: "What residents say: average stars per technician, vendor, category and service, and the low ratings", module: "users", icon: Star, api: "/rating-reports/ratings" },
+    // Step 44 (Privileges & Classes)
+    { key: "card-holders", title: "Privilege Card Holders", description: "Valid cards per tier today, who holds them, and the cards made and ended in the period", module: "privileges", icon: Crown, api: "/privilege-reports/card-holders" },
+    { key: "offer-redemptions", title: "Offer Redemptions", description: "How often each partner's offers were used, per month, offer and tier", module: "privileges", icon: TicketPercent, api: "/privilege-reports/offer-redemptions" },
+    { key: "class-attendance", title: "Class Attendance", description: "Seats booked, waitlists and who came, per class date", module: "privileges", icon: CalendarCheck2, api: "/privilege-reports/class-attendance" },
 ];
 
 // One report by key (undefined = unknown → 404)

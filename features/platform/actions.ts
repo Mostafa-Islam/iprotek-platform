@@ -49,6 +49,13 @@ export async function setCompanyModule(id: string, module: string, payload: unkn
     return result;
 }
 
+// May the company's assistant answer with iProtek's own AI key when it has none? (Step 44)
+export async function setAssistantKey(id: string, allowed: boolean): Promise<ApiResult<unknown>> {
+    const result = await apiSend("PUT", `/platform/companies/${id}/assistant-key`, { allowed });
+    if (result.ok) refresh(id);
+    return result;
+}
+
 // New 7-day activation link for a pending admin
 export async function newAdminLink(id: string, userId: string): Promise<ApiResult<{ url: string }>> {
     const result = await apiSend<{ activationToken: string }>("POST", `/platform/companies/${id}/admins/${userId}/activation-link`);

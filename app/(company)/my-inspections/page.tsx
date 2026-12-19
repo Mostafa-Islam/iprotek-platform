@@ -15,6 +15,7 @@ import { getMyForms } from "@/features/services/data";
 import { myFormPdfUrl } from "@/features/services/paths";
 import { KIND_LABEL } from "@/features/services/tones";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 const button = "inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-4 text-small font-medium text-ink-2 hover:bg-bg";
 
@@ -23,7 +24,7 @@ export default function MyFormsPage() {
     return (
         <>
             <PageHeader title="My Forms" description="The signed move-in and move-out forms of your unit" />
-            <Suspense fallback={<p className="text-ink-3">Loading your forms…</p>}>
+            <Suspense fallback={<p className="text-ink-3"><Tx>Loading your forms…</Tx></p>}>
                 <MyFormsContent />
             </Suspense>
         </>
@@ -44,24 +45,24 @@ async function MyFormsContent() {
                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
                     <div>
                         <p className="font-semibold text-ink">
-                            {KIND_LABEL[f.kind]} form — {f.unitNumber}
+                            <Tx>{KIND_LABEL[f.kind]} form — {f.unitNumber}</Tx>
                         </p>
                         <p className="text-caption text-ink-3">
                             <span className="font-mono">{f.code}</span> · {f.buildingName}
                             {f.closedAt && (
                                 <>
-                                    {" "}
-                                    · closed <FormattedDate value={f.closedAt} />
+                                    <Tx>{" "}
+                                    · closed</Tx> <FormattedDate value={f.closedAt} />
                                 </>
                             )}
                         </p>
                     </div>
                     <div className="flex gap-2">
                         <a href={myFormPdfUrl(f.id)} target="_blank" rel="noreferrer" className={button}>
-                            <FileText className="size-4" /> Open
+                            <FileText className="size-4" /> <Tx>Open</Tx>
                         </a>
                         <a href={`${myFormPdfUrl(f.id)}?download=1`} className={button}>
-                            <Download className="size-4" /> Download
+                            <Download className="size-4" /> <Tx>Download</Tx>
                         </a>
                     </div>
                 </li>

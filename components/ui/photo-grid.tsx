@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, ImageIcon, Star } from "lucide-react";
 import Modal from "./modal";
 import RowMenu, { type RowMenuItem } from "./row-menu";
+import { Tx, useTr } from "@/i18n/tx";
 
 export type GridPhoto = {
     id: string;
@@ -26,6 +27,7 @@ type PhotoGridProps = {
 };
 
 export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: PhotoGridProps) {
+    const tr = useTr();
     const [open, setOpen] = useState<number | null>(null); // index in the large view
 
     // ← / → move between photos while the large view is open
@@ -42,7 +44,7 @@ export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: Pho
     if (!photos.length) {
         return (
             <p className="flex items-center gap-2 text-small text-ink-3">
-                <ImageIcon className="size-4" /> {emptyText}
+                <ImageIcon className="size-4" /> <Tx>{emptyText}</Tx>
             </p>
         );
     }
@@ -64,7 +66,7 @@ export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: Pho
                             </button>
                             {p.main && (
                                 <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2 py-0.5 text-caption font-medium text-warning-ink shadow-card">
-                                    <Star className="size-3 fill-current" /> Main
+                                    <Star className="size-3 fill-current" /> <Tx>Main</Tx>
                                 </span>
                             )}
                             {items.length > 0 && (
@@ -89,7 +91,7 @@ export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: Pho
                                 <>
                                     <button
                                         type="button"
-                                        aria-label="Previous photo"
+                                        aria-label={tr("Previous photo")}
                                         onClick={() => setOpen((open! - 1 + photos.length) % photos.length)}
                                         className="absolute start-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-card hover:bg-surface"
                                     >
@@ -97,7 +99,7 @@ export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: Pho
                                     </button>
                                     <button
                                         type="button"
-                                        aria-label="Next photo"
+                                        aria-label={tr("Next photo")}
                                         onClick={() => setOpen((open! + 1) % photos.length)}
                                         className="absolute end-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-card hover:bg-surface"
                                     >
@@ -108,10 +110,10 @@ export default function PhotoGrid({ photos, menu, emptyText = "No photos" }: Pho
                         </div>
                         <div className="flex items-center justify-between text-small text-ink-3">
                             <span>
-                                {open! + 1} of {photos.length}
+                                <Tx>{open! + 1} of {photos.length}</Tx>
                             </span>
                             <a href={current.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-primary-600 hover:underline">
-                                <ExternalLink className="size-4" /> Open original
+                                <ExternalLink className="size-4" /> <Tx>Open original</Tx>
                             </a>
                         </div>
                     </div>

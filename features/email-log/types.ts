@@ -12,7 +12,7 @@ export const EMAIL_STATUS_LABEL: Record<EmailStatus, string> = { QUEUED: "Waitin
 export const EMAIL_STATUS_TONE: Record<EmailStatus, BadgeTone> = { QUEUED: "primary", SENT: "success", FAILED: "danger", CANCELLED: "neutral" };
 export const EMAIL_STATUS_OPTIONS = (Object.keys(EMAIL_STATUS_LABEL) as EmailStatus[]).map((value) => ({ value, label: EMAIL_STATUS_LABEL[value] }));
 
-const EMAIL_TYPE_LABEL: Record<string, string> = { test: "Test email", "owner-report": "Monthly owner report", "rent-notice": "Overdue rent notice", newsletter: "Newsletter / memo", "event-cancelled": "Event cancelled", "low-rating": "Low rating alert", "inspection-form": "Signed move-in / move-out form" };
+const EMAIL_TYPE_LABEL: Record<string, string> = { test: "Test email", "owner-report": "Monthly owner report", "rent-notice": "Overdue rent notice", newsletter: "Newsletter / memo", "event-cancelled": "Event cancelled", "low-rating": "Low rating alert", "inspection-form": "Signed move-in / move-out form", notification: "Notification" };
 export const emailTypeLabel = (type: string) => EMAIL_TYPE_LABEL[type] ?? type;
 export const EMAIL_TYPE_OPTIONS = Object.entries(EMAIL_TYPE_LABEL).map(([value, label]) => ({ value, label }));
 

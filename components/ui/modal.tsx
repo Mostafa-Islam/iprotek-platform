@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx, useTr } from "@/i18n/tx";
 
 type ModalProps = {
     open: boolean;
@@ -22,6 +23,7 @@ type ModalProps = {
 };
 
 export default function Modal({ open, onClose, icon: Icon, title, description, className, children }: ModalProps) {
+    const tr = useTr();
     const ref = useRef<HTMLDialogElement>(null);
     // true while a press that started on the dark backdrop (not inside the box) is going on
     const downOnBackdrop = useRef(false);
@@ -64,10 +66,10 @@ export default function Modal({ open, onClose, icon: Icon, title, description, c
                             </span>
                         )}
                         <div>
-                            <h2 className="text-h3 font-semibold text-primary-700">{title}</h2>
-                            {description && <p className="text-small text-ink-2">{description}</p>}
+                            <h2 className="text-h3 font-semibold text-primary-700"><Tx>{title}</Tx></h2>
+                            {description && <p className="text-small text-ink-2"><Tx>{description}</Tx></p>}
                         </div>
-                        <button type="button" onClick={onClose} aria-label="Close" className="ms-auto rounded-control p-1.5 text-ink-2 hover:bg-primary-100">
+                        <button type="button" onClick={onClose} aria-label={tr("Close")} className="ms-auto rounded-control p-1.5 text-ink-2 hover:bg-primary-100">
                             <X className="size-5" />
                         </button>
                     </div>

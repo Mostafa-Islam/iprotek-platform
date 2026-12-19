@@ -18,11 +18,12 @@ import MyRequestsList from "@/features/services/components/my-requests-list";
 import { getMyServices } from "@/features/services/data";
 import { hasModule } from "@/lib/permissions";
 import { pickOne } from "@/lib/url-filters";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function MyServicesPage({ searchParams }: PageProps<"/my-services">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading your services…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading your services…</Tx></p>}>
             <MyServicesContent searchParams={searchParams} />
         </Suspense>
     );
@@ -44,17 +45,17 @@ async function MyServicesContent({ searchParams }: { searchParams: Promise<Recor
                 actions={
                     canOrder && (
                         <Link href="/order-service" className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700">
-                            <ConciergeBell className="size-4" /> Order a service
+                            <ConciergeBell className="size-4" /> <Tx>Order a service</Tx>
                         </Link>
                     )
                 }
             />
             {sent && mine.requests.some((r) => r.code === sent) && (
                 <p role="status" className="mb-4 flex items-center gap-2 rounded-control border border-success-line bg-success-soft px-4 py-3 text-small font-medium text-success-ink">
-                    <CheckCircle2 className="size-4" /> {sent} {mine.requests.find((r) => r.code === sent)?.status === "REQUESTED" ? "sent — the office will confirm it" : "ordered"}
+                    <CheckCircle2 className="size-4" /> <Tx>{sent} {mine.requests.find((r) => r.code === sent)?.status === "REQUESTED" ? "sent — the office will confirm it" : "ordered"}</Tx>
                 </p>
             )}
-            {mine.blockedReason && <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">New orders are blocked for your unit: {mine.blockedReason}</p>}
+            {mine.blockedReason && <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink"><Tx>New orders are blocked for your unit: {mine.blockedReason}</Tx></p>}
             {ratings && <JobsToRate jobs={ratings.waiting} />}
             {mine.resident ? <MyRequestsList requests={mine.requests} /> : <EmptyState icon={ConciergeBell} title="For residents" description="This page lists a resident's own orders. Office staff use the Service Requests page." />}
         </>

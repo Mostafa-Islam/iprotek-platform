@@ -19,11 +19,12 @@ import { hoursText } from "@/features/facilities/slots";
 import { KIND_ICON, KIND_LABEL } from "@/features/facilities/tones";
 import { formatMoney } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function BookPage() {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading facilities…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading facilities…</Tx></p>}>
             <BookContent />
         </Suspense>
     );
@@ -69,17 +70,17 @@ async function BookContent() {
                                             <div>
                                                 <p className="text-h3 font-semibold text-ink">{f.name}</p>
                                                 <p className="text-caption text-ink-3">
-                                                    {KIND_LABEL[f.kind]}
-                                                    {f.levelName && ` · ${f.levelName}`}
+                                                    <Tx>{KIND_LABEL[f.kind]}
+                                                    {f.levelName && ` · ${f.levelName}`}</Tx>
                                                 </p>
                                             </div>
                                             <ChevronRight className="size-5 text-ink-3 group-hover:text-primary-600 rtl:rotate-180" />
                                         </div>
                                         <p className="flex items-center gap-2 text-small text-ink-2">
-                                            <Clock className="size-4 text-ink-3" /> {hoursText(f.openingHours)}
+                                            <Clock className="size-4 text-ink-3" /> <Tx>{hoursText(f.openingHours)}</Tx>
                                         </p>
                                         <p className="flex items-center gap-2 text-small text-ink-2">
-                                            <Users className="size-4 text-ink-3" /> {f.capacity <= 1 ? "Private booking" : `Shared — up to ${f.capacity} people`}
+                                            <Users className="size-4 text-ink-3" /> <Tx>{f.capacity <= 1 ? "Private booking" : `Shared — up to ${f.capacity} people`}</Tx>
                                         </p>
                                         <div className="flex flex-wrap gap-2 pt-1">
                                             {f.requiresApproval && <Badge tone="warning">Office approval</Badge>}

@@ -17,8 +17,8 @@ export default function Forbidden() {
                 <p className="mt-2 text-small text-ink-3">
                     Your role doesn&apos;t have permission to open this page. Ask your administrator if you need access.
                 </p>
-                <Link href="/locations/buildings" className="mt-6 inline-flex h-10 items-center rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700">
-                    Back to Buildings
+                <Link href="/dashboard" className="mt-6 inline-flex h-10 items-center rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700">
+                    Back to the Dashboard
                 </Link>
             </div>
         </main>

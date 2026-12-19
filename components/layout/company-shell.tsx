@@ -21,10 +21,11 @@ import { cn } from "@/lib/utils";
 type CompanyShellProps = {
     children: React.ReactNode;
     userMenu?: React.ReactNode;
+    bell?: React.ReactNode; // notifications (Step 44)
     userPromise: Promise<CurrentUser | undefined>; // from the layout (not awaited there)
 };
 
-export default function CompanyShell({ children, userMenu, userPromise }: CompanyShellProps) {
+export default function CompanyShell({ children, userMenu, bell, userPromise }: CompanyShellProps) {
     const [collapsed, setCollapsed] = useState(false);
 
     return (
@@ -42,7 +43,7 @@ export default function CompanyShell({ children, userMenu, userPromise }: Compan
                         <VisitBanner userPromise={userPromise} />
                     </Suspense>
                     <Suspense fallback={<header className="sticky top-0 z-20 h-topbar border-b border-border bg-surface" />}>
-                        <Topbar userMenu={userMenu} onToggle={() => setCollapsed((c) => !c)} />
+                        <Topbar userMenu={userMenu} bell={bell} onToggle={() => setCollapsed((c) => !c)} />
                     </Suspense>
                 </div>
                 <main className="p-6 print:p-0">

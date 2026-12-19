@@ -17,14 +17,16 @@ import JobsToRate from "@/features/ratings/components/jobs-to-rate";
 import { getMyRatings } from "@/features/ratings/data";
 import { getCurrentUser, getTimeZone, userCan } from "@/features/auth/data";
 import AddWorkRequestButton from "@/features/maintenance/work-requests/components/add-work-request-button";
+import MyRequestsCards from "@/features/maintenance/work-requests/components/my-requests-cards";
 import WorkRequestStats from "@/features/maintenance/work-requests/components/work-request-stats";
 import WorkRequestsTable from "@/features/maintenance/work-requests/components/work-requests-table";
 import { getWorkRequestFormOptions, getWorkRequests } from "@/features/maintenance/work-requests/data";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function WorkRequestsPage({ searchParams }: PageProps<"/work-requests">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading requests…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading requests…</Tx></p>}>
             <WorkRequestsContent searchParams={searchParams} />
         </Suspense>
     );
@@ -54,9 +56,15 @@ async function WorkRequestsContent({ searchParams }: { searchParams: Promise<Rec
             {/* A resident's finished jobs still to rate (core, Step 43) */}
             {ratings && <JobsToRate jobs={ratings.waiting} />}
 
-            <WorkRequestStats data={requests} tz={tz} />
-
-            <WorkRequestsTable data={requests} showRequester={!requesterView} />
+            {/* Residents: cards for the phone; everybody else: numbers and the table */}
+            {user?.residentId && requesterView ? (
+                <MyRequestsCards requests={requests} />
+            ) : (
+                <>
+                    <WorkRequestStats data={requests} tz={tz} />
+                    <WorkRequestsTable data={requests} showRequester={!requesterView} />
+                </>
+            )}
         </>
     );
 }

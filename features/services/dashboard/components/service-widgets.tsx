@@ -13,6 +13,7 @@ import type { TopRow } from "@/features/dashboard/types";
 import { getServiceDashboard } from "../../data";
 import { KIND_LABEL, REQUEST_STATUS_LABEL, REQUEST_STATUS_TONE, visitText } from "../../tones";
 import type { ServiceRequest } from "../../types";
+import { Tx } from "@/i18n/tx";
 
 const viewAll = (href: string, total: number) => ({ href, label: `View all (${total})` });
 
@@ -78,7 +79,7 @@ export async function MyServicesWidget() {
             viewAll={viewAll("/my-services", mine.total)}
             extra={
                 <Link href="/order-service" className="text-small font-medium text-primary-600 hover:underline">
-                    Order
+                    <Tx>Order</Tx>
                 </Link>
             }
         >

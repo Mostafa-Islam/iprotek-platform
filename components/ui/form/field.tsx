@@ -4,6 +4,7 @@
  * a hint line and the validation error. Also exports shared input styles.
  */
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 // Shared style for <input>, <select>, <textarea>; red border when aria-invalid is set
 export const inputClass =
@@ -24,7 +25,7 @@ export default function Field({ label, htmlFor, required, hint, error, className
         <div className={cn("space-y-1.5", className)}>
             {/* Label */}
             <label htmlFor={htmlFor} className="block text-small font-medium text-ink-2">
-                {label}
+                <Tx>{label}</Tx>
                 {required && <span className="ms-0.5 text-danger">*</span>}
             </label>
 
@@ -33,9 +34,9 @@ export default function Field({ label, htmlFor, required, hint, error, className
 
             {/* Error first, otherwise the hint */}
             {error ? (
-                <p className="text-caption text-danger-ink">{error}</p>
+                <p className="text-caption text-danger-ink"><Tx>{error}</Tx></p>
             ) : (
-                hint && <p className="text-caption text-ink-3">{hint}</p>
+                hint && <p className="text-caption text-ink-3"><Tx>{hint}</Tx></p>
             )}
         </div>
     );

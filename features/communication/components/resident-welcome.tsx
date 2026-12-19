@@ -10,6 +10,7 @@ import { COMMUNITY_LOGO_URL } from "../paths";
 import type { MyCommunity } from "../types";
 import MyAnnouncementCard from "./my-announcement-card";
 import MyEventCard from "./my-event-card";
+import { Tx } from "@/i18n/tx";
 
 export default function ResidentWelcome({ home, canAnswer }: { home: MyCommunity; canAnswer: boolean }) {
     const { resident, announcements, events, unreadMessages } = home;
@@ -24,22 +25,22 @@ export default function ResidentWelcome({ home, canAnswer }: { home: MyCommunity
                 )}
                 <div className="min-w-0 flex-1">
                     <p className="font-medium text-white/80">{home.companyName}</p>
-                    <h1 className="text-h1 font-bold sm:text-display">Welcome, {resident.name}</h1>
+                    <h1 className="text-h1 font-bold sm:text-display"><Tx>Welcome, {resident.name}</Tx></h1>
                     <p className="mt-1 text-white/80">
                         {resident.unitNumber} · {resident.buildingName}
                     </p>
                 </div>
                 <Link href="/messages" className="inline-flex h-10 items-center gap-2 rounded-control px-4 font-medium ring-1 ring-white/30 hover:bg-white/10">
-                    <Inbox className="size-5" /> Messages
-                    {unreadMessages > 0 && <span className="rounded-full bg-white px-2 text-caption font-bold text-primary-700">{unreadMessages} new</span>}
+                    <Inbox className="size-5" /> <Tx>Messages</Tx>
+                    {unreadMessages > 0 && <span className="rounded-full bg-white px-2 text-caption font-bold text-primary-700"><Tx>{unreadMessages} new</Tx></span>}
                 </Link>
             </section>
 
             {/* ---------- Announcements ---------- */}
             <section>
-                <h2 className="mb-3 text-h3 font-semibold text-ink">Announcements</h2>
+                <h2 className="mb-3 text-h3 font-semibold text-ink"><Tx>Announcements</Tx></h2>
                 {announcements.length === 0 ? (
-                    <p className="text-small text-ink-3">Nothing new at the moment.</p>
+                    <p className="text-small text-ink-3"><Tx>Nothing new at the moment.</Tx></p>
                 ) : (
                     <div className="grid items-start gap-4 lg:grid-cols-2">
                         {announcements.map((a) => (
@@ -53,9 +54,9 @@ export default function ResidentWelcome({ home, canAnswer }: { home: MyCommunity
             {events.length > 0 && (
                 <section>
                     <div className="mb-3 flex items-center justify-between">
-                        <h2 className="text-h3 font-semibold text-ink">Upcoming events</h2>
+                        <h2 className="text-h3 font-semibold text-ink"><Tx>Upcoming events</Tx></h2>
                         <Link href="/my-events" className="text-small font-medium text-primary-600 hover:underline">
-                            All events
+                            <Tx>All events</Tx>
                         </Link>
                     </div>
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

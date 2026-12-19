@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { Filter, X } from "lucide-react";
+import { Tx } from "@/i18n/tx";
 
 type UrlFilterNoteProps = { labels: string[]; clearHref: string };
 
@@ -15,11 +16,11 @@ export default function UrlFilterNote({ labels, clearHref }: UrlFilterNoteProps)
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-control border border-primary-100 bg-primary-50 px-4 py-2 text-small text-primary-700">
             <Filter className="size-4" />
             <span>
-                Showing: <b>{labels.join(" · ")}</b>
+                <Tx>Showing:</Tx> <b>{labels.join(" · ")}</b>
             </span>
             <Link href={clearHref} className="ms-auto inline-flex items-center gap-1 font-medium hover:underline">
                 <X className="size-3.5" />
-                Show all
+                <Tx>Show all</Tx>
             </Link>
         </div>
     );

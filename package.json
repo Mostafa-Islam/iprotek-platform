@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/*.test.mts features/*/*.test.mts features/*/*/*.test.mts"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/*.test.mts i18n/*.test.mts features/*/*.test.mts features/*/*/*.test.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -15,6 +15,7 @@
     "@tanstack/react-table": "^9.3.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "jsqr": "1.4.0",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "qrcode": "1.5.4",

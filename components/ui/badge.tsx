@@ -4,6 +4,7 @@
  * Pick a color with the "tone" prop.
  */
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 // Colors available — each uses the soft background, soft border and dark text from our tokens
 const TONES = {
@@ -37,7 +38,7 @@ export default function Badge({ tone = "neutral", dot, className, children }: Ba
         >
             {/* Dot uses the current text color */}
             {dot && <span className="size-1.5 rounded-full bg-current" />}
-            {children}
+            <Tx>{children}</Tx>
         </span>
     );
 }

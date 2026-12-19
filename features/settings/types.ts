@@ -6,7 +6,7 @@
  */
 
 // Keys that exist on the API (GET / PUT /settings/:key)
-export type SettingKey = "general" | "work-orders" | "defects" | "leasing" | "rent" | "email" | "leasing-emails" | "communication-emails" | "ratings" | "services" | "inspections";
+export type SettingKey = "general" | "work-orders" | "defects" | "leasing" | "rent" | "email" | "leasing-emails" | "communication-emails" | "ratings" | "services" | "inspections" | "notifications" | "assistant" | "whatsapp";
 
 // What GET /settings/:key returns
 export type SettingResult<T> = {
@@ -14,6 +14,10 @@ export type SettingResult<T> = {
     updatedAt: string | null;     // null = never saved (all defaults)
     updatedByName: string | null;
 };
+
+// Keys of external services (GET /secrets/:module, Step 44): never the value. needs-reentry = the server's encryption key changed
+export type SecretStatus = "set" | "not-set" | "needs-reentry";
+export type SecretInfo = { name: string; label: string; status: SecretStatus; updatedAt: string | null; updatedByName: string | null };
 
 // ---------- "general" ----------
 

@@ -22,11 +22,12 @@ import { capacityText, durationText, KIND_LABEL } from "@/features/facilities/to
 import { formatMoney } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
 import { pickOne } from "@/lib/url-filters";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: the URL is read inside <Suspense> (Cache Components)
 export default function BookFacilityPage({ params, searchParams }: PageProps<"/book/[id]">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading…</Tx></p>}>
             <BookFacility params={params} searchParams={searchParams} />
         </Suspense>
     );
@@ -76,11 +77,11 @@ async function BookFacility({ params, searchParams }: { params: Promise<{ id: st
                             <InfoItem label="Per unit" value={[facility.maxPerDay && `${facility.maxPerDay} a day`, facility.maxPerWeek && `${facility.maxPerWeek} a week`].filter(Boolean).join(" · ") || "No limit"} />
                             <InfoItem label="Cancel" value={`Up to ${facility.cancelCutoffHours} hour(s) before`} />
                             {(facility.fee !== undefined || facility.deposit !== undefined) && (
-                                <InfoItem label="Fee / deposit" value={[facility.fee !== undefined && formatMoney(facility.fee), facility.deposit !== undefined && `deposit ${formatMoney(facility.deposit)}`].filter(Boolean).join(" · ")} />
+                                <InfoItem label="Fee / deposit" value={[facility.fee !== undefined && formatMoney(facility.fee), facility.deposit !== undefined && `Deposit ${formatMoney(facility.deposit)}`].filter(Boolean).join(" · ")} />
                             )}
                         </InfoGrid>
-                        {facility.rulesText && <p className="mt-4 whitespace-pre-line rounded-control bg-bg px-4 py-3 text-small text-ink">{facility.rulesText}</p>}
-                        {facility.description && <p className="mt-4 whitespace-pre-line text-small text-ink-2">{facility.description}</p>}
+                        {facility.rulesText && <p dir="auto" className="mt-4 whitespace-pre-line rounded-control bg-bg px-4 py-3 text-small text-ink">{facility.rulesText}</p>}
+                        {facility.description && <p dir="auto" className="mt-4 whitespace-pre-line text-small text-ink-2">{facility.description}</p>}
                     </SectionCard>
                 </div>
             </div>

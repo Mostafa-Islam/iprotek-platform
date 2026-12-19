@@ -15,12 +15,16 @@ import FormattedDate from "@/components/ui/formatted-date";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Switch from "@/components/ui/form/switch";
 import { cn } from "@/lib/utils";
-import { setCompanyModule } from "../actions";
+import { useAction } from "@/lib/use-action";
+import { setAssistantKey, setCompanyModule } from "../actions";
 import { toModuleFormValues, toModulePayload } from "../payload";
 import { moduleFormSchema, type ModuleFormValues } from "../schema";
 import type { CompanyModuleInfo } from "../types";
 
-export default function CompanyModules({ companyId, modules, canEdit }: { companyId: string; modules: CompanyModuleInfo[]; canEdit: boolean }) {
+type CompanyModulesProps = { companyId: string; modules: CompanyModuleInfo[]; assistantKeyAllowed: boolean; canEdit: boolean };
+
+export default function CompanyModules({ companyId, modules, assistantKeyAllowed, canEdit }: CompanyModulesProps) {
+    const { pending, error, run } = useAction();
     return (
         <div className="space-y-4">
             <p className="text-small text-ink-3">
@@ -32,6 +36,13 @@ export default function CompanyModules({ companyId, modules, canEdit }: { compan
                     <ModuleCard key={m.key} companyId={companyId} module={m} canEdit={canEdit && m.built} />
                 ))}
             </div>
+            {/* AI Assistant (Step 44): who pays for the answers of a company without its own key */}
+            {modules.some((m) => m.key === "assistant" && m.enabled) && (
+                <div className="rounded-card border border-border bg-surface p-5 shadow-card">
+                    <Switch checked={assistantKeyAllowed} disabled={!canEdit || pending} onChange={(allowed) => run(() => setAssistantKey(companyId, allowed))} label="The assistant may use iProtek's AI key" description="Only while the company has no key of its own. iProtek pays for these answers" />
+                    {error && <p role="alert" className="mt-2 text-small text-danger">{error}</p>}
+                </div>
+            )}
         </div>
     );
 }

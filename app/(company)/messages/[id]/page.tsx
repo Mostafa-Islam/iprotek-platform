@@ -18,11 +18,12 @@ import { getMyMessage } from "@/features/communication/data";
 import { NEWSLETTER_KIND_LABEL } from "@/features/communication/types";
 import { formatDateTime } from "@/lib/format";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: the URL is read inside <Suspense> (Cache Components)
 export default function MessagePage({ params }: PageProps<"/messages/[id]">) {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading message…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading message…</Tx></p>}>
             <MessageContent params={params} />
         </Suspense>
     );
@@ -45,7 +46,7 @@ async function MessageContent({ params }: { params: Promise<{ id: string }> }) {
                 {m.files.length > 0 && (
                     <section>
                         <h2 className="mb-2 flex items-center gap-2 font-semibold text-ink">
-                            <Paperclip className="size-4" /> Attachments
+                            <Paperclip className="size-4" /> <Tx>Attachments</Tx>
                         </h2>
                         <FileList files={m.files} urlBase={{ kind: "resident", id: m.id }} />
                     </section>

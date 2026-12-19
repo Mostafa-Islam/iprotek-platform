@@ -5,6 +5,7 @@
  *          disabled = read-only look (e.g. settings in view mode).
  */
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/tx";
 
 type SwitchProps = {
     checked: boolean;
@@ -40,8 +41,8 @@ export default function Switch({ checked, onChange, label, description, disabled
 
             {/* Text */}
             <span>
-                <span className="block font-medium text-ink">{label}</span>
-                {description && <span className="block text-caption text-ink-3">{description}</span>}
+                <span className="block font-medium text-ink"><Tx>{label}</Tx></span>
+                {description && <span className="block text-caption text-ink-3"><Tx>{description}</Tx></span>}
             </span>
         </label>
     );

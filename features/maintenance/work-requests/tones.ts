@@ -31,4 +31,7 @@ export const WR_STATUS_HELP: Record<WorkRequestStatus, string> = {
     CANCELLED: "You withdrew this request.",
 };
 
+// Where it came from; the form itself needs no badge (Step 44)
+export const WR_SOURCE_LABEL: Record<string, string | null> = { PORTAL: null, OFFICE: "Sent by the office", ASSISTANT: "AI assistant", WHATSAPP: "WhatsApp" };
+
 export const WR_STATUS_OPTIONS = WR_STATUSES.map((s) => ({ label: WR_STATUS_LABEL[s], value: s }));

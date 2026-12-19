@@ -18,7 +18,8 @@ type QrCodeProps = {
   className?: string;
 };
 
-export default function QrCode({ value, title, className }: QrCodeProps) {
+// The dark modules as one SVG path + the size of the square (also used by the offline copy of the resident app, Step 44)
+export function qrPath(value: string): { d: string; size: number } {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: "M" });
   const size = modules.size;
   const full = size + QUIET_ZONE * 2;
@@ -37,7 +38,11 @@ export default function QrCode({ value, title, className }: QrCodeProps) {
       d += `M${start + QUIET_ZONE} ${row + QUIET_ZONE}h${col - start}v1h-${col - start}z`;
     }
   }
+  return { d, size: full };
+}
 
+export default function QrCode({ value, title, className }: QrCodeProps) {
+  const { d, size: full } = qrPath(value);
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

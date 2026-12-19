@@ -14,13 +14,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheck2, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import Field, { inputClass } from "@/components/ui/form/field";
 import Modal from "@/components/ui/modal";
-import { formatMoney } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { bookFacility } from "../actions";
 import { myBookingFormSchema, type MyBookingFormValues } from "../schema";
 import { endOptions } from "../slots";
 import type { Availability, AvailabilityDay, MyFacility } from "../types";
 import AvailabilityGrid from "./availability-grid";
+import { Tx, useTr } from "@/i18n/tx";
 
 type ResidentBookingPanelProps = { facility: MyFacility; availability: Availability; from: string; days: 1 | 7; blockedReason?: string };
 
@@ -36,8 +37,8 @@ export default function ResidentBookingPanel({ facility, availability, from, day
                     <CheckCircle2 className="size-4" /> {done}
                 </p>
             )}
-            {!facility.canBook && <p className="rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink">Your resident type can&apos;t book this facility.</p>}
-            {blockedReason && <p className="rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">Bookings are blocked for your unit: {blockedReason}</p>}
+            {!facility.canBook && <p className="rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-small text-warning-ink"><Tx>Your resident type can&apos;t book this facility.</Tx></p>}
+            {blockedReason && <p className="rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink"><Tx>Bookings are blocked for your unit: {blockedReason}</Tx></p>}
 
             <AvailabilityGrid
                 availability={availability}
@@ -48,7 +49,7 @@ export default function ResidentBookingPanel({ facility, availability, from, day
                 onPick={canPick ? (day, index) => (setDone(null), setPick({ day, index })) : undefined}
             />
 
-            <Modal open={!!pick} onClose={() => setPick(null)} className="max-w-lg" icon={CalendarCheck2} title={`Book ${facility.name}`} description={pick ? `${pick.day.date} · from ${pick.day.cells[pick.index].start}` : ""}>
+            <Modal open={!!pick} onClose={() => setPick(null)} className="max-w-lg" icon={CalendarCheck2} title={`Book ${facility.name}`} description={pick ? `${formatDate(pick.day.date)} · from ${pick.day.cells[pick.index].start}` : ""}>
                 {pick && (
                     <BookDialog
                         facility={facility}
@@ -67,6 +68,7 @@ export default function ResidentBookingPanel({ facility, availability, from, day
 }
 
 function BookDialog({ facility, day, index, onClose, onBooked }: { facility: MyFacility; day: AvailabilityDay; index: number; onClose: () => void; onBooked: (text: string) => void }) {
+    const tr = useTr();
     const router = useRouter();
     const start = day.cells[index].start;
     const {
@@ -104,7 +106,7 @@ function BookDialog({ facility, day, index, onClose, onBooked }: { facility: MyF
                     </Field>
                     <Field label="Until" htmlFor="end" required error={errors.end?.message}>
                         <select id="end" {...register("end")} className={cn(inputClass, "h-10")}>
-                            {ends.length === 0 && <option value="">No time left for this many people</option>}
+                            {ends.length === 0 && <option value=""><Tx>No time left for this many people</Tx></option>}
                             {ends.map((t) => (
                                 <option key={t} value={t}>
                                     {t}
@@ -119,30 +121,34 @@ function BookDialog({ facility, day, index, onClose, onBooked }: { facility: MyF
                     </Field>
                 )}
                 <Field label="Note for the office" htmlFor="notes" error={errors.notes?.message}>
-                    <input id="notes" {...register("notes")} placeholder="Optional" className={cn(inputClass, "h-10")} />
+                    <input id="notes" {...register("notes")} placeholder={tr("Optional")} className={cn(inputClass, "h-10")} />
                 </Field>
 
                 {/* What happens next */}
                 <ul className="space-y-1 rounded-control bg-bg px-4 py-3 text-caption text-ink-2">
-                    {facility.requiresApproval && <li>• The office confirms this booking — you&apos;ll see it in My Bookings.</li>}
+                    {facility.requiresApproval && <li><Tx>• The office confirms this booking — you&apos;ll see it in My Bookings.</Tx></li>}
                     {(facility.fee !== undefined || facility.deposit !== undefined) && (
                         <li>
-                            • {facility.fee !== undefined && `Fee ${formatMoney(facility.fee)}`}
-                            {facility.fee !== undefined && facility.deposit !== undefined && " · "}
-                            {facility.deposit !== undefined && `Deposit ${formatMoney(facility.deposit)}`} — paid at the management office.
+                            <Tx>
+                                {facility.fee === undefined
+                                    ? `• Deposit ${formatMoney(facility.deposit!)} — paid at the management office.`
+                                    : facility.deposit === undefined
+                                      ? `• Fee ${formatMoney(facility.fee)} — paid at the management office.`
+                                      : `• Fee ${formatMoney(facility.fee)} · Deposit ${formatMoney(facility.deposit)} — paid at the management office.`}
+                            </Tx>
                         </li>
                     )}
-                    <li>• You can cancel up to {facility.cancelCutoffHours} hour(s) before the start.</li>
+                    <li><Tx>• You can cancel up to {facility.cancelCutoffHours} hour(s) before the start.</Tx></li>
                 </ul>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-border bg-bg/60 px-6 py-4">
                 {errors.root && <p role="alert" className="me-auto text-small font-medium text-danger">{errors.root.message}</p>}
                 <button type="button" onClick={onClose} className="h-10 rounded-control border border-border bg-surface px-5 font-medium text-ink-2 hover:bg-bg">
-                    Back
+                    <Tx>Back</Tx>
                 </button>
                 <button type="submit" disabled={isSubmitting || ends.length === 0} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary-600 px-5 font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                     {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-                    {facility.requiresApproval ? "Send request" : "Book"}
+                    <Tx>{facility.requiresApproval ? "Send request" : "Book"}</Tx>
                 </button>
             </div>
         </form>

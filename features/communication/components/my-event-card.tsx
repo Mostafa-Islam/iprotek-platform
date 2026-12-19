@@ -16,6 +16,7 @@ import { MAX_GUESTS, type MyEvent, type RsvpAnswer } from "../types";
 import { useAction } from "../use-action";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./parts";
 import RichText from "./rich-text";
+import { Tx } from "@/i18n/tx";
 
 export default function MyEventCard({ event: e, canAnswer }: { event: MyEvent; canAnswer: boolean }) {
     const cancelled = e.status === "CANCELLED";
@@ -44,8 +45,8 @@ export default function MyEventCard({ event: e, canAnswer }: { event: MyEvent; c
                             <FormattedDate value={e.startsAt} time /> – <FormattedDate value={e.endsAt} time />
                         </span>
                     </p>
-                    <p dir="auto" className="flex items-center gap-2">
-                        <MapPin className="size-4 shrink-0 text-primary-600" /> {e.placeText}
+                    <p className="flex items-center gap-2">
+                        <MapPin className="size-4 shrink-0 text-primary-600" /> <span dir="auto">{e.placeText}</span>
                     </p>
                 </div>
                 {cancelled && e.cancelReason && (
@@ -77,7 +78,7 @@ function Answer({ event: e, canAnswer }: { event: MyEvent; canAnswer: boolean })
     return (
         <div className="mt-auto space-y-3 border-t border-border pt-4 text-small">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className={cn("font-medium", mine?.answer === "GOING" ? "text-success-ink" : "text-ink")}>{myText}</p>
+                <p className={cn("font-medium", mine?.answer === "GOING" ? "text-success-ink" : "text-ink")}><Tx>{myText}</Tx></p>
                 {open && e.placesLeft !== null && <Badge tone={full ? "danger" : "neutral"}>{full ? "Full" : `${e.placesLeft} places left`}</Badge>}
             </div>
             {open ? (
@@ -85,7 +86,7 @@ function Answer({ event: e, canAnswer }: { event: MyEvent; canAnswer: boolean })
                     {!full && (
                         <>
                             <label className="flex items-center gap-2 text-ink-2">
-                                Guests
+                                <Tx>Guests</Tx>
                                 <select value={guests} onChange={(ev) => setGuests(Number(ev.target.value))} className={cn(inputClass, "h-10 w-20")}>
                                     {/* The earlier number stays in the list even when fewer places are left now */}
                                     {Array.from({ length: Math.max(maxGuests, guests) + 1 }, (_, i) => (
@@ -97,25 +98,25 @@ function Answer({ event: e, canAnswer }: { event: MyEvent; canAnswer: boolean })
                             </label>
                             <button type="button" onClick={() => answer("GOING")} disabled={pending || (mine?.answer === "GOING" && mine.guests === guests)} className={PRIMARY_BUTTON}>
                                 {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-                                {mine?.answer === "GOING" ? "Update" : "Going"}
+                                <Tx>{mine?.answer === "GOING" ? "Update" : "Going"}</Tx>
                             </button>
                         </>
                     )}
                     <button type="button" onClick={() => answer("NOT_GOING")} disabled={pending || mine?.answer === "NOT_GOING"} className={SECONDARY_BUTTON}>
-                        <X className="size-4" /> Not going
+                        <X className="size-4" /> <Tx>Not going</Tx>
                     </button>
                 </div>
             ) : (
-                e.closedReason && <p className="text-ink-3">{e.closedReason}</p>
+                e.closedReason && <p className="text-ink-3"><Tx>{e.closedReason}</Tx></p>
             )}
             {open && e.rsvpDeadline && (
                 <p className="text-caption text-ink-3">
-                    Answer before <FormattedDate value={e.rsvpDeadline} time />
+                    <Tx>Answer before</Tx> <FormattedDate value={e.rsvpDeadline} time />
                 </p>
             )}
             {error && (
                 <p role="alert" className="font-medium text-danger">
-                    {error}
+                    <Tx>{error}</Tx>
                 </p>
             )}
         </div>

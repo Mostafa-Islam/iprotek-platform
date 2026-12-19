@@ -10,7 +10,7 @@ import {
     Building, Gauge, CalendarDays, CalendarCheck, Bug, BadgeCheck, Dumbbell, CalendarRange, CalendarPlus, CalendarHeart,
     UserRoundSearch, FileSignature, FileText, LayoutGrid, UsersRound, Banknote, Landmark, PiggyBank, ReceiptText, FileSpreadsheet, Handshake,
     Megaphone, Newspaper, PartyPopper, Inbox,
-    ConciergeBell, ListChecks, ClipboardCheck, Star, ShoppingBag, FileCheck,
+    ConciergeBell, ListChecks, ClipboardCheck, Star, ShoppingBag, FileCheck, Crown, CreditCard, CalendarCheck2, Bot, MessageCircleQuestion, MessageCircle,
 } from "lucide-react";
 import type { NavSection } from "@/types/common";
 
@@ -129,6 +129,32 @@ export const COMPANY_NAV: NavSection[] = [
         ],
     },
 
+    // Privileges & Classes (module key "privileges", Step 44): the office pages and the residents' own pages
+    {
+        title: "Privileges & Classes",
+        items: [
+            { label: "Privilege Cards", href: "/privileges", icon: Crown, module: "privileges", permission: "privileges.view" },
+            { label: "Classes", href: "/classes", icon: CalendarCheck2, module: "privileges", permission: "classes.view" },
+            { label: "My Card", href: "/my-card", icon: CreditCard, module: "privileges", permission: "my-privileges.view", hideWith: "privileges.view" },
+            { label: "Classes", href: "/my-classes", icon: CalendarCheck2, module: "privileges", permission: "my-privileges.view", hideWith: "classes.view" },
+        ],
+    },
+
+    // AI Assistant (module key "assistant", Step 44)
+    {
+        title: "AI Assistant",
+        items: [
+            { label: "Assistant", href: "/assistant", icon: Bot, module: "assistant", permission: "assistant.view" },
+            { label: "Ask", href: "/ask", icon: MessageCircleQuestion, module: "assistant", permission: "my-assistant.view", hideWith: "assistant.view" },
+        ],
+    },
+
+    // WhatsApp (module key "whatsapp", Step 44)
+    {
+        title: "WhatsApp",
+        items: [{ label: "WhatsApp", href: "/whatsapp", icon: MessageCircle, module: "whatsapp", permission: "whatsapp.view" }],
+    },
+
     // Future modules — shown disabled with "Soon"
     {
         title: "Modules",
@@ -167,6 +193,10 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Management Fees", href: "/reports/management-fee-income", permission: "reports.view", module: "leasing" },
                     { label: "Commissions", href: "/reports/commissions", permission: "reports.view", module: "leasing" },
                     { label: "Ratings", href: "/reports/ratings", permission: "ratings.view" }, // Step 43 (core)
+                    // Privileges & Classes (Step 44)
+                    { label: "Card Holders", href: "/reports/card-holders", permission: "reports.view", module: "privileges" },
+                    { label: "Offer Redemptions", href: "/reports/offer-redemptions", permission: "reports.view", module: "privileges" },
+                    { label: "Class Attendance", href: "/reports/class-attendance", permission: "reports.view", module: "privileges" },
                 ],
             },
             { label: "Audit Log", href: "/audit-log", icon: History, module: "audit", permission: "audit-log.view" }, // Step 27
@@ -181,6 +211,9 @@ export const COMPANY_NAV: NavSection[] = [
                     { label: "Defects", href: "/settings/defects", permission: "settings.view", module: "maintenance" },
                     { label: "Leasing", href: "/settings/leasing", permission: "settings.view", module: "leasing" },
                     { label: "Resident Services", href: "/settings/services", permission: "settings.view", module: "services" }, // Step 43
+                    { label: "AI Assistant", href: "/settings/assistant", permission: "settings.view", module: "assistant" }, // Step 44
+                    { label: "WhatsApp", href: "/settings/whatsapp", permission: "settings.view", module: "whatsapp" },
+                    { label: "Resident App", href: "/settings/resident-app", permission: "settings.view" },
                     { label: "Ratings", href: "/settings/ratings", permission: "settings.view" },
                     { label: "Email", href: "/settings/email", permission: "settings.view" }, // Step 41
                     { label: "Email Log", href: "/settings/email-log", permission: "email-log.view" },

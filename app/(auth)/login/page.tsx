@@ -7,10 +7,13 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import LoginForm from "@/features/auth/components/login-form";
+import { ForgetSnapshot } from "@/features/resident-app/components/app-effects";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
     return (
         <main className="grid min-h-screen place-items-center bg-bg p-6">
+            {/* Logged out, or somebody else logs in: the resident app's offline copy goes (Step 44) */}
+            <ForgetSnapshot />
             <div className="w-full max-w-sm rounded-hero border border-border bg-surface p-8 shadow-card">
                 {/* Logo + title */}
                 <div className="mb-6 flex flex-col items-center text-center">

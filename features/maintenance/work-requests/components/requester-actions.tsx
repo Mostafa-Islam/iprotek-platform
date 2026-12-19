@@ -11,6 +11,7 @@ import Modal from "@/components/ui/modal";
 import { cancelWorkRequest } from "../actions";
 import type { WorkRequest, WorkRequestFormOptions } from "../types";
 import WorkRequestForm from "./work-request-form";
+import { Tx } from "@/i18n/tx";
 
 export default function RequesterActions({ request, options }: { request: WorkRequest; options?: WorkRequestFormOptions }) {
     const [editing, setEditing] = useState(false);
@@ -30,7 +31,7 @@ export default function RequesterActions({ request, options }: { request: WorkRe
             {options && (
                 <button type="button" onClick={() => setEditing(true)} className="inline-flex h-10 items-center gap-2 rounded-control border border-border bg-surface px-4 font-medium text-ink-2 hover:bg-bg">
                     <Pencil className="size-4" />
-                    Edit
+                    <Tx>Edit</Tx>
                 </button>
             )}
             <button
@@ -42,7 +43,7 @@ export default function RequesterActions({ request, options }: { request: WorkRe
                 className="inline-flex h-10 items-center gap-2 rounded-control border border-danger-line bg-surface px-4 font-medium text-danger-ink hover:bg-danger-soft"
             >
                 <Undo2 className="size-4" />
-                Withdraw
+                <Tx>Withdraw</Tx>
             </button>
 
             <ConfirmDialog
@@ -50,7 +51,7 @@ export default function RequesterActions({ request, options }: { request: WorkRe
                 title="Withdraw request"
                 message={
                     <>
-                        Withdraw <span className="font-semibold text-ink">{request.requestNumber}</span>? It will be marked as cancelled and can&apos;t be changed afterwards.
+                        <Tx>Withdraw</Tx> <span className="font-semibold text-ink">{request.requestNumber}</span><Tx>? It will be marked as cancelled and can&apos;t be changed afterwards.</Tx>
                     </>
                 }
                 confirmLabel="Withdraw"

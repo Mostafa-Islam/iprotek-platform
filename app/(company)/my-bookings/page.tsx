@@ -15,11 +15,12 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import MyBookingsList from "@/features/facilities/components/my-bookings-list";
 import { getMyBookings } from "@/features/facilities/data";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function MyBookingsPage() {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading your bookings…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading your bookings…</Tx></p>}>
             <MyBookingsContent />
         </Suspense>
     );
@@ -40,14 +41,14 @@ async function MyBookingsContent() {
                 actions={
                     mine.resident && canBook ? (
                         <Link href="/book" className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 font-medium text-white hover:bg-primary-700">
-                            <CalendarPlus className="size-4" /> Book a facility
+                            <CalendarPlus className="size-4" /> <Tx>Book a facility</Tx>
                         </Link>
                     ) : undefined
                 }
             />
             {mine.blockedReason && (
                 <p role="alert" className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">
-                    New bookings are blocked for your unit: {mine.blockedReason}
+                    <Tx>New bookings are blocked for your unit: {mine.blockedReason}</Tx>
                 </p>
             )}
             {mine.resident ? (

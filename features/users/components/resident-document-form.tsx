@@ -60,7 +60,9 @@ export default function ResidentDocumentForm({ resident, document, already, onCa
     // Lease box: what the contract dates mean for the resident's lease (the box is ticked only to fill an empty lease)
     const [kind, issueDate, expiryDate] = useWatch({ control, name: ["kind", "issueDate", "expiryDate"] });
     const suggestion = leaseSuggestion({ isTenant: resident.isTenant, kind, issueDate, expiryDate, leaseStart: resident.leaseStart, leaseEnd: resident.leaseEnd });
-    useEffect(() => setValue("applyLease", suggestion === "fill"), [suggestion, setValue]);
+    useEffect(() => {
+        setValue("applyLease", suggestion === "fill");
+    }, [suggestion, setValue]);
 
     // One file: quick browser checks (type, size, count) — the API decides by the bytes
     const choose = (next: File[]) => {

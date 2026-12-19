@@ -14,11 +14,12 @@ import { getCurrentUser, userCan } from "@/features/auth/data";
 import MyAppointmentsList from "@/features/maintenance/appointments/components/my-appointments-list";
 import { getMyAppointments } from "@/features/maintenance/appointments/data";
 import { hasModule } from "@/lib/permissions";
+import { Tx } from "@/i18n/tx";
 
 // Page shell: data is read inside <Suspense> (Cache Components)
 export default function MyAppointmentsPage() {
     return (
-        <Suspense fallback={<p className="text-ink-3">Loading your visits…</p>}>
+        <Suspense fallback={<p className="text-ink-3"><Tx>Loading your visits…</Tx></p>}>
             <MyAppointmentsContent />
         </Suspense>
     );

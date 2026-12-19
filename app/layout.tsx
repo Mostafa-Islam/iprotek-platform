@@ -1,6 +1,6 @@
 // Root HTML layout for the whole app: loads Inter font, global styles and page metadata.
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Arabic } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -10,6 +10,9 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+// Arabic letters of the resident app (Step 44); not preloaded: the office never needs it
+const arabic = Noto_Sans_Arabic({ variable: "--font-noto-arabic", subsets: ["arabic"], preload: false });
+
 // Browser tab title and description
 export const metadata: Metadata = {
   title: siteConfig.name,
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

@@ -15,6 +15,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { rateJob } from "../actions";
 import type { JobToRate } from "../types";
+import { Tx } from "@/i18n/tx";
 
 export default function JobsToRate({ jobs, plain = false }: { jobs: JobToRate[]; plain?: boolean }) {
     const [job, setJob] = useState<JobToRate | null>(null);
@@ -25,12 +26,12 @@ export default function JobsToRate({ jobs, plain = false }: { jobs: JobToRate[];
         <section className={plain ? undefined : "mb-6 rounded-card border border-warning-line bg-warning-soft/50 p-5"}>
             {!plain && (
                 <h2 className="mb-3 flex items-center gap-2 font-semibold text-ink">
-                    <Star className="size-5 text-warning" /> How did we do?
+                    <Star className="size-5 text-warning" /> <Tx>How did we do?</Tx>
                 </h2>
             )}
             {thanks && (
                 <p role="status" className="mb-3 flex items-center gap-2 text-small font-medium text-success-ink">
-                    <CheckCircle2 className="size-4" /> Thank you for your rating.
+                    <CheckCircle2 className="size-4" /> <Tx>Thank you for your rating.</Tx>
                 </p>
             )}
             <ul className="space-y-2">
@@ -39,11 +40,11 @@ export default function JobsToRate({ jobs, plain = false }: { jobs: JobToRate[];
                         <div>
                             <p className="font-medium text-ink">{j.title}</p>
                             <p className="text-caption text-ink-3">
-                                <span className="font-mono">{j.code}</span> · done <FormattedDate value={j.doneAt} /> · rate until <FormattedDate value={j.rateUntil} />
+                                <span className="font-mono">{j.code}</span> <Tx>· done</Tx> <FormattedDate value={j.doneAt} /> <Tx>· rate until</Tx> <FormattedDate value={j.rateUntil} />
                             </p>
                         </div>
                         <button type="button" onClick={() => (setThanks(false), setJob(j))} className="inline-flex h-9 items-center gap-2 rounded-control bg-primary-600 px-4 text-small font-medium text-white hover:bg-primary-700">
-                            <Star className="size-4" /> Rate
+                            <Star className="size-4" /> <Tx>Rate</Tx>
                         </button>
                     </li>
                 ))}

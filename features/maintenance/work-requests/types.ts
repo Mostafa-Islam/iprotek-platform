@@ -50,6 +50,8 @@ export type WorkRequest = {
     categoryColor?: CategoryColor;
     priority?: WorkOrderPriority;
     status: WorkRequestStatus;
+    kind: "PROBLEM" | "ENQUIRY"; // a question for the office isn't a repair (Step 44)
+    source: "PORTAL" | "OFFICE" | "ASSISTANT" | "WHATSAPP";
     buildingId: string;
     buildingName: string;
     levelId?: string;

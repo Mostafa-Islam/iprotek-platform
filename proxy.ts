@@ -15,9 +15,16 @@ import { readToken } from "@/lib/token";
 // Pages anyone can open without logging in
 const PUBLIC_PATHS = ["/login", "/activate"];
 
+// Public addresses with a key of their own (Step 44): a partner's page (the long token of its link), WhatsApp's webhook (signed by Meta),
+// and the service worker with its offline page (the same files for everybody)
+const PUBLIC_PREFIXES = ["/redeem/", "/api/redeem/", "/api/webhooks/", "/sw.js", "/offline.html"];
+
+// The installed app's manifest and icon (a random key); /api/app/snapshot is the resident's own data and needs the login
+const PUBLIC_APP = /^\/api\/app\/[0-9a-f-]{36}\/(manifest|icon)$/;
+
 export default function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;
-    if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
+    if (PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)) || PUBLIC_APP.test(pathname)) return NextResponse.next();
 
     const session = readToken(req.cookies.get(SESSION_COOKIE)?.value);
     if (!session) {

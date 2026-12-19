@@ -11,14 +11,15 @@ import SectionCard, { InfoGrid, InfoItem } from "@/components/ui/section-card";
 import { WO_PRIORITY_LABEL, WO_PRIORITY_TONE } from "../../work-orders/tones";
 import { WR_STATUS_HELP, WR_STATUS_LABEL, WR_STATUS_TONE } from "../tones";
 import type { WorkRequest } from "../types";
+import { Tx } from "@/i18n/tx";
 
 // linkPlaces = the user may open location pages (requesters can't)
 export default function RequestDetails({ request: r, linkPlaces }: { request: WorkRequest; linkPlaces: boolean }) {
     return (
         <div className="space-y-6">
             {/* ---------- The request ---------- */}
-            <SectionCard icon={ClipboardList} title="Request" description={<>Sent by {r.requesterName} on <FormattedDate value={r.createdAt} time /></>}>
-                <p className="mb-5 whitespace-pre-line text-ink-2">{r.description}</p>
+            <SectionCard icon={ClipboardList} title="Request" description={<><Tx>Sent by {r.requesterName} on</Tx> <FormattedDate value={r.createdAt} time /></>}>
+                <p dir="auto" className="mb-5 whitespace-pre-line text-ink-2">{r.description}</p>
                 <InfoGrid>
                     <InfoItem label="Category" value={r.categoryName && <Badge tone={r.categoryColor ?? "neutral"}>{r.categoryName}</Badge>} />
                     <InfoItem label="Priority (suggested)" value={r.priority && <Badge tone={WO_PRIORITY_TONE[r.priority]}>{WO_PRIORITY_LABEL[r.priority]}</Badge>} />
@@ -51,17 +52,17 @@ export default function RequestDetails({ request: r, linkPlaces }: { request: Wo
                     <Badge tone={WR_STATUS_TONE[r.status]} dot>
                         {WR_STATUS_LABEL[r.status]}
                     </Badge>
-                    <span className="text-small text-ink-2">{WR_STATUS_HELP[r.status]}</span>
+                    <span className="text-small text-ink-2"><Tx>{WR_STATUS_HELP[r.status]}</Tx></span>
                 </div>
                 {r.rejectionReason && (
                     <div className="mb-4 rounded-control border border-danger-line bg-danger-soft px-4 py-3">
-                        <p className="text-caption font-semibold text-danger-ink">Reason</p>
-                        <p className="whitespace-pre-line text-small text-ink">{r.rejectionReason}</p>
+                        <p className="text-caption font-semibold text-danger-ink"><Tx>Reason</Tx></p>
+                        <p dir="auto" className="whitespace-pre-line text-small text-ink">{r.rejectionReason}</p>
                     </div>
                 )}
                 {r.reviewedAt && (
                     <p className="text-caption text-ink-3">
-                        Reviewed {r.reviewedByName ? `by ${r.reviewedByName} ` : ""}on <FormattedDate value={r.reviewedAt} time />
+                        <Tx>Reviewed {r.reviewedByName ? `by ${r.reviewedByName} ` : ""}on</Tx> <FormattedDate value={r.reviewedAt} time />
                     </p>
                 )}
             </SectionCard>
